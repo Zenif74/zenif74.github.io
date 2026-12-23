@@ -1,6 +1,6 @@
 # Controls
 
-Keyboard only. Keys are read by physical position (`event.code`), so on AZERTY the A and Q actions stay where they are on QWERTY.
+Keyboard or touch. Both write to the same input, so they can be used together. Keys are read by physical position (`event.code`), so on AZERTY the A and Q actions stay where they are on QWERTY.
 
 | Key | On the wave | In the air | In menus |
 |---|---|---|---|
@@ -20,6 +20,26 @@ Keyboard only. Keys are read by physical position (`event.code`), so on AZERTY t
 | P | Performance overlay | | |
 | M | Sound on or off. Off until you press it | | |
 
+## Touch
+
+| Button | On the wave | In the air | Paddling |
+|---|---|---|---|
+| Climb ▲ | Carve up the face | Spin | |
+| Drop ▼ | Carve down the face | Spin back | |
+| Slow | Stall | | |
+| Pump | Pump at the bottom of the face | Flip | Paddle |
+| Launch | Launch at the lip | | Stand up |
+| Tuck | Tuck for the barrel | Grab | |
+| Pause, speaker | Top left. The pause menu has Next wave, settings, sound and the title | | |
+
+- Climb, Drop and Slow are under the left thumb, the rest under the right. The middle 45% of the screen has no buttons.
+- A touch counts for the nearest button up to 1.75 button radii away. A thumb can slide from one button to the next without lifting.
+- The button that answers the current prompt lights up. A button with nothing to do fades.
+- A Pump still held as you launch does not become a flip. Press it again in the air.
+- A friend's code has its own number pad, so the iPad's keyboard never opens.
+- A device whose main pointer is a finger starts with the buttons. A game key hides them, a touch brings them back. Settings can fix them to Always or Never.
+- Zoom, double-tap zoom, text selection, the long-press menu and pull to refresh are refused. Panels taller than the screen still scroll.
+
 Keys are ignored while Ctrl or Cmd is held. The game pauses when the window loses focus.
 
 ## How to ride
@@ -35,16 +55,23 @@ You wipe out if the foam or the lip catches you, if you drop below 7 km/h for 1.
 
 ## Scoring
 
+The numbers are in `src/config/scoring.ts`.
+
 | Action | Points |
 |---|---|
 | Distance | 1 per metre |
 | Top speed | up to 500 |
 | Carve / cutback / snap / floater | 100 / 250 / 400 / 300 |
-| Barrel | 500 per second, ×3 |
-| Air | 800, +300 per 180°, +200 for a grab |
-| Clean exit / late drop / drop in | 500 / 300 / 100 |
-| Close call, escaping the foam | 200 |
+| Barrel | 600 per second at the mouth, up to 3,000 next to the foam |
+| Coming out of the barrel | 500, +300 for each second inside |
+| Air | 800, +500 per 180°, +900 for a flip, +300 for a grab |
+| Clean lip: launch pressed right at the lip | Air points ×2 |
+| Late drop | 300 to 1,000, the later the better |
+| Clean exit / drop in | 500 / 100 |
+| Close call, escaping the foam | 400 |
 
-Each maneuver within 3 seconds of the last adds 0.25 to the multiplier, up to ×4. Clean maneuvers fill Flow by 10; stalling drains it. Full Flow doubles points for 8 seconds.
+Each maneuver within 3 seconds of the last adds 0.4 to the multiplier if it is a different move and 0.1 if it is the same one, up to ×4. The bar under the multiplier shows how long the chain has left. Moves fill Flow by 6 and risks by 14 more: clean lips, late drops, barrel exits and close calls. Stalling drains it. Full Flow doubles move points and adds speed for 8 seconds. It does not double the barrel.
 
-Session grade, from the best three waves: S from 55,000, A from 30,000, B from 12,000. Class Mode counts all three of its waves: S from 36,000, A from 17,000, B from 6,000.
+Session grade, from the best three waves: S from 135,000, A from 75,000, B from 18,000. Class Mode counts all three of its waves: S from 100,000, A from 40,000, B from 8,000. Doing what the prompts say earns an A. An S takes late drops, clean lips, spins and sitting deep in the barrel.
+
+Barrel points are only safe once you ride out. Falling inside takes back 60% of what that barrel paid, and the wipeout message says how much. On the first wave the lip, the barrel walls and the foam wait longer before they knock you off.

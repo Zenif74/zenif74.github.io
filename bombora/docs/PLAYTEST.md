@@ -1,8 +1,6 @@
 # Playtest
 
-> The frames named in these notes are not in this repository.
-
-Audience: school teenagers, 14 to 17, on a laptop or an iPad with a keyboard, in a classroom, sound off, about a minute at a time.
+Audience: school teenagers, 14 to 17, on a laptop or an iPad, with a keyboard or by touch, in a classroom, sound off, about a minute at a time.
 
 The playtester is Claude, reading screenshots, traces and code. Nobody under 18, and no person at all, has played these rounds. Scores out of 5 are one reviewer's judgment, with the evidence next to them. Software rendering was used, so nothing here is a claim about frame rate or input latency.
 
@@ -12,6 +10,7 @@ The playtester is Claude, reading screenshots, traces and code. Nobody under 18,
 
 - **Autopilot pass**, high at 1280×800 and low at 1024×768: a whole session, a 10 Hz `trace.json`, and screenshots at fixed times, on the first of each event type, and on results.
 - **Human pass**, same tiers: real key presses through the browser. Hold W 400 ms, hold A 600 ms, Space at the lip, Shift in the pocket, then a deliberate wipeout.
+- **Touch**, with `--touch` (round 6): the browser is a touch screen, and the autopilot pass starts with a tap, so the thumb buttons are on screen. The other passes still press keys, which hides them. Written to `round-N-touch`.
 - **Idle pass**: 20 s on the title with no input, then 20 s after pressing Enter with no input.
 - **Beginner bot**, in Node over many seeds: reacts late, holds keys too long, presses pump off the beat. It is a model of a new player, not a person.
 
@@ -46,7 +45,7 @@ Written from the code and documents, before running anything. Round 1 says which
 
 ## Round 1: v1 as built
 
-The game was not changed. Only a recording hook (`debug.onStep`) was added. Files: `artifacts/playtest/round-1`. Seed 4.
+The game was not changed. Only a recording hook (`debug.onStep`) was added. Files: [`artifacts/playtest/round-1`](../artifacts/playtest/round-1). Seed 4.
 
 ### Session summary
 
@@ -192,7 +191,7 @@ After `after-10-title.jpg`. Frame score unchanged. **Kept**, because a loud firs
 
 ## Round 2: after ten changes
 
-Files: `round-2` and `round-2-class`. Seed 4. The session ends at 164 s, so there is no 180 s frame.
+Files: [`round-2`](../artifacts/playtest/round-2) and [`round-2-class`](../artifacts/playtest/round-2-class). Seed 4. The session ends at 164 s, so there is no 180 s frame.
 
 ### Session summary
 
@@ -295,7 +294,7 @@ Before `low-t010.jpg`, `low-e-wipeout.jpg`, after `after-14-hud.jpg`, `after-14-
 
 ## Round 3: after fourteen changes
 
-Files: `round-3` and `round-3-class`. The frames and the table were taken after change 15 below, which came from a new test at the start of this round. The autopilot ignores prompts, so only the prompt rows depend on that change.
+Files: [`round-3`](../artifacts/playtest/round-3) and [`round-3-class`](../artifacts/playtest/round-3-class). The frames and the table were taken after change 15 below, which came from a new test at the start of this round. The autopilot ignores prompts, so only the prompt rows depend on that change.
 
 ### Session summary
 
@@ -509,3 +508,111 @@ Frames: `tried-20-low-lip-edge.jpg`, before on the left.
 | Lip edge | One try, worse, reverted |
 
 Dead air was left alone. Still for a person: a real iPad, the sound by ear, a real teenager, and how the keys feel. The top grade may be too easy now that prompts lead to both barrels and airs.
+
+# Round 5: touch, risk and a beach
+
+2026-12-23. The owner asked for four things: play on an iPad without a keyboard, faster and riskier play with an S that is earned, a sunlit Miami beach, and a better lip on low. Numbers are from `npm run pacing`, 60 seeds per player, the round 4 build against this one. The stand-ins: *prompts* does what the prompt says after a reading delay, *beginner* also makes mistakes, *autopilot* rides cleanly, *ace* takes risks.
+
+## Three minutes
+
+| Player | Median score | S / A / B / C | First air, s | First barrel, s |
+|---|---|---|---|---|
+| Autopilot | 58,821 → 124,533 | 46/14/0/0 → 7/53/0/0 | 24.2 → 6.9 | 43.2 → 10.7 |
+| Prompts, 0.35 s | 66,261 → 103,329 | 44/16/0/0 → 1/59/0/0 | 44.9 → 4.1 | 43.0 → 12.5 |
+| Prompts, 0.6 s | 59,219 → 109,936 | 40/20/0/0 → 1/59/0/0 | 47.9 → 11.9 | 44.4 → 12.5 |
+| Beginner, 0.35 s | 35,486 → 66,367 | 7/35/18/0 → 0/35/25/0 | 28.6 → 10.2 | 62.8 → 22.6 |
+| Beginner, 0.6 s | 28,441 → 45,185 | 4/25/31/0 → 0/13/47/0 | 29.4 → 11.2 | 61.3 → 26.5 |
+| Ace (new) | 168,638 | 59/1/0/0 | 4.2 | 11.0 |
+| No input | C, 60 of 60, both | | | |
+
+## Class Mode
+
+| Player | Median score | S / A / B / C | First air, s | First barrel, s |
+|---|---|---|---|---|
+| Autopilot | 42,610 → 95,261 | 58/2/0/0 → 0/60/0/0 | 6.6 → 6.9 | 24.4 → 10.2 |
+| Prompts, 0.35 s | 37,217 → 62,595 | 37/23/0/0 → 0/60/0/0 | 10.2 → 4.1 | 25.8 → 12.4 |
+| Prompts, 0.6 s | 31,175 → 55,743 | 12/47/1/0 → 0/56/4/0 | 11.9 → 12.0 | 25.3 → 12.3 |
+| Beginner, 0.35 s | 22,206 → 34,914 | 12/32/16/0 → 1/30/28/1 | 10.5 → 9.9 | 36.7 → 20.3 |
+| Beginner, 0.6 s | 17,816 → 28,594 | 2/30/27/1 → 0/21/38/1 | 10.8 with the new build | 18.6 with the new build |
+| Ace (new) | 119,818 | 60/0/0/0 | 4.2 | 10.4 |
+
+Beginners fall slightly more: 0.68 falls per wave against 0.61 in three minutes, 0.65 against 0.56 in Class Mode (0.35 s). The waves are faster. More than one beginner in ten never gets a barrel in Class Mode.
+
+The first try at scoring let every prompt follower reach an S, because the barrel was multiplied by combo and by Flow. It now takes combo only and pays by depth.
+
+## Seen and fixed in the frames
+
+- The barrel exit callout covered the rider in the air. Callouts moved left of center, and notes go under the text.
+- The first box on the code screen sat lower than the others. It shared a class name with the results bar.
+- Bright sky clipped to white on potato. It has its own soft tone curve now.
+- The low lip was a smooth folded ridge. The coarse mesh stepped over the tip of the lip. It now always has a row there, and a torn curtain covers the edge.
+
+Not tested by a person, on a real iPad, or in Safari.
+
+# Round 6: a clearer screen, a cost for risk, and Safari
+
+2026-12-23. Files: `artifacts/playtest/round-6`, `round-6-touch` and `round-6-class-touch`. The touch autopilot passes start with a tap and ride with the thumb buttons on screen, which no earlier playtest did. The touch idle pass started with a key, so its buttons were hidden. Still no person and no iPad.
+
+## What was wrong
+
+1. **Callouts piled up.** Three at a time, up to 42 px high, beside the rider. "Take off" repeated what the prompt said.
+2. **Text relied on shadows,** which is not enough over white foam.
+3. **Falling in the barrel was free.** The skilled bot with slow hands was caught in it on most waves and got more S grades (40 of 60) than the quick one (12 of 60).
+4. **The first 30 seconds knocked beginners down about once.** Mostly the barrel wall and the lip.
+5. **The shoreline got lost** in sand-coloured reflections, props had no shadow, and the towers looked like offices.
+
+## The HUD, measured
+
+`npm run hud:audit`, 70 simulated seconds on autopilot, five looks a second. The middle is the central 40% by 50% of the screen.
+
+| Screen | Callouts on the rider | Middle filled, average | Middle filled, worst |
+|---|---|---|---|
+| 1024×768 touch | 3.1% to 0.6% | 9.4% to 2.9% | 43.8% to 11.8% |
+| 1080×810 touch | 2.9% to 0% | 8.2% to 2.5% | 39.7% to 9.9% |
+| 1920×1080 keys | 0% to 0% | 2.9% to 0.7% | 18.1% to 2.1% |
+| 844×390 touch | 19.7% to 0% | 36.6% to 7.2% | 104% to 22.3% |
+
+The rider's new coral top did **not** raise the measured difference from the background. The black suit was already far from it in brightness. It was kept because it differs in hue as well, which is a judgment by eye.
+
+## Grades, 60 runs each, S/A/B/C
+
+Both columns use the same bots, so "before" is not the round 5 table for the ace.
+
+| Player | 3 minutes, before | 3 minutes, now | Class Mode, before | Class Mode, now |
+|---|---|---|---|---|
+| Ace, no mistakes | 60/0/0/0 | 60/0/0/0 | 60/0/0/0 | 60/0/0/0 |
+| Skilled, quick hands | 12/48/0/0 | 12/47/1/0 | 7/53/0/0 | 17/43/0/0 |
+| Skilled, slow hands | 40/20/0/0 | 8/40/12/0 | 28/32/0/0 | 10/48/2/0 |
+| Follows the prompts, 0.35 s | 1/59/0/0 | 1/59/0/0 | 0/60/0/0 | 0/55/5/0 |
+| Beginner, 0.35 s | 0/35/25/0 | 0/23/37/0 | 1/30/28/1 | 2/25/32/1 |
+| Beginner, 0.6 s | 0/13/47/0 | 0/6/53/1 | 0/21/38/1 | 0/14/45/1 |
+
+| First 30 seconds, beginner | 0.35 s, 3 min | 0.35 s, Class | 0.6 s, 3 min | 0.6 s, Class |
+|---|---|---|---|---|
+| Falls, before to now | 0.97 to 0.62 | 1.10 to 0.67 | 1.10 to 0.75 | 1.10 to 0.78 |
+
+First air and first barrel hardly moved: 4 s and 12.5 s for a prompt follower, about 10 s and 23 s for the quicker beginner. More than one beginner in ten still never gets a barrel in Class Mode.
+
+## Safari audit, from code and emulation
+
+Fixed: the bundle no longer needs a browser newer than Safari 15.4; side swipes are refused; no lit button after a tap; menu rows at least 44 px; no sound engine while muted. Already right: pinch, double tap, selection, pull to refresh, pause on blur and hide, sound only after a tap, landscape prompt.
+
+# Round 7: publish, Safari's engine, offline, and lessons
+
+2026-12-23. Asked for by the owner: put the current game online from source, run the suite in WebKit as an iPad, make it survive bad Wi-Fi, and add a way to learn one skill at a time. Still no person and no real iPad.
+
+## Hypotheses
+
+Written before any work.
+
+| # | Area | I expect | Because | Counts as closed when | Result |
+|---|---|---|---|---|---|
+| 1 | Publish | The live copy went stale because copying was four manual steps, not because anything is broken | The README steps work but nothing notices when they are skipped | One command builds, copies and commits, and `npm run check:live` fails on an old copy | |
+| 2 | Publish | Two builds of the same source are byte for byte the same | No dates or random names go into the bundle | The same version string from two builds in different folders | |
+| 3 | Safari | Few game bugs, more test bugs: the touch tests drive Chromium directly | Round 6 fixed what could be found by reading | The whole suite passes in WebKit at 1024×768 and 1180×820 | |
+| 4 | Safari | Sound and the clipboard behave differently | Safari ties both to a tap | Each difference is in DECISIONS.md | |
+| 5 | Offline | One visit is enough to play offline, because the whole game is six or seven small files | No assets are fetched during play | A reload without a network rides a whole Class Mode run | |
+| 6 | Offline | The risk is an old copy that will not go away, not a missing one | Caches outlive releases | A new build replaces the old one on the next online load, and only `/bombora/` is ever cached | |
+| 7 | Lessons | Pump, carve and launch can be done on the first wave as it is. Barrel, pocket and exit need the wave to start later | The tube opens at 46% of the first wave, the exit prompt at 78% | A bot that follows the prompts passes all six on 12 seeds, inside the time limit | |
+| 8 | Lessons | The coach talks about too many things for a lesson | It was written for a whole wave | Each lesson shows prompts for its own skill first | |
+

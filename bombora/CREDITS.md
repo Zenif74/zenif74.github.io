@@ -6,4 +6,4 @@ Runtime library: [three.js](https://threejs.org), MIT license, bundled in the bu
 
 Development tools, not shipped: Vite, TypeScript, Vitest, Playwright, tsx.
 
-Bombora Point is a fictional place.
+Bombora Beach is a fictional place.

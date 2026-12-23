@@ -1,8 +1,47 @@
 # Performance
 
-Measured again on 2026-12-23, after playtest round 4, with `npm run perf:headless` and `npm run perf:gpu`, seed 1, autopilot riding, on a quiet computer. Calls, triangles and texture memory are the peak over a whole session, including barrels, airs and wipeouts. Texture memory is calculated from sizes and formats, and includes render targets and the canvas.
+Measured again on 2026-12-23, after round 6, with `npm run perf:headless` and `npm run perf:gpu`, seed 1, autopilot riding, on a quiet computer. Calls, triangles and texture memory are the peak over a whole session, including barrels, airs and wipeouts. Texture memory is calculated from sizes and formats, and includes render targets and the canvas.
 
-## Real GPU: RTX 3080, headless Chromium
+## Round 6, with thumb buttons showing
+
+`npm run perf:headless` now opens low, mid and potato as a touch screen and fails unless all six buttons are visible.
+
+| Tier | Buttons | Calls | Triangles | Texture MB |
+|---|---|---|---|---|
+| High | no | 19 / 150 | 201.7k / 400k | 25.9 / 256 |
+| Mid | yes | 14 / 100 | 84.8k / 200k | 20.8 / 128 |
+| Low | yes | 13 / 60 | 42.6k / 80k | 13.0 / 48 |
+| Potato | yes | 13 / 40 | 28.6k / 40k | 7.1 / 32 |
+
+Real GPU, low at 1080×810 and 2x, processor ms per frame, `-- --scenes --touch`, two rounds:
+
+| Scene | Round 5, buttons on | Round 6, buttons on | Round 6, keys (a separate run) |
+|---|---|---|---|
+| Title | 2.6 | 3.1 | 2.5 |
+| Ride | 3.9 | 3.8 | 3.8 |
+| Barrel | 3.3 | 3.0 | 2.8 |
+| Air | 2.6 | 2.6 | 2.5 |
+| Wipeout | 2.5 | 2.5 | 2.1 |
+| Results | 2.3 | 2.6 | 2.5 |
+
+All within the 0.7 ms that one run differs from the next. High at 1920×1080: p95 0.4 to 0.5 ms in both builds. Potato was not timed on the GPU, only checked against its budget. JavaScript is 190 kB gzipped.
+
+## Round 5 against round 4
+
+Real GPU, `npm run perf:gpu -- --scenes`, both builds in the same run, one round each.
+
+| Scene | Low, 1080×810 at 2x, processor ms per frame: round 4 / now | High, 1920×1080, p95 ms: round 4 / now |
+|---|---|---|
+| Title | 2.2 / 2.6 | 0.4 / 0.4 |
+| Ride | 3.5 / 3.7 | 0.5 / 0.5 |
+| Barrel | 2.6 / 2.7 | 0.4 / 0.4 |
+| Air | 2.6 / 2.4 | 0.5 / 0.4 |
+| Wipeout | 2.4 / 2.1 | 0.4 / 0.4 |
+| Results | 2.2 / 2.0 | 0.4 / 0.4 |
+
+One low run differs from the next by up to about 0.7 ms, so there is no measurable change. The run used the keyboard display, so the touch buttons were not drawn in it. They change only on a press or a new prompt.
+
+## Real GPU in round 4: RTX 3080, headless Chromium
 
 | Tier | Resolution | Calls | Triangles | Texture MB | Avg ms | p95 ms | Notes |
 |---|---|---|---|---|---|---|---|
@@ -38,12 +77,14 @@ With every core busy, p95 at 1440p was 4.4 to 5.2 ms for v1 and 5.6 to 7.1 ms fo
 
 ## Budget check: software rendering
 
+Round 6, from the last full `npm run verify`. Low, mid and potato show the thumb buttons.
+
 | Tier | Context | Resolution | Calls | Triangles | Texture MB | Avg ms | p95 ms |
 |---|---|---|---|---|---|---|---|
-| high | 1280×800 | 1280×800 | 18 / 150 | 194.8k / 400k | 25.9 / 256 | 388 | 400 |
-| mid | 1180×820 | 1180×820 | 13 / 100 | 78.8k / 200k | 20.8 / 128 | 228 | 250 |
-| low | 1080×810 | 702×526 | 12 / 60 | 38.5k / 80k | 13.0 / 48 | 62 | 67 |
-| potato | 1024×768 | 512×384 | 12 / 40 | 26.4k / 40k | 7.1 / 32 | 33 | 33 |
+| high | 1280×800 | 1280×800 | 19 / 150 | 201.7k / 400k | 25.9 / 256 | 398 | 450 |
+| mid | 1180×820 | 1180×820 | 14 / 100 | 84.8k / 200k | 20.8 / 128 | 232 | 233 |
+| low | 1080×810 | 702×526 | 13 / 60 | 42.6k / 80k | 13.0 / 48 | 64 | 67 |
+| potato | 1024×768 | 512×384 | 13 / 40 | 28.6k / 40k | 7.1 / 32 | 33 | 33 |
 
 These run on the CPU, so the times say nothing about a real device. Only the budgets are asserted.
 
@@ -53,9 +94,9 @@ No iPad, and no integrated GPU. The low tier is well inside its budgets, but 30 
 
 ## What keeps it cheap
 
-- About 12 to 18 draw calls: one mesh each for sea, wave, sky, land, rider and board, two for the rider's shape behind water, and pooled particles.
+- About 13 to 19 draw calls: one mesh each for sea, wave, torn lip, sky, beach, rider and board, two for the rider's shape behind water, and pooled particles.
 - Low and potato draw straight to the canvas in one pass.
 - HUD parts that move have their own layer and move by transform. HUD text changes at most ten times a second.
 - Dynamic resolution follows p95 frame time, not the average.
 - The 30 fps cap skips renders. The simulation always steps at 60 Hz.
-- JavaScript is about 671 kB, 180 kB gzipped. There are no asset files.
+- JavaScript is about 700 kB, 190 kB gzipped. There are no asset files.

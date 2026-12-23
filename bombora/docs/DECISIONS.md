@@ -1,6 +1,6 @@
 # Decisions
 
-All dated 2026-12-22, except the last.
+In the order they were made. Those up to the row about the live site are from 2026-12-22, that row and those after it from 2026-12-23.
 
 | Decision | Alternatives | Why |
 |---|---|---|
@@ -43,7 +43,7 @@ All dated 2026-12-22, except the last.
 | Losing window focus pauses | Only pause when hidden | A glance at another window cost a wave |
 | Share line is a sentence, random seeds have at most four digits | `BOMBORA\|seed\|score\|grade` | It can be said across a table |
 | The hidden rider is drawn as a dark shape | Move the camera, or fade the lip | The camera would lose the line ahead, and a faded lip would lose the best-looking part |
-| Low has 420 particles, was 160; potato 160, was 80 | Keep them | Still one draw call, and far inside the budget |
+| Low has 420 particles, was 160; potato 160, was 80 (low has 520 since round 5) | Keep them | Still one draw call, and far inside the budget |
 | A friend's code starts in Class Mode, C switches | Put the mode in the code, or ask | The digits stay four, and the share line says the mode |
 | Daily seeds have four digits, were six | A longer code for the daily | One kind of code to type. The daily waves changed once, on 2026-12-22 |
 | HUD text changes at most ten times a second | Every frame | It was the largest extra cost on low. The owner's rule: low-end school iPads come first |
@@ -53,6 +53,34 @@ All dated 2026-12-22, except the last.
 | Space can be held on the way up and launches at the lip | Only a press at the lip counts | At 0.35 to 0.6 s of reading time, a press at the lip comes too late |
 | An air still needs 22 km/h | 18 km/h | It gave slow readers more airs, but a unit test guards the rule and the target was met without it |
 | The live site is a built copy in another repository, with a copy of these documents, updated by hand (2026-12-23) | Publish the source, or automate it | Nobody has decided to publish the source. The steps are in the README |
+| Touch buttons, not a joystick or tilt | A virtual stick | Riding is up or down, not a direction. Two buttons can be found without looking |
+| Touch writes to the same `InputState` as the keys | A separate path | One set of rules and tests, and both can be used at once |
+| The last thing used decides between buttons and key prompts | Ask, or detect the iPad | Many school iPads have a keyboard case. Settings can override it |
+| Buttons say Flip, Spin, Grab, Paddle and Stand up when that is what they do | More buttons | Six are already the most a thumb can find |
+| Our own number pad for codes | A number field | The iPad keyboard would cover half the game and hold the focus |
+| Zoom is blocked for the whole page | Only during play | A pinch on the title would still be there in the ride. Text is 14 px or larger |
+| A key or tap shorter than a frame counts for one step | Read only what is down now | At 30 fps a quick tap could fall between two frames |
+| Waves are faster and all have barrels; the first starts with extra speed | Keep the slow build-up | First air 45 s to 4 s, first barrel 43 s to 13 s for a player who follows the prompts. Wave codes now give different waves than before |
+| Barrel pays by depth, and Flow no longer doubles it | ×3 flat | A flat rate made the barrel most of every score, whatever the player did |
+| A new kind of move adds 0.4 to the combo, a repeated one 0.1 | 0.25 for all | Repeating one carve should not be the best plan |
+| Grade limits come from stand-in players, nine since round 6, in `tools/pacing.ts` | Tune by hand | An S should need what no prompt teaches. `tools/ace.ts` plays that way |
+| Miami-style beach with invented buildings | The dark headland | The owner's direction. The rule against real places still holds, so the spot is called Bombora Beach |
+| The beach nears by wave time alone | Move it with the rider | It is a pure function, so nothing drifts, and the reset hides in the cut between waves |
+| The torn lip is a second small mesh | More foam in the wave shader | Tried in round 4, change 20: more or less foam on a smooth edge is still a smooth edge |
+| Falling in the barrel takes back 60% of its points (round 6) | Keep them | A slow-handed bot that got caught in the barrel on most waves scored more than a quick one that got out. Risk needs a cost |
+| S at 135,000 and 100,000, A at 75,000 and 40,000 | The round 5 lines | A new stand-in for a good but imperfect player, `tools/skilled.ts`, gets an S in about one run in four or five. Over half of the quicker beginner bots got an A in three minutes, now about four in ten |
+| The first wave forgives longer, with the same rules | An easier wave | Falls in the first 30 s dropped by a third, and nothing has to be unlearned on wave two |
+| One big and one small callout, each replacing the last | A stack of three | The stack covered the sky beside the rider for most of a combo |
+| Dark plates behind every readout | Text shadows and a top gradient | A shadow cannot promise contrast over white foam. A test checks the plate |
+| Muted means no sound engine at all | A silent one | A muted class was still paying for the synthesis |
+| Built for Safari 15.4 and up | ES2022 only | iPads that stop at iPadOS 15 could not have parsed the bundle, and schools still have them |
+| Touches that start within 28 px of the side are refused | Leave them | Safari uses them to swipe to another page, and Climb and Drop sit there |
+| The beach starts at 150 m, not 175, and stops at 88 m, not 80 | Never reset it | The step back at the cut is 1.7 times, not 2.2, and the shore is easier to read at the start |
+| Potato has its own soft tone curve | None | Bright sky and foam clipped to flat white |
+| One command publishes, `npm run publish -- --push`, from the owner's computer (round 7) | Copying by hand, or a push to GitHub that deploys on its own | The copy was four manual steps, and the site stayed two versions behind. Publishing from GitHub needs the source there, which the owner has not asked for |
+| `npm run publish` stops before the push unless told | Push every time | Going online should be a word somebody typed |
+| `.github/workflows/publish.yml` exists and does the same steps, but has never run | No workflow, or `actions/deploy-pages` | It waits for the source to be on GitHub. `deploy-pages` replaces the whole site of the repository it runs in, so from here it cannot reach the hub's site, and there it would need the hub in the same build. A push to the site's own branch leaves the hub alone |
+| A build is named by a hash of its files | The commit, or the date | Two builds of the same source get the same name, so the live copy can be compared with the source. A change to the documents does not rename the game |
 
 ## Cut
 

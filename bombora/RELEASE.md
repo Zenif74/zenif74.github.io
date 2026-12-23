@@ -2,6 +2,8 @@
 
 Finished 2026-12-22, branch `bombora-v1`. Live at https://zenif74.github.io/bombora/ since the same day. The live copy is updated by hand, see the [README](README.md#update-the-live-site).
 
+> **After this release (2026-12-23):** touch controls for iPad, faster and riskier scoring, a sunlit beach and a torn lip on every tier. See [docs/PLAYTEST.md](docs/PLAYTEST.md), round 5, and [docs/STATUS.md](docs/STATUS.md). Round 6 followed the same day: a clearer screen, a better grounded beach, a cost for falling in the barrel and fixes for Safari. The live copy has none of it yet, see [Before publishing](#before-publishing). Everything below describes the version that is live, except the screenshots and the section on publishing.
+
 A complete keyboard-only surfing game: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and first-person barrels, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over four playtest rounds, all played by Claude and by bots. No person and no real iPad has tried it.
 
 ## Playtest rounds 1 to 3
@@ -47,7 +49,7 @@ JavaScript is 180 kB gzipped and there are no asset files. The method and its li
 
 ## Screenshots
 
-Seed 4, autopilot riding. Regenerated after round 4. Low at 1024×768 and high at 1280×800 were reviewed by eye again.
+Seed 4, autopilot riding. These images were regenerated after round 6, so they show the new version, not the live one.
 
 | Scene | High | High | Low | Low |
 |---|---|---|---|---|
@@ -146,3 +148,12 @@ Software rendering: frame times are not representative. Only the budgets are ass
 └─────────┴───────────────┴────────┴─────────┘
 verify: PASS
 ```
+
+## Before publishing
+
+1. `npm run verify` passes on the commit to publish.
+2. The iPad checklist in the [README](README.md#manual-ipad-checklist) is done on one school iPad, at least the first eleven lines. `npm run preview -- --host` serves the build to it over the local network, so this does not need the live site.
+3. Decide on the side effects: friend codes give different waves than the live version, and best scores saved before the update were earned under easier scoring.
+4. Copy the build and the documents by the steps in the [README](README.md#update-the-live-site).
+5. Open the live page in a private window and on the iPad. Reload once, so an old copy is not what you see. Play one Class Mode run.
+6. To go back, revert that one commit in the site repository.
