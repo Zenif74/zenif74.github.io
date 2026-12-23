@@ -6,3 +6,4 @@ The page at https://zenif74.github.io/. Plain HTML, CSS and JavaScript, no build
 - `app.js` draws the list and `styles.css` styles it.
 - Each game is served from its own path. A game can be a folder in this repository, or its own repository with GitHub Pages turned on: a repository named `port-valor` is served at `/port-valor/`.
 - Do not add a `port-valor` folder here. That address belongs to the [port-valor repository](https://github.com/Zenif74/port-valor).
+- `bombora/` is the built copy of BOMBORA, not its source. To update it, run `npm run build` in the game's own repository, then replace `index.html` and `assets/` here with the contents of its `dist/`. `cover.jpg` is only for the list, so keep it.

@@ -4,4 +4,5 @@
 // Needed: title, category, path (the folder, with a slash at the end). Optional: cover (a wide picture), about (one sentence).
 const GAMES = [
   { title: 'Port Valor', category: 'Open world', path: 'port-valor/', cover: 'port-valor/cover.jpg', about: 'Drive, explore and take on missions in a city by the sea.' },
+  { title: 'BOMBORA', category: 'Surfing', path: 'bombora/', cover: 'bombora/cover.jpg', about: 'Ride waves, land airs and hide in the barrel. You need a keyboard.' },
 ];
