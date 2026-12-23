@@ -1,0 +1,511 @@
+# Playtest
+
+> The frames named in these notes are not in this repository.
+
+Audience: school teenagers, 14 to 17, on a laptop or an iPad with a keyboard, in a classroom, sound off, about a minute at a time.
+
+The playtester is Claude, reading screenshots, traces and code. Nobody under 18, and no person at all, has played these rounds. Scores out of 5 are one reviewer's judgment, with the evidence next to them. Software rendering was used, so nothing here is a claim about frame rate or input latency.
+
+## How a round works
+
+`npm run build && npm run playtest -- --round N` writes `artifacts/playtest/round-N/`:
+
+- **Autopilot pass**, high at 1280×800 and low at 1024×768: a whole session, a 10 Hz `trace.json`, and screenshots at fixed times, on the first of each event type, and on results.
+- **Human pass**, same tiers: real key presses through the browser. Hold W 400 ms, hold A 600 ms, Space at the lip, Shift in the pocket, then a deliberate wipeout.
+- **Idle pass**: 20 s on the title with no input, then 20 s after pressing Enter with no input.
+- **Beginner bot**, in Node over many seeds: reacts late, holds keys too long, presses pump off the beat. It is a model of a new player, not a person.
+
+Times are wall time. Slow motion counts at the speed the player sees it.
+
+**Dead air** is time in a run when the player cannot score: paddling, wiping out, and the wait after a clean exit.
+
+Each frame is scored 1 to 5 for readability (R), juice (J), clarity of goal (G) and "would I press Enter again" (E).
+
+### Template
+
+Session summary · What I liked · What I disliked · First 10 seconds · Doing nothing · Numbers that matter · Changes, with hypothesis and result · Hypotheses for the next round
+
+## Round 0: assumptions
+
+Written from the code and documents, before running anything. Round 1 says which were right.
+
+| # | I expect | Because |
+|---|---|---|
+| 1 | About 5 s of nothing after Enter | The first wave starts at t = -5 and takeoff opens at about -1.2 |
+| 2 | A wipeout costs about 3 s, not the 1.8 s in the code | The simulation runs at 0.6 speed during it, then the next wave needs 4 s more |
+| 3 | Dead air is over 25% of a run | Eight waves, each with 4 to 5 s of approach plus an exit or a wipeout |
+| 4 | A player who does nothing never rides | A missed wave is followed by another wave to miss |
+| 5 | The pump meter is too small and too far from the rider to use | 10 px wide, at the bottom, and it shows position but not early or late |
+| 6 | A wipeout does not say why | One callout, five different causes |
+| 7 | A beginner gets C for the session, and probably for every wave | B needs 16,000 from three waves and a carve is worth 100 |
+| 8 | The first wave is the dullest | It is the smallest and slowest and never has a barrel |
+| 9 | The onboarding text is not read | Three cards with about 20 words each |
+| 10 | The share string cannot be read aloud | `BOMBORA\|17\|52340\|A` |
+| 11 | Low looks flat, with too little spray to feel fast | 160 particles against 900 on high, and only 13 of its 48 MB are used |
+| 12 | Losing focus without hiding the tab does not pause | `blur` clears the keys but only `visibilitychange` pauses |
+
+## Round 1: v1 as built
+
+The game was not changed. Only a recording hook (`debug.onStep`) was added. Files: `artifacts/playtest/round-1`. Seed 4.
+
+### Session summary
+
+| | Autopilot, high and low | Beginner bot, 60 seeds, median |
+|---|---|---|
+| Score and grade | 46,295, A | 8,443, C. 51 of 60 sessions are a C |
+| Best wave | 23,472 | |
+| Top speed | 41 km/h | |
+| Longest barrel, biggest air | 5.3 s, 1.6 s | |
+| Wipeouts | 5 of 8 waves | 7 of 8 waves |
+| First score event | 7.0 s | 7.1 s |
+| First pump, air, barrel | 6.3 s, 57.6 s, 73.4 s | |
+| Dead air | 25% (17% paddling, 8% wiping out) | 52% |
+| Scoring events per 10 s | 7.7 | |
+| Longest stretch with no event | 9.8 s | |
+
+High and low play identically, because the simulation is the same.
+
+### The finding that matters most
+
+**Steering is worse than not steering.** The same 480 waves were ridden three ways:
+
+| Rider | Median time on the wave before a wipeout |
+|---|---|
+| Presses Space, then nothing | 18.1 s, all the way to the closeout |
+| Autopilot | 16.9 s |
+| Beginner bot, who steers and pumps | **6.5 s** |
+
+310 of the bot's 403 wipeouts are the whitewater catching it from behind. Each turn costs speed, the break never slows, and nothing on screen says it is coming. The scripted key presses show the same thing: one drop and one climb, and the rider goes from 20 km/h to 6 and disappears behind the lip (`human-low-08-at-the-lip.jpg`), then wipes out 5 seconds after standing up. A 15-year-old will read that as "this game is broken".
+
+### What I liked
+
+| Observation | Frame | Why it works for this audience |
+|---|---|---|
+| The barrel fills the screen and has a bright exit to aim at | `low-e-barrel.jpg` | It is the clip they would show a friend, and low keeps it |
+| Water, light and wake hold up on low | `low-t030.jpg` | It does not look like a school-computer game |
+| Air and Clean Exit callouts are big, with points | `high-e-air.jpg` | An instant "I did that" |
+| The rider's black shape reads against green water | `high-t120.jpg` | You always know which way you are pointing |
+| Enter from results starts a run at once | `low-results.jpg` | No menu in the way |
+
+### What I disliked
+
+| Observation | Frame | Why it fails |
+|---|---|---|
+| Nothing to do for the first 5.5 s of every run | `low-t000.jpg` to `low-t005.jpg` | The player decides in 10 s, and more than half of it is lying on a board |
+| The rider stands on the board, then drops flat, at the start of each wave | `low-t000.jpg`, `high-e-reset.jpg` | Looks like a bug, eight times a session |
+| WIPEOUT, with no reason | `human-high-10-after-air.jpg` | They cannot learn from it, so it is unfair |
+| The wipeout takes 3.0 s, then 4 s more before standing | trace, 5 of 5 | The code says 1.8 s, but it runs in slow motion |
+| The total does not move for whole waves | 33,845 in both `high-t120.jpg` and `high-t150.jpg` | Only the best three count, so later waves score "nothing" on screen for 30 s |
+| The pump meter is 10 px wide, at the bottom, away from the rider | `high-e-pump.jpg` | You cannot watch it and the wave. Pressing too early (15% of the bot's presses) gives no reaction at all |
+| The break is behind the camera while you ride | `low-t030.jpg` | The one danger is off screen, and the only sign is a 12 px label |
+| Small cream callouts on a cream sky | `high-e-snap.jpg` | A 500-point move is hard to notice |
+| The on-screen hint is empty while riding | `human-low-07-after-W-400ms.jpg` | The HUD says what happened, never what to do next |
+| Three cards of about 20 words each | `idle-low-onboarding.jpg` | They will not read it |
+| `BOMBORA\|4\|46295\|A` | `low-results.jpg` | Nobody can say that out loud |
+
+### Frame scores
+
+| Frame | R | J | G | E | Evidence |
+|---|---|---|---|---|---|
+| `low-t001` paddling | 3 | 1 | 2 | 1 | Clear picture, and nothing to do but hold W |
+| `low-t005` take off | 4 | 2 | 4 | 3 | The one frame that says which key to press |
+| `low-t010` carving | 3 | 3 | 2 | 3 | Good wake. Small callout, no next step |
+| `low-t030` climbing | 3 | 3 | 2 | 3 | Cannot tell where the wave is breaking |
+| `high-e-pump` | 3 | 2 | 2 | 3 | Rider washed out by the glare, meter easy to miss |
+| `high-e-air` | 4 | 4 | 4 | 5 | Big number, spray, clear landing |
+| `low-e-barrel` | 5 | 5 | 4 | 5 | The best moment in the game |
+| `human-low-08` at the lip | 1 | 2 | 1 | 1 | The rider is hidden behind the lip at 6 km/h |
+| `human-low-11` wipeout | 2 | 2 | 1 | 1 | Rider under water, no reason given |
+| `low-results` | 4 | 3 | 3 | 3 | Clean, but no hint of how close the next grade is |
+| `idle-low-title-20` | 4 | 2 | 4 | 3 | Handsome, and identical to 1 s |
+
+### First 10 seconds
+
+Enter, a wall of text, Enter, 5 s of paddling, a prompt, and one or two seconds of riding. The first points arrive at 7 s for a player who does everything right.
+
+### Doing nothing
+
+The title is the same picture at 1 s and at 20 s. After Enter, a wave passes under the board every 6 s with "Missed it", forever. The player never stands up.
+
+### Numbers that matter
+
+| | Value |
+|---|---|
+| Enter to standing | 5.6 s |
+| Gap between waves, reset to standing | 3.4 to 4.4 s |
+| Wipeout to reset | 3.0 s |
+| Results to standing | 5.6 s |
+| Onboarding | 1 screen, 63 words |
+| Grades | B 16,000, A 36,000, S 58,000. The autopilot gets an A and never an S. The bot gets a C 85% of the time |
+
+### Round 0 against round 1
+
+Right: 1, 2, 3, 4, 5, 6, 7 (the session grade; single waves split between B and C), 9, 10, 12. Right but smaller than expected: 11, since low looks good and only lacks spray. Wrong: 8, because wave one is dull for its paddle-out, not for its size. Missed: steering is punished, the total freezes, and the rider stands up and lies down.
+
+### Changes, ranked
+
+| # | Finding | Hypothesis |
+|---|---|---|
+| 1 | Steering is punished | If the wave pushes a rider who falls back, and turns cost less, the bot's rides reach 10 s and carving beats doing nothing |
+| 2 | Slow start and gaps | Starting wave one on the drop, and shortening gaps and wipeouts, gets standing under 1 s and dead air near 10% |
+| 3 | Unexplained wipeouts | One line with the cause and the fix makes a wipeout a lesson |
+| 4 | Invisible pump timing | A large meter beside the rider, with early, late and too high called out, lets a muted player learn the beat |
+| 5 | No next step, danger off screen | One key prompt at a time, and a warning when the foam is close |
+| 6 | Three minutes is too long for class | Class Mode: three waves in 60 s, from one key |
+| 7 | Harsh grades | Thresholds set from the beginner bot, plus a bar to the next grade |
+| 8 | Reading | Three cards of five words or fewer, a share line you can say, one key to copy |
+| 9 | Weak feedback | A ticking wave score, bigger callouts, close calls, more spray on low |
+| 10 | Sound and focus | Muted until asked for. Pause when the window loses focus |
+
+### What was done
+
+Before frames are the round 1 files above. After frames are `after-NN-*.jpg` in the same folder. Bot numbers are medians.
+
+**1. Steering is punished.** The trace showed why: a held key kept turning the board until it pointed back into the break, and a long climb went over the back and ended the ride. Now a held turn settles at a steep climb or drop, the wave pushes a rider who falls behind, the back is closed until the last third of the wave, a falling board squares itself up near the water, and the barrel forgives a late Shift for 1.3 s.
+Before `human-low-08-at-the-lip.jpg`, after `after-01-at-the-lip.jpg` and `after-01-chased.jpg`: the same keys now leave the rider on the face with the lip breaking just behind, which is also the most exciting frame so far.
+Bot ride 6.3 s to 14.7 s, score 8,443 to about 39,000. The autopilot moved from about 50,000 to 57,000, so skill still wins. Frame score 1/2/1/1 to 4/4/3/4. **Kept.**
+
+**2. Slow start and gaps.** Wave one now starts on the drop, with 100 points for dropping in. Later waves open for takeoff about half a second after the reset. A wipeout takes 1.3 s of wall time instead of 3.0, and a clean exit 0.7 s instead of 1.1. The rider no longer stands up and lies down at a reset.
+Before `low-t001.jpg`, `high-e-reset.jpg`, after `after-02-one-second.jpg`, `after-02-reset.jpg`. A player who does nothing is now riding (`after-02-doing-nothing.jpg`).
+Autopilot dead air 25% to 10.6%, bot 52% to 17%. Enter to standing 5.6 s to 0.7 s. First score 7.0 s to 0. Events per 10 s 7.7 to 9.9. Frame score 3/1/2/1 to 4/3/2/4. **Kept.**
+
+**3. Unexplained wipeouts.** Every wipeout now names its cause and one fix in five words or so: Caught by the foam, Closed out, Lip on the head, Bad landing, Too slow, Hit the barrel wall, The barrel shut, Stood up in the barrel. A unit test fails if any wipeout has no reason.
+Before `human-high-10-after-air.jpg`, after `after-03-wipeout-cause.jpg`. Frame score 2/2/1/1 to 5/3/4/3. **Kept.**
+
+**4 and 5. Invisible pump timing, no next step.** One commit, because both live in the same part of the HUD. The meter is twice as wide, stands beside the rider and lights up when W will work. Every press gets an answer next to it: Pump!, Too early, Too late or Too high. Below the rider, one key and two or three words say what to do next. Drop, pump and climb prompts stop after 4 pumps and 3 climbs. Launch, barrel, foam and exit prompts stay. The screen edge glows red as the foam gets close. The first zone on the top bar is now called Foam.
+Before `human-low-07-after-W-400ms.jpg`, `idle-low-play-12.jpg`, after `after-04-pump-now.jpg`, `after-04-pump-hit.jpg`, `after-05-doing-nothing.jpg`. All of it works muted. Frame score 3/2/2/3 to 5/4/5/4. **Kept.**
+
+**6. Three minutes is too long for class.** C on the title starts Class Mode: three waves, about 58 s of wall time on autopilot, 44 s for the bot. All three count, the last two open a barrel, and it has its own best score. The waves are the same for everyone on the same day, so two people at one desk can compare scores. There is no countdown, only "Wave 1 of 3". Enter on the results repeats the same mode. The three-minute session is still what Enter starts.
+Before `idle-low-title-01.jpg`, after `after-06-title.jpg`, `after-06-class-ride.jpg`, `after-06-class-results.jpg`. Bot median 18,301, autopilot about 41,000. **Kept.** (The after frames were taken with slightly slower waves than the final ones.)
+
+**7. Harsh grades.** Thresholds now come from the beginner bot, not the autopilot. Three-minute session: B 12,000, A 30,000, S 55,000. Class Mode: B 6,000, A 17,000, S 36,000. The HUD shows the current grade and the points to the next one, and the results show it as a bar.
+Bot with 0.35 s reactions: C 85% of the time before, never now (B 19, A 34, S 7 of 60). A slower bot, 0.6 s: C 2, B 34, A 24. The autopilot sits on the A to S line. Before `low-results.jpg`, after `after-07-goal.jpg`, `after-08-results.jpg`. Frame score 4/3/3/3 to 5/4/5/5. **Kept.**
+
+**8. Reading.** Same commit as 7, because both rebuild the results screen. Onboarding is 13 words in three panels, pump first with a moving meter, one key to leave, shown once. The share line reads `BOMBORA: 45,042, grade S, Class Mode Dec 22. Beat that.` and C copies it. A run on other waves gives their code instead, now at most four digits.
+Before `idle-low-onboarding.jpg`, after `after-08-onboarding.jpg`. Frame score 3/1/2/2 to 5/3/5/4. **Kept.**
+
+**9. Weak feedback.** The total now rolls up, and jumps in size on a big gain. "+4,156 this wave" ticks under the combo, because the total stands still while the current wave is below the best three. Callouts are a third larger, on a dark plate, and pop in. The combo pops when it rises and turns orange from ×2. Escaping the foam after it was nearly on you is a Close call, worth 200: about one per bot session, in 29 of 40. Landing an air throws more water and jumps the field of view by 7 degrees, a good pump by 2.5. Both are off with reduced motion. Low has 420 particles instead of 160, still 1 draw call.
+Before `low-t030.jpg`, `low-e-air.jpg`, after `after-09-score.jpg`, `after-09-air.jpg`, `after-09-clean-exit.jpg`. Frame score 3/2/3/3 to 4/4/4/4. The movement itself cannot be judged from stills. **Kept.**
+
+**10. Sound and focus.** A new save starts muted, and the title names M as the sound key. A short "Sound on" or "Sound off" confirms it. An existing save keeps its setting. Losing window focus now pauses, so a glance at another window does not cost a wave, and Enter resumes at the same score. A browser test covers both.
+After `after-10-title.jpg`. Frame score unchanged. **Kept**, because a loud first key press could end the game for a whole class.
+
+## Round 2: after ten changes
+
+Files: `round-2` and `round-2-class`. Seed 4. The session ends at 164 s, so there is no 180 s frame.
+
+### Session summary
+
+| | Autopilot | Round 1 | Class Mode, autopilot | Beginner bot | Round 1 |
+|---|---|---|---|---|---|
+| Score and grade | 54,661, A, 339 short of an S | 46,295, A | 45,042, S | 35,906, A | 8,443, C |
+| Best wave | 23,865 | 23,472 | 18,266 | | |
+| Top speed | 44 km/h | 41 | 43 | | |
+| Longest barrel, biggest air | 5.1 s, 1.6 s | 5.3 s, 1.6 s | 4.1 s, 1.6 s | | |
+| Wipeouts | 5 of 8 | 5 of 8 | 2 of 3 | 8 of 8 | 7 of 8 |
+| First score, pump | 0 s, 0.7 s | 7.0 s, 6.3 s | the same | 0 s | 7.1 s |
+| First air, barrel | 43 s, 63 s | 58 s, 73 s | 6.5 s, 24 s | | |
+| Dead air | 10.6% | 25% | 9.5% | 17% | 52% |
+| Scoring events per 10 s | 9.9 | 7.7 | 10.3 | | |
+| Longest stretch with no event | 5.2 s | 9.8 s | 4.1 s | | |
+
+### The finding that matters most
+
+**The game's own exit prompt did not work.** "D, Hold to exit over the top" shows for the last fifth of every wave. A bot that does exactly that got out cleanly on 9 of 107 waves. The board stuck on the lip and rode there until the wave closed on it. That is why the bot wiped out on all eight waves in round 2, while the score looked healthy. Following the instructions and being punished is worse than having no instructions. In v1 the same bot reached that part of a wave on 2 of 240 waves, and got out on neither, so nobody got far enough to notice.
+
+The harness missed it because the autopilot never needs the prompt and the bot ignored it. The bot can now follow it, and its keys are replayed in the page, so its view gets screenshots too (`bot-low-*.jpg`).
+
+### What I liked
+
+| Observation | Frame | Why it works for this audience |
+|---|---|---|
+| Standing on a wave within a second, with one key to press | `human-low-03-first-second.jpg` | The hook is before the first glance away |
+| "Pump!" next to the rider | `low-t060.jpg` | The lesson and the reward are in the same place |
+| "Grade B, 3,593 to A" | `low-e-air.jpg` | There is always something nearly reached |
+| The wipeout card | `low-e-wipeout.jpg` | One cause, one fix, then back in 1.3 s |
+| The third Class Mode wave opens a big barrel at 45 s | `high-t045.jpg` in the class folder | A minute ends on the best thing in the game |
+
+### What I disliked
+
+| Observation | Frame | Why it fails |
+|---|---|---|
+| The exit prompt, above | `low-e-wipeout.jpg` | Punished for doing as told |
+| The rider vanishes behind the lip | `low-t090.jpg`, `before-12-behind-lip.jpg` | The bot spends about 20% of its ride there, steering a rider it cannot see |
+| The title is still, and never says Enter on the button | `idle-low-title-01.jpg`, `idle-low-title-20.jpg` | The same picture for 20 s, and no surfer in a surfing game |
+| Wave number, wave score and the title's key help are 14 px and grey | `low-t010.jpg` | Unreadable at arm's length on an iPad |
+| "Too high" stays on screen after the wipeout | `low-e-wipeout.jpg` | Two messages, and the small one is wrong by then |
+
+### Frame scores
+
+| Frame | R | J | G | E | Evidence |
+|---|---|---|---|---|---|
+| `low-t001` | 4 | 3 | 5 | 4 | Riding, with one key shown |
+| `low-t010` | 4 | 4 | 4 | 4 | Combo and goal are clear, wave line is not |
+| `low-t030` | 4 | 4 | 4 | 4 | Points pop, and the wave score ticks |
+| `low-e-air` | 5 | 4 | 4 | 5 | Large callout on a plate |
+| `low-t090` | 1 | 4 | 2 | 3 | 2,000 points, and no rider to be seen |
+| `low-e-barrel` | 5 | 5 | 4 | 5 | Still the best moment |
+| `low-e-wipeout` | 4 | 3 | 3 | 4 | Clear card, stray tag, advice that did not work |
+| `human-low-08` at the lip | 4 | 3 | 4 | 4 | The rider is in view and still riding. Was 1/2/1/1 |
+| `low-results` | 5 | 4 | 5 | 5 | 339 more for an S |
+| `idle-low-title-20` | 3 | 2 | 3 | 3 | Handsome, still, key help hard to read |
+
+### First 10 seconds
+
+Enter, thirteen words, Enter, and the rider is up with "W, Pump now" under them. The autopilot has 1,576 points at 5 s.
+
+### Doing nothing
+
+The title does not change in 20 s. After Enter, the rider rides wave one to its end without a key pressed, with "A, Drop down" on screen, then the closeout card says what to do and wave two arrives.
+
+### Numbers that matter
+
+| | Round 1 | Round 2 |
+|---|---|---|
+| Enter to standing | 5.6 s | 0.7 s |
+| Gap between waves, reset to standing | 3.4 to 4.4 s | 1.1 to 2.1 s |
+| Wipeout to reset | 3.0 s | 1.3 s |
+| Results to standing | 5.6 s | 0.7 s |
+| Onboarding | 63 words | 13 words |
+| Bot grades, of 60 | 51 C | 17 B, 36 A, 7 S |
+| Exit prompt works | not measured | 8% |
+
+### Hypotheses for round 3
+
+| # | Finding | Hypothesis |
+|---|---|---|
+| 11 | The exit prompt fails | If holding D at the lip always goes over the back once the prompt is up, it works over 90% of the time |
+| 12 | Rider hidden behind the lip | A dark shape through the water keeps the rider readable there, for two draw calls |
+| 13 | Still title | A surfer working the wave behind the menu, and Enter on the button, tells a bystander what this is and how to start |
+| 14 | Small grey text, stray tag | 17 px and full contrast for anything the player needs, and nothing left over from the last wave |
+
+### What was done
+
+**11. The exit prompt.** Once the prompt is up, D at the lip takes the board over the back, curl or no curl. A slow climb out still counts as clean above 5 km/h instead of 9. A unit test plays 12 seeds and fails if following the prompt works less than 90% of the time.
+Bot that follows it: 9 of 107 before, 104 of 107 after. Before `low-e-wipeout.jpg`, after `after-11-exit.jpg`. Frame score 4/3/3/4 to 5/4/5/5. **Kept.**
+
+**12. Rider hidden behind the lip.** Where water covers the rider, a dark shape shows through it. It is the same mesh drawn once more, only where it is hidden, so nothing changes in the open. Two more draw calls, on every tier.
+Before `before-12-behind-lip.jpg`, after `after-12-behind-lip.jpg`: the same seed, keys and moment. Frame score 1/4/2/3 to 4/4/4/4. **Kept.**
+
+**13. Still title.** A surfer now works an open wave beside the menu, and the first button says Paddle out (Enter). The first two camera positions were reverted: one put the rider behind the lip, the other showed the lip so close that low quality looked like folded paper.
+Before `idle-low-title-20.jpg`, after `after-13-title.jpg`. Frame score 3/2/3/3 to 5/4/5/4. **Kept.** The title no longer shows the wave breaking, which is a loss, and the first ride shows it within ten seconds.
+
+**14. Small grey text, stray tag.** Wave number, wave score, grade and the title's key help are 17 px, bold and full contrast. The pump tag disappears when the ride ends.
+Before `low-t010.jpg`, `low-e-wipeout.jpg`, after `after-14-hud.jpg`, `after-14-wipeout.jpg`. Frame score 4/4/4/4 to 5/4/5/4. **Kept.**
+
+## Round 3: after fourteen changes
+
+Files: `round-3` and `round-3-class`. The frames and the table were taken after change 15 below, which came from a new test at the start of this round. The autopilot ignores prompts, so only the prompt rows depend on that change.
+
+### Session summary
+
+| | Autopilot | Class Mode, autopilot | Beginner bot | Class Mode, bot |
+|---|---|---|---|---|
+| Score and grade | 59,227, S | 41,245, S | 32,259, A | 18,235, A |
+| Best wave | 23,215 | 15,619 | | |
+| Top speed | 44 km/h | 43 km/h | | |
+| Longest barrel, biggest air | 5.2 s, 1.6 s | 4.1 s, 1.5 s | | |
+| Wipeouts | 4 of 8 | 2 of 3 | 7 of 8 | 3 of 3 |
+| First score, pump, air, barrel | 0, 0.7, 43, 63 s | 0, 0.7, 6.5, 24 s | 0 s, first score | the same |
+| Dead air | 10.1% | 9.6% | 17% | 15% |
+| Scoring events per 10 s | 10.2 | 10.0 | | |
+| Longest stretch with no event | 5.2 s | 4.3 s | | |
+
+Dead air on autopilot is a hair over the 10% goal in the three-minute session and under it in Class Mode. A new player still loses about 16%, nearly all of it to wipeouts.
+
+### The finding that matters most
+
+**Following the prompts did not lead to the barrel.** After the exit prompt, every other prompt deserved the same test, so a third bot presses only what the screen says, 0.35 s late. It got 7 barrels on 205 hollow waves. The prompt said to hold Shift, but the tube opens behind a rider in trim and Shift speeds the board up. The best moment in the game was hidden behind something no one was told. The same bot was also left with no advice once it had pumped four times and climbed three times, so slow readers finished with a C 29 times in 40.
+
+### What I liked
+
+| Observation | Frame | Why it works for this audience |
+|---|---|---|
+| The rider stays readable behind the lip | `bot-low-behind-lip-1.jpg` | The scariest place on the wave is now playable |
+| Clean Exit +3,250 for doing what the prompt says | `bot-low-clean-exit-1.jpg` | Every wave can end on a win |
+| "Pump! Foam behind you" with the edge glowing red | `bot-low-t030.jpg` | Tension with a way out |
+| The surfer on the title | `idle-low-title-05.jpg` | You know what it is from across a room |
+
+### What I disliked
+
+| Observation | Frame | Why it matters |
+|---|---|---|
+| Doing nothing scores 188 points in 20 s and one long hint | `idle-low-play-05.jpg` | Fine for a first look. "Drop down" for 15 s will not hold anyone |
+| The lip edge is a smooth ridge on low | `bot-low-behind-lip-4.jpg` | Known since v1, and seen more often now that players survive near it |
+| Airs are rare for a player who only follows prompts: 6 in 320 waves | trace | 22 km/h at the lip needs a pump just before |
+
+### Frame scores
+
+| Frame | R | J | G | E | Evidence |
+|---|---|---|---|---|---|
+| `low-t002` | 4 | 3 | 5 | 4 | One key shown |
+| `low-t090` | 5 | 5 | 4 | 5 | Air +2,250, spray, rider in full view |
+| `low-t150` barrel exit | 5 | 5 | 4 | 5 | 2,372 to an S on the last wave |
+| `bot-low-behind-lip-1` | 4 | 4 | 5 | 4 | Shape through the water, one key |
+| `bot-low-t030` | 5 | 4 | 5 | 5 | Danger and answer together |
+| `idle-low-title-05` | 5 | 4 | 5 | 4 | Surfer, and Enter on the button |
+| `idle-low-play-05` | 5 | 2 | 4 | 3 | Clear, but nothing happens until they press |
+| `low-results` | 5 | 4 | 5 | 5 | Go again is one key |
+
+### First 10 seconds, and doing nothing
+
+The first 10 seconds are as in round 2. With no input, the title shows a moving surfer from the first frame and Enter is on the button. After Enter the rider rides, with one key prompt on screen from the first second.
+
+### Numbers that matter
+
+| | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| Autopilot dead air | 25% | 10.6% | 10.1% |
+| Beginner bot, median score | 8,443 | 35,906 | 32,259 |
+| Beginner bot, C grades of 60 | 51 | 0 | 1 |
+| Exit prompt works | not measured | 8% | 96% |
+| Barrels for a prompt follower | not measured | 7 of 205 | 205 of 205 |
+| Prompt follower, median score | not measured | 13,514 | 25,200 |
+
+The bot's median fell between rounds 2 and 3 because waves that used to run into a closeout now can end earlier with an exit. Grades hardly moved.
+
+### What was done
+
+**15. Teaching the barrel.** As a hollow section starts, the prompt is "S, Slow down, barrel behind". Shift comes up only when the tube is over the rider. If nothing has scored for 3 s, the drop, pump and climb prompts come back. A unit test fails if following the prompts misses more than 15% of barrels or ever ends in a C, in both modes and at two reaction speeds.
+Barrels 7 of 205 to 205 of 205. Session grades at 0.35 s, 24 B and 16 C to 6 A and 34 B; at 0.6 s, 1 A, 10 B, 29 C to 1 S, 15 A, 24 B. Class Mode ends in an A 39 times in 40. After frames `after-15-slow.jpg`, `after-15-tuck.jpg`, `after-15-barrel.jpg`. Frame score 4/3/2/3 to 5/5/5/5. **Kept.**
+
+### Where this stops
+
+The round 3 frames gave no other finding of that size. What is left needs people or hardware: see Unproven in [STATUS.md](STATUS.md). The bots cannot say whether any of this is fun.
+
+## Round 4: three gaps left by round 3
+
+Files: `artifacts/playtest/round-4`. Asked for by the owner: teach airs, find the 1440p frame-time jump, let players share waves by code.
+
+### Round 4: hypotheses
+
+| Gap | What round 3 showed | Hypothesis | Counts as closed when |
+|---|---|---|---|
+| 1. Airs | A bot that follows every prompt landed 6 airs in 320 waves | The launch prompt comes up at the lip, when a player 0.35 s late has already lost the speed. If it comes on the way up, and Space can be held, following it works | At least 60% of launch prompts and 60% of waves end in a landed air, over 12 seeds, both modes, delays around 0.35 s and 0.6 s |
+| 2. 1440p frame time, later changed to 1080p and low-end iPads first | p95 went from 1.0 ms in v1 to 5.8 ms, one run each | One of: the shape behind the lip (12), low-tier particles (9), the title scene (13), the landing camera punch (9). Or noise: neither number was repeated | The cause is one named change, shown by repeated runs, and fixed or written down |
+| 3. Friend's code | The share line has a code nobody can type in | Four digits on the title turn a score into a challenge | F, four digits, Enter starts the same waves, and the results show the code |
+
+### 16. Teaching airs
+
+**What was wrong.** The launch prompt came up at the lip, with the board already slowing down, so anyone who needed 0.35 s to read it was too late. After the first few pumps the coach also went quiet for good, and the rider sat in trim with no reason to go up.
+
+**What changed**
+
+- The prompt "Space, Launch" opens halfway up a climb that will still have 22 km/h at the lip, and stays until the board leaves the lip or turns away. A person sees it for 0.4 to 0.6 s.
+- Space can be held on the way up. It points the board at the lip and launches there, so one key finishes the move. A tap at the lip works as before.
+- Until a wave has had its air, the coach keeps saying pump, climb, launch, also to a player who knows the basics. After that it goes quiet again.
+- The pump prompt leads by 0.2 s on the way down.
+- A press of Space that comes to nothing gives one reason and one word: "TOO SLOW, Pump", "NOT AT THE LIP, Climb", "WRONG ANGLE, Climb".
+
+The speed an air needs did not change. Lowering it to 18 km/h gave more airs for slow readers, but it would have meant rewriting a test that guards the rule, so it was dropped.
+
+**Result.** Prompt follower, 60 seeds, each session up to 0.08 s faster or slower than the delay shown. "Prompts" counts launch prompts that ended in a landed air. "Waves" counts waves with at least one air.
+
+| | Prompts, before | Prompts, now | Waves, before | Waves, now |
+|---|---|---|---|---|
+| Three minutes, 0.35 s | 41% | 99% | 5% | 74% |
+| Three minutes, 0.6 s | 88% | 77% | 48% | 59% |
+| Class Mode, 0.35 s | 61% | 100% | 45% | 100% |
+| Class Mode, 0.6 s | 56% | 68% | 56% | 73% |
+
+Round 3 counted 6 airs in 320 waves with a delay of exactly 0.35 s in the three-minute session. The test in `session.test.ts` plays 12 seeds in both modes at both delays and fails below 60% of prompts, or if half the waves or more have no air.
+
+Slow readers in the three-minute session land a smaller share of prompts than before, 77% against 88%, because the prompt now also comes up on harder waves. They still get an air on more waves.
+
+**Side effects.** The beginner bot does not read prompts, and its grades hardly moved. A player who follows every prompt now ends most three-minute sessions with an S. The thresholds were left alone, because the wave codes depend on everyone sharing them, but S may turn out too easy.
+
+**Frames.** Class Mode, seed 1, first air of the prompt follower: `before-16-*` and `after-16-*`. Before, the prompt is up for a moment at the top of the face. After, it is up while the board is still climbing. In the three-minute session the first air still takes 30 to 65 s, because the first small waves rarely give 22 km/h at the lip. In Class Mode it takes about 9 s.
+
+### 17. Frame time: the spike, and the real cost under it
+
+The owner corrected the target part way through: the desktop monitor is 1080p, and low-end school iPads matter most. So the low tier came first and desktop was measured at 1080p.
+
+**The 5.8 ms spike was not the game.** The same round 3 build gives 1.0 ms at 1440p in repeated runs on a quiet computer. With every processor core kept busy by something else it gives 5.6 to 7.1 ms, and v1 gives 4.4 to 5.2 ms. It was one reading, most likely taken while the computer was busy.
+
+**Under it was a real cost, and it was worse on low.** Processor time per drawn frame shows how much work a build does. Load inflates it too, so builds took turns in the same run and only numbers from one run are compared.
+
+| Low tier, ride, 1080x810 at 2x, processor ms per frame | |
+|---|---|
+| v1 | 4.3 |
+| After change 8 | 5.3 |
+| After change 9 | 6.0 |
+| Round 4 before the fix | 5.7 |
+| Round 4 after the fix | 4.2 |
+
+The after-8 and after-9 rows come from an earlier, noisier run in which v1 gave 4.2 and round 4 gave 6.2.
+
+| Suspect | Finding |
+|---|---|
+| Pump meter and prompts (4) | **First cause.** The meter follows the rider inside one big HUD layer, so the browser redrew parts of the HUD on every frame |
+| Rolling score (9) | **Second cause.** The number changed on every frame, with three wide blurs behind the text |
+| Low-tier particles (9) | Not measured on their own. Hiding the HUD alone removed about half of the frame's processor time |
+| Rider shape through the lip (12) | About 0.03 ms of script on desktop. Hiding it when nothing covers the rider saved nothing that could be measured, so that change was reverted |
+| Title surfer (13), camera punch (9) | No difference in the title and air scenes |
+
+**What changed.** What moves every frame has its own layer and moves by transform. The score rolls ten times a second, the labels around it change three times a second. On low and potato the text has two tight shadows instead of three wide ones. Pieces of HUD redrawn per frame on low: v1 2.0, before 4.5, now 1.6.
+
+**By scene**, one run each. Ride and barrel own the slowest frames in both tiers.
+
+| | Low, processor ms: v1, before, now | High 1080p, p95 ms: v1, before, now |
+|---|---|---|
+| Title | 3.5, 3.7, 3.5 | 0.7, 0.8, 0.8 |
+| Ride | 4.2, 6.4, 5.0 | 0.8, 0.9, 0.9 |
+| Barrel | 3.3, 5.5, 4.8 | 0.8, 1.4, 0.8 |
+| Air | 2.6, 4.6, 2.9 | 0.7, 0.8, 0.8 |
+| Wipeout | 2.6, 4.0, 3.0 | 0.8, 0.8, 0.8 |
+| Results | 2.2, 3.1, 2.9 | 0.8, 0.9, 0.8 |
+
+These are times on a fast desktop. They show which build does less work, not what frame rate an iPad reaches. Safari also draws text differently from Chrome, so the gain there is likely but not proven.
+
+Frames `before-17-low-hud.jpg` and `after-17-low-hud.jpg`: same layout, slightly crisper text. **Kept.**
+
+### 18. Friend's code
+
+**What was wrong.** The share line named waves nobody could type in, and the daily waves had a six-digit number.
+
+**What changed**
+
+- F on the title opens four boxes. Type the digits, press Enter, ride. Backspace takes a digit back and Esc goes back. Keys are read by position and there is no text field, so nothing holds on to WASD.
+- A code starts in Class Mode, because that is what a class shares. C switches to three minutes. The share line says which one it was.
+- The results show the code in large digits with the best score on it so far. Go again keeps a friend's waves.
+- The share line is now `BOMBORA: 45,042, S, Class, Dec 22, code 0473. Beat that.` For the day's waves it says Daily instead of the date.
+- Every seed the game picks now has at most four digits, the daily one too. The best score is kept for the last 100 codes played, for each mode.
+- One more button made the title too tall for a small laptop window, so the big name shrinks with the height.
+
+The new browser test caught a style clash that broke the layout of the code screen, before any frame was looked at.
+
+Frames, low tier: `before-18-title.jpg`, `before-18-results.jpg`, `after-18-title.jpg`, `after-18-code-typing.jpg`, `after-18-code-ready.jpg`, `after-18-results.jpg`. **Kept.**
+
+### 19. The wake was the dearest piece of script
+
+A profile of a ride on low showed one function taking more than half of the game's own script time: the height of the small chop, 0.49 of about 0.9 ms per drawn frame. The wake behind the board asked for the exact slope of the water at both edges of every piece, five wave sums a point, only to lift the wake 5 cm off the surface.
+
+It now takes the slope from the breaking wave without the chop. The lift moves by 1.3 mm on average and 3.7 mm at most. That function is down to 0.11 ms per drawn frame.
+
+| Low tier, one run each, processor ms per frame | v1 | Before | Now |
+|---|---|---|---|
+| Title | 3.1 | 3.1 | 2.7 |
+| Ride | 4.2 | 4.2 | 3.9 |
+| Barrel | 3.5 | 3.7 | 3.1 |
+| Air | 3.1 | 2.9 | 2.4 |
+| Wipeout | 2.6 | 2.4 | 2.7 |
+| Results | 2.2 | 2.6 | 2.2 |
+
+The machine was quieter here than in section 17, so compare columns, not sections. Wipeout is within the noise of one run. **Kept.**
+
+### 20. Lip edge on low, tried and reverted
+
+The edge asks for so much foam that the pattern fills in. Asking for less, 0.68 instead of 0.95, was meant to let the pattern show. In all three frames compared the edge became a smooth folded sheet instead, with a hard line down its middle. Juice for the edge went from 3 to 2. **Reverted.** The next idea is to change how the pattern is laid along the lip, which is a bigger change.
+
+Frames: `tried-20-low-lip-edge.jpg`, before on the left.
+
+## Round 4 summary
+
+| Gap | Result |
+|---|---|
+| Airs | A player who follows the prompts lands 77% to 99% of the airs offered in three minutes, 68% to 100% in Class Mode |
+| Frame time | The 5.8 ms was a busy computer. The real cost was the HUD on low, from changes 4 and 9. Low now does no more work than v1 |
+| Friend's code | F, four digits, Enter. On the results and in the share line |
+| Lip edge | One try, worse, reverted |
+
+Dead air was left alone. Still for a person: a real iPad, the sound by ear, a real teenager, and how the keys feel. The top grade may be too easy now that prompts lead to both barrels and airs.
