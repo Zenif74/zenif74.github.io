@@ -1,6 +1,6 @@
 # Decisions
 
-In the order they were made. Those up to the row about the live site are from 2026-12-22, that row and those after it from 2026-12-23.
+In the order they were made. Those up to the row about the live site are from 2026-12-22, that row and those after it from 2026-12-23, and those marked round 8 from 2026-12-24. A later row wins over an earlier one.
 
 | Decision | Alternatives | Why |
 |---|---|---|
@@ -98,6 +98,12 @@ In the order they were made. Those up to the row about the live site are from 20
 | A session that ends early says how many seconds were left (round 7) | Longer waves, or a ninth one | The waves are tuned. The surprise was the problem, not the length |
 | The device report is a new screen behind Learn to Surf, and it measures a ride (round 7) | A line on the title | The brief took one for granted, but the game only had the P overlay, which needs a keyboard. The frame rate on a school iPad is the biggest open question, and this lets anyone answer it |
 | Pausing, leaving or losing the graphics during a report calls it off | Carry on after the pause | A number from half a ride would mislead, and a ride that a bot began must not become the player's |
+| The source lives in the site's repository, on its own branch `bombora-v1`, and the site on `master` (round 8) | A repository of its own, which builds and pushes into the site; or the source in a folder on `master` | A second repository can only write to the site with a key that a person has to make, store and renew. One repository needs none. A branch keeps the source off the web pages and lets the work go on in the same folder and branch as before |
+| `master` keeps the built game, and only `master` deploys | Build and deploy straight from the game branch | The `github-pages` environment allows `master` alone, and stays that way. Each deploy is the whole site from one clean checkout, so the hub is always in it, and going back is one `git revert` |
+| Port Valor is checked but never copied | Put it in the same build | It has its own repository and its own Pages site, which GitHub serves at `/port-valor/`. The deploy stops if a folder with that name ever appears here |
+| The published source starts with one commit | Publish all 44 earlier ones | Older versions of the documents had a name and a folder path of the owner's in them, and 66 MB of playtest pictures. The full history stays on the owner's computer under the tag `history-before-github` |
+| Playtest recordings, `artifacts/`, are no longer in git | Keep committing them | They are evidence for one day, large, and can be made again. The pictures the documents show are in `docs/screenshots` |
+| The link check is part of the site, `tools/check-site.mjs` on `master` | A tool of the game | It is about every game, and both workflows run it. It proves on a small broken site that it can fail |
 
 ## Cut
 

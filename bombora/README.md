@@ -39,7 +39,23 @@ Everything in `dist/` is static, so any file host can serve it. There is no back
 
 ## Update the live site
 
-The live site is a built copy, with these documents, in the `bombora/` folder of [Zenif74/zenif74.github.io](https://github.com/Zenif74/zenif74.github.io/tree/master/bombora). This repository is the source. Never edit the copy.
+Push to the branch `bombora-v1`. That is all:
+
+```bash
+git push
+```
+
+This source and the site share one repository, [Zenif74/zenif74.github.io](https://github.com/Zenif74/zenif74.github.io). The branch `bombora-v1` holds the source. The branch `master` holds the site: the hub, and the built game with these documents in `bombora/`. Never edit that folder. [publish.yml](https://github.com/Zenif74/zenif74.github.io/blob/bombora-v1/.github/workflows/publish.yml) runs on each push:
+
+1. It types, tests and builds from a clean checkout, puts the result in `bombora/`, and follows every link of the hub, Port Valor and BOMBORA. A dead link or one that starts with a slash stops it.
+2. It commits `bombora/` to `master` and starts [pages.yml](https://github.com/Zenif74/zenif74.github.io/blob/master/.github/workflows/pages.yml), which deploys the whole site through the `github-pages` environment.
+3. It builds the source again and fails unless every live file is the same.
+
+There is no key and no secret, because a workflow may write to its own repository. Port Valor is a separate repository with its own Pages site, so no deploy here can remove it. A failed run shows as a red cross on the commit and in the [Actions tab](https://github.com/Zenif74/zenif74.github.io/actions), and the live site keeps the last good version.
+
+Settings this depends on, all made once: in the repository's Settings, Pages, the source is **GitHub Actions**. The `github-pages` environment allows the branch `master`.
+
+Without GitHub's computers, from this folder and with the site cloned in `~/site` (or `--site <folder>`):
 
 ```bash
 npm run publish -- --push
@@ -49,7 +65,7 @@ npm run publish -- --push
 npm run check:live -- --wait 600
 ```
 
-The first command builds the game, replaces the old build and documents on the site, commits and pushes. Without `--push` it stops after the commit. It looks for the site repository in `~/site`; pass `--site <folder>` for another place. The second command builds the source again and fails unless every live file is the same. `VERSION` and a tag in `index.html` name the build, from its contents.
+The first builds, checks, commits and pushes the site. Without `--push` it stops after the commit. The second fails unless the live site is this source. `VERSION` and a tag in `index.html` name the build, from its contents.
 
 ## Commands
 
@@ -62,7 +78,8 @@ The first command builds the game, replaces the old build and documents on the s
 | `npm run screenshots` | Regenerates the 34 images in `docs/screenshots` (needs a build) |
 | `npm run pacing` | Rides 60 seeds with nine stand-in players and prints scores, grades and the time to the first air and barrel. No browser |
 | `npm run safari:audit` | Fails when a shipped file needs more than Safari 15.4 (needs a build) |
-| `npm run publish` | Builds and copies the game into the site repository. `-- --push` puts it online |
+| `npm run publish` | Builds and copies the game into the site repository, by hand. `-- --push` puts it online |
+| `npm run check:site` | Follows every link and file reference of the hub and each game. Fails on a dead one, or one that starts with a slash |
 | `npm run check:live` | Fails when the live site is not what this source builds |
 | `npm run perf:headless` | Budget check on software rendering (needs a build) |
 | `npm run perf:gpu` | Frame times on the real GPU, about 30 s (needs a build). Add `-- --scenes` for processor and frame time by scene, and `--touch` with it to show the thumb buttons on low |

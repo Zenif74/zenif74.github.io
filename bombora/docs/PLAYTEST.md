@@ -45,7 +45,7 @@ Written from the code and documents, before running anything. Round 1 says which
 
 ## Round 1: v1 as built
 
-The game was not changed. Only a recording hook (`debug.onStep`) was added. Files: [`artifacts/playtest/round-1`](../artifacts/playtest/round-1). Seed 4.
+The game was not changed. Only a recording hook (`debug.onStep`) was added. Files: `artifacts/playtest/round-1`. Seed 4.
 
 ### Session summary
 
@@ -191,7 +191,7 @@ After `after-10-title.jpg`. Frame score unchanged. **Kept**, because a loud firs
 
 ## Round 2: after ten changes
 
-Files: [`round-2`](../artifacts/playtest/round-2) and [`round-2-class`](../artifacts/playtest/round-2-class). Seed 4. The session ends at 164 s, so there is no 180 s frame.
+Files: `round-2` and `round-2-class`. Seed 4. The session ends at 164 s, so there is no 180 s frame.
 
 ### Session summary
 
@@ -294,7 +294,7 @@ Before `low-t010.jpg`, `low-e-wipeout.jpg`, after `after-14-hud.jpg`, `after-14-
 
 ## Round 3: after fourteen changes
 
-Files: [`round-3`](../artifacts/playtest/round-3) and [`round-3-class`](../artifacts/playtest/round-3-class). The frames and the table were taken after change 15 below, which came from a new test at the start of this round. The autopilot ignores prompts, so only the prompt rows depend on that change.
+Files: `round-3` and `round-3-class`. The frames and the table were taken after change 15 below, which came from a new test at the start of this round. The autopilot ignores prompts, so only the prompt rows depend on that change.
 
 ### Session summary
 
@@ -692,3 +692,24 @@ Hypothesis 7 held in part: Launch, Pump and Carve worked early on the first wave
 
 - **Time to spare.** A session that ends before its clock now says so on the results: "All 8 waves done, 24 s to spare". The waves are unchanged.
 - **Device report.** Learn to Surf, then Device report: the autopilot rides for ten seconds and the screen shows one line with the frame rate, slowest frames, quality, screen size, browser and whether the offline copy is ready. It stays on the device until somebody copies it. Escape or a pause calls it off, and it never leaves a score.
+
+# Round 8: a push that deploys, the Home Screen, and lessons that say what is off
+
+2026-12-24. Asked for by the owner: deploy on every push, harden the offline copy for an iPad's Home Screen, get a clumsy player through Pocket and Barrel, and prepare for the first numbers from a real iPad. Still no person and no real iPad.
+
+## Hypotheses
+
+Written before any work.
+
+| # | Area | I expect | Because | Counts as closed when | Result |
+|---|---|---|---|---|---|
+| 1 | Publish | Deploying BOMBORA cannot drop Port Valor, whatever the layout | Port Valor is its own repository with its own Pages site, not a folder of the hub | Every live file of Port Valor and the hub is the same before and after a deploy | |
+| 2 | Publish | No key is needed | A workflow may write to its own repository, so source and site can share one | A push to `bombora-v1` changes the live page with no secret set | |
+| 3 | Publish | GitHub's computers build the same bytes as this one | Round 7 got the same name from two folders here | `check:live` passes there and here | |
+| 4 | Publish | A check of every link finds something | Nobody has followed them all | Every dead link is fixed or explained | |
+| 5 | iOS offline | The first visit does not reload today, but nothing guards it | No code listens for `controllerchange` | A test counts page loads on a first visit and after an update | |
+| 6 | iOS offline | A broken saved copy has no way out except clearing the browser | There is no switch that removes the worker | `?sw-reset` brings back a clean page from a damaged cache, in WebKit | |
+| 7 | iOS offline | The biggest hole is a cache that iPadOS has emptied while the worker is still there | Then the worker has no page to give and the network has none either | An offline visit with an empty cache shows a page that says what to do | |
+| 8 | Lessons | Pocket is missed because the bot sits too far out, not because it falls | It never uses Slow, and it had no falls | The coach names it, and the lesson starts closer | |
+| 9 | Lessons | Barrel is missed because the tuck is never held | The bot decides on the tuck by a coin | Told so, the bot passes. A bot that reads nothing cannot | |
+| 10 | Pacing | Average and p95 can both look fine while the ride stutters | One long gap in twenty hides under p95 | The report shows the share of late frames and the longest gap, and a test with made-up stutter turns the verdict | |
