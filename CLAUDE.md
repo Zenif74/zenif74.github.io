@@ -12,7 +12,8 @@ Browser surfing game for a keyboard or an iPad touch screen. Vite 8, TypeScript 
 - `npm run hud:audit`: how often the HUD covers the rider or itself, and how far the rider stands out, per screen size and tier. Part of verify
 - `npm run screenshots`: regenerate, then look at the images
 - `npm run safari:audit`: no syntax or interface newer than Safari 15.4 in `dist/`. The e2e suite also runs in WebKit as an iPad (`--project webkit-ipad`). Both part of verify
-- `npm run publish` builds and commits into the site repository, `-- --push` puts it online, `npm run check:live` compares the live site with this source
+- A push to `bombora-v1` deploys: `.github/workflows/publish.yml` builds, commits `bombora/` to `master` and checks the live files. `npm run publish` does it by hand, `-- --push` puts it online, `npm run check:live` compares the live site with this source, `npm run check:site` follows every link of the site
+- `npm run doctor`: whether the browsers can start here. Run it after any Playwright update
 - `npm run perf:gpu`: the only script that may use the real GPU, under 60 s. With `-- --scenes`, processor and frame time by scene, for one or more builds
 
 E2E, perf and screenshots serve `dist/`, so build first. One Playwright browser at a time.
@@ -45,13 +46,15 @@ JS under 1.5 MB gzipped.
 - GLSL files are imported with `?raw`; the `OUTPUT` line is replaced by `output.glsl`.
 - No console output without `?debug=1`. The e2e tests fail on any console warning.
 - No TODO without a line in `docs/STATUS.md`. Record choices in `docs/DECISIONS.md`.
+- This branch is public. No names, email addresses or local paths in files or commits. Never push the tag `history-before-github`.
+- A setting changed for an iPad follows a row of `docs/IPAD_TUNING.md`, and its "Now" column changes with it.
 - No real brands, people or surf spots. No unlicensed assets.
 
 ## File map
 
 - `src/main.ts`: the `Game` class. Boot, flow, frame, lifecycle, `window.__surf` test hooks
 - `src/config/`: title, controls, quality tiers, scoring constants
-- `src/core/`: loop, input, audio, save, device detection, renderer, rng, math
+- `src/core/`: loop, input, audio, frame pacing, save, device detection, renderer, rng, math
 - `src/game/`: session state machine, lessons (which only watch the session), wave, physics, surfer, scoring, camera, autopilot
 - `src/render/`: world, ocean, breaking wave with its torn lip, foam, sky, surfer, environment (the beach), post, noise
 - `src/shaders/`: GLSL
@@ -59,5 +62,5 @@ JS under 1.5 MB gzipped.
 - `public/`: manifest and icons, drawn by `tools/icons.ts`
 - `src/ui/`: HUD, menus, settings, onboarding, touch controls, styles
 - `tests/unit`, `tests/e2e` (`base.ts` fixtures, `hand.ts` fingers, `prompts.ts` a player who does what the screen says)
-- `tools/`: verify, perf report, screenshots, playtest harness, beginner bot, ace bot, skilled bot, HUD audit, pacing, shared browser helper
-- `docs/`: status, playtest, decisions, perf, controls, art direction, plan
+- `tools/`: verify, perf report, doctor, screenshots, playtest harness, beginner bot, ace bot, skilled bot, HUD audit, pacing, shared browser helper
+- `docs/`: status, playtest, playtest kit, iPad tuning, decisions, perf, controls, art direction, plan

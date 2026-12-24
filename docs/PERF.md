@@ -1,5 +1,7 @@
 # Performance
 
+What to change after a report from a real iPad is in [IPAD_TUNING.md](IPAD_TUNING.md). Round 8 changed no tier: `npm run perf:headless` peaks at the same calls, triangles and texture memory as below. The report's extra measuring runs only while a device report is made.
+
 Measured again on 2026-12-23, after round 6, with `npm run perf:headless` and `npm run perf:gpu`, seed 1, autopilot riding, on a quiet computer. Calls, triangles and texture memory are the peak over a whole session, including barrels, airs and wipeouts. Texture memory is calculated from sizes and formats, and includes render targets and the canvas.
 
 ## Round 6, with thumb buttons showing
