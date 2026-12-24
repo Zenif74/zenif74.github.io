@@ -16,7 +16,8 @@ export class Hand {
   }
 
   private async send(type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', at: Point): Promise<void> {
-    if (this.cdp) { await this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...this.down.values()] }); return; }
+    // At the end of a touch the list names the fingers that lift. The ones that stay would be lifted in its place.
+    if (this.cdp) { await this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [at] : [...this.down.values()] }); return; }
     await this.page.evaluate(({ type, at }) => {
       const held = ((window as unknown as { fingers?: Map<number, Element> }).fingers ??= new Map());
       // A finger belongs to what it first touched until it lifts.
