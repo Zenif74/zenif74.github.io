@@ -28,7 +28,7 @@ export function references(path, text) {
   return out;
 }
 
-// Connections are closed at once: Node 22.22.1 as Debian packs it crashed on its way out in 1 run of 20 while some were still open.
+// Connections are closed at once: on the computer this was written on, Node sometimes crashed on its way out while some were still open. That computer may be at fault, and closing them does no harm.
 export async function checkSite(root, get = (url, how) => fetch(url, { ...how, headers: { connection: 'close' } })) {
   const bad = [], seen = new Map(), counts = {};
   const games = existsSync(join(root, 'games.js')) ? new Function(`${readFileSync(join(root, 'games.js'), 'utf8')}; return GAMES;`)() : [];
