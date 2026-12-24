@@ -27,13 +27,15 @@ New to it? Press L, or tap **Learn to Surf**, for six lessons of a few seconds e
 
 On a touch screen the same actions are buttons: Climb, Drop and Slow under the left thumb, Pump, Launch and Tuck under the right. Tap Friend's code for a number pad. A keyboard and the buttons work together, and the screen shows whichever you used last. Full list in [docs/CONTROLS.md](docs/CONTROLS.md).
 
-### Put it on an iPad's Home Screen
+### iPad Home Screen checklist
 
-1. Open the address above in Safari once, on Wi-Fi, and wait for the title.
-2. Tap Share, then **Add to Home Screen**, then Add.
-3. Open it once from the new icon while still on Wi-Fi. After that it starts full screen and plays without a network.
+1. Open the address above in **Safari**. In Teams, Classroom or Chrome the page plays, but it cannot be added from there.
+2. Wait for the title, tap Share, then **Add to Home Screen**, then Add.
+3. Still on Wi-Fi, open the game **from the new icon** once and wait for the title. The icon keeps its own copy.
+4. Turn Wi-Fi off, close the game, open it from the icon again: it should start full screen and play.
+5. If it ever starts broken: in Safari, open `https://zenif74.github.io/bombora/?sw-reset` on Wi-Fi. It fetches a fresh copy and keeps the scores. For the icon, delete it and add it again, which starts its scores over.
 
-Do the third step again after a holiday: Safari may throw away saved games and pages it has not opened for a week.
+Do step 3 again after a holiday, because iPadOS may clear what a site has saved.
 
 Everything in `dist/` is static, so any file host can serve it. There is no backend, and nothing is fetched at runtime apart from the game's own files.
 
@@ -99,6 +101,7 @@ The browser steps use Playwright's Chromium, and the e2e step also its WebKit. O
 | `bench=1` | Rides for 10 s and writes the result to `data-bench` on `<html>` |
 | `mode=class` | Class Mode, with `skipTitle` or `autoplay` |
 | `mute=1` | Starts muted. Not saved |
+| `sw-reset` | Removes the saved offline copy, fetches a new one and keeps the scores. For a copy that no longer starts |
 | `webgpu=1` | Accepted and ignored. The game always uses WebGL2 |
 
 ## Manual iPad checklist
@@ -119,7 +122,7 @@ The iPad path has been tested only in an emulated context, so run this on the de
 - [ ] Connect a keyboard and press any game key: the buttons go away. Touch the screen: they come back
 - [ ] Tap Learn to Surf, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, the quality and the Safari version
 - [ ] Press P: the overlay says `low`
-- [ ] Add it to the Home Screen, open it once from the icon, then turn Wi-Fi off and open it again: it starts full screen and plays a Class Mode run
+- [ ] The five steps of the [Home Screen checklist](#ipad-home-screen-checklist), then a Class Mode run with Wi-Fi off
 - [ ] Play a full 3 minutes: p95 stays near 33 ms (30 fps)
 - [ ] Switch to another app and return: the game is paused. Keep surfing resumes it, with sound if it was on
 - [ ] No crash, reload or black screen during the session

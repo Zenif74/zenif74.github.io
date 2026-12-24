@@ -2,7 +2,7 @@
 
 **v1.1.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), and publishing, offline play and lessons (round 7).** Updated 2026-12-23. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
 
-The live copy at https://zenif74.github.io/bombora/ is built from this source with one command, `npm run publish -- --push`. `npm run check:live` says whether it is current.
+The live copy at https://zenif74.github.io/bombora/ is built from this source on every push to `bombora-v1`, and the push fails if the live files differ. `npm run check:live` says the same from here.
 
 ## Works
 
@@ -28,7 +28,7 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source wi
 
 - **Frame rate on a real iPad, and Safari at all.** The browser suite passes in Playwright's WebKit, which is Safari's engine and not Safari. Budgets pass in software rendering, and on a desktop low does about the same work per frame as v1. Checklist in the README.
 - **Touch on real glass.** Tested with emulated fingers in Chromium and WebKit. Thumb reach, button size, edge swipes and how Safari handles the gestures need a real iPad.
-- **Offline on a real iPad.** It works in Safari's engine on a desktop. The Home Screen icon, full screen and how long iPadOS keeps the copy need a real one.
+- **Offline from a real Home Screen.** It works in Safari's engine on a desktop, updates and damaged copies included. The icon, full screen, a start with Wi-Fi off and how long iPadOS keeps the copy need a real iPad. Five steps in the [README](../README.md#ipad-home-screen-checklist).
 - **The sound mix.** Tests check starting, pausing and errors. Nobody has listened to it.
 - **How a real teenager reacts.** Difficulty, grades, lessons and prompts were tuned with an autopilot, a beginner bot, a bot that follows the prompts and a bot that takes risks. None of them gets bored, distracted or annoyed.
 - **How the controls feel.** Software rendering cannot show input delay.
@@ -42,7 +42,6 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source wi
 - Eight waves without a fall take about two and a half minutes, so a clean session ends before its clock does. The results now say how many seconds were left.
 - On a phone-sized screen the pump meter shows colours without its word. iPads and desktops have both.
 - The rider is hard to see behind the lip, where only a dark shape shows. That is about 3% of measured moments on high and mid.
-- The live site changes only when somebody runs `npm run publish -- --push`. The workflow that would do it on every push needs this source on GitHub first.
 - `?webgpu=1` does nothing. See Decisions.
 
 ## Next

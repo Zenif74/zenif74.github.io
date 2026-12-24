@@ -703,13 +703,27 @@ Written before any work.
 
 | # | Area | I expect | Because | Counts as closed when | Result |
 |---|---|---|---|---|---|
-| 1 | Publish | Deploying BOMBORA cannot drop Port Valor, whatever the layout | Port Valor is its own repository with its own Pages site, not a folder of the hub | Every live file of Port Valor and the hub is the same before and after a deploy | |
-| 2 | Publish | No key is needed | A workflow may write to its own repository, so source and site can share one | A push to `bombora-v1` changes the live page with no secret set | |
-| 3 | Publish | GitHub's computers build the same bytes as this one | Round 7 got the same name from two folders here | `check:live` passes there and here | |
-| 4 | Publish | A check of every link finds something | Nobody has followed them all | Every dead link is fixed or explained | |
-| 5 | iOS offline | The first visit does not reload today, but nothing guards it | No code listens for `controllerchange` | A test counts page loads on a first visit and after an update | |
-| 6 | iOS offline | A broken saved copy has no way out except clearing the browser | There is no switch that removes the worker | `?sw-reset` brings back a clean page from a damaged cache, in WebKit | |
-| 7 | iOS offline | The biggest hole is a cache that iPadOS has emptied while the worker is still there | Then the worker has no page to give and the network has none either | An offline visit with an empty cache shows a page that says what to do | |
+| 1 | Publish | Deploying BOMBORA cannot drop Port Valor, whatever the layout | Port Valor is its own repository with its own Pages site, not a folder of the hub | Every live file of Port Valor and the hub is the same before and after a deploy | Held. 96 of 97 live files were the same after the first deploy, and the other is the hub's one new line |
+| 2 | Publish | No key is needed | A workflow may write to its own repository, so source and site can share one | A push to `bombora-v1` changes the live page with no secret set | Held. The publish run had no secret and the site changed |
+| 3 | Publish | GitHub's computers build the same bytes as this one | Round 7 got the same name from two folders here | `check:live` passes there and here | Held. Same build name and same bytes |
+| 4 | Publish | A check of every link finds something | Nobody has followed them all | Every dead link is fixed or explained | Held. Five dead links, all from the documents to recordings that were never online. They are plain text now |
+| 5 | iOS offline | The first visit does not reload today, but nothing guards it | No code listens for `controllerchange` | A test counts page loads on a first visit and after an update | Held, and the update path had a worse fault: see below |
+| 6 | iOS offline | A broken saved copy has no way out except clearing the browser | There is no switch that removes the worker | `?sw-reset` brings back a clean page from a damaged cache, in WebKit | Held. The test damages the script in the cache and `?sw-reset` brings the game back |
+| 7 | iOS offline | The biggest hole is a cache that iPadOS has emptied while the worker is still there | Then the worker has no page to give and the network has none either | An offline visit with an empty cache shows a page that says what to do | Held. The game now says so on a page of its own, and fills the cache again on the next visit with a network |
 | 8 | Lessons | Pocket is missed because the bot sits too far out, not because it falls | It never uses Slow, and it had no falls | The coach names it, and the lesson starts closer | |
 | 9 | Lessons | Barrel is missed because the tuck is never held | The bot decides on the tuck by a coin | Told so, the bot passes. A bot that reads nothing cannot | |
 | 10 | Pacing | Average and p95 can both look fine while the ride stutters | One long gap in twenty hides under p95 | The report shows the share of late frames and the longest gap, and a test with made-up stutter turns the verdict | |
+
+## Offline from a Home Screen
+
+What the tests found that reading the code had not:
+
+- **A slow school network could end in a blank screen.** A visit during an update started from the old copy, the new worker threw that copy away, and the old page then asked for a script that was gone. Older copies now stay until a page of the new build says it has loaded.
+- **A request that hung kept the old version alive.** The worker waited for it, and the new worker waited for the worker. It now gives up after three seconds.
+- **Safari's engine can leave a page with the old worker** after the new one has taken over. The page now asks the active one.
+
+New: a page that says what to do when there is neither a network nor a copy, a cache that fills itself again, `?sw-reset`, a card on the title that shows how to add the game to the Home Screen, and names for Chrome, Firefox, Edge and "inside another app" in the device report.
+
+Checked in Playwright's WebKit as an iPad, and in Chromium with touch: a first visit loads once; the game opens and plays with the network off; an update takes effect with one reload on the title and none during a ride; an emptied cache shows the page and heals; a damaged copy is cured by `?sw-reset`, which does nothing while offline; the card shows in Safari only.
+
+**What this cannot prove.** Playwright's WebKit is Safari's engine on Linux, without iPadOS around it. It cannot open a game from a Home Screen icon, so full screen, the icon's own storage and a start in flight mode are untested. It cannot show how long iPadOS keeps a copy, or when it empties one. A page inside another app is recognised by its name for itself, and one of the ways apps show pages, Safari's own in-app view, may call itself plain Safari and get the card. The five steps in the [README](../README.md#ipad-home-screen-checklist) answer all of that in two minutes on one iPad.
