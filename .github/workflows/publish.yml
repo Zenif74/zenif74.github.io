@@ -1,0 +1,92 @@
+# Puts every push to the game branch online.
+# This branch holds the game's source. The branch master of the same repository holds the site: the hub and the built game in
+# bombora/. This workflow builds, puts the result in that folder, and starts master's own workflow, pages.yml, which deploys
+# the whole site. Both branches are in one repository, so there is no key and no secret to set up.
+# Only the middle job may write, and it runs nothing from npm.
+name: Publish
+
+on:
+  push:
+    branches: [bombora-v1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build, copy into the site folder, and follow every link of every game
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm run publish -- --site site
+      - run: npm run safari:audit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bombora
+          path: site/bombora
+          if-no-files-found: error
+
+  push:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - run: rm -rf bombora
+      - uses: actions/download-artifact@v8
+        with:
+          name: bombora
+          path: bombora
+      - name: Commit and push the bombora folder only
+        run: |
+          test -s bombora/VERSION && test -s bombora/index.html && test -s bombora/cover.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A bombora
+          git diff --cached --quiet || { git commit -m "BOMBORA $(cat bombora/VERSION)" && git push; }
+      # A push made by a workflow starts no other workflow, so this asks for the deploy. It also tries again after a failed one.
+      - name: Deploy the whole site
+        run: gh workflow run pages.yml --ref master
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  check:
+    needs: push
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Wait for the live game to be this build, file by file
+        run: npm run check:live -- --wait 900

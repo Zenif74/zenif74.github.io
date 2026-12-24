@@ -1,0 +1,41 @@
+{
+  "name": "bombora",
+  "version": "1.1.0",
+  "private": true,
+  "description": "BOMBORA - A Surfing Simulator. 3D surfing in the browser, on a keyboard or a touch screen.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "screenshots": "tsx tools/screenshots.ts",
+    "playtest": "tsx tools/playtest.ts",
+    "pacing": "tsx tools/pacing.ts",
+    "hud:audit": "tsx tools/hud-audit.ts",
+    "perf:headless": "tsx tools/perf-report.ts",
+    "perf:gpu": "tsx tools/perf-report.ts --gpu",
+    "safari:audit": "tsx tools/safari-audit.ts",
+    "publish": "tsx tools/publish.ts",
+    "check:site": "tsx tools/check-site.ts",
+    "check:live": "tsx tools/check-live.ts",
+    "verify": "tsx tools/verify.ts"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/three": "0.188.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}
