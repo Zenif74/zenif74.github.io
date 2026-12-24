@@ -77,7 +77,8 @@ The first builds, checks, commits and pushes the site. Without `--push` it stops
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | Typecheck, unit tests, build, Safari audit, e2e in Chromium and WebKit, HUD audit, headless perf budgets. Summary table, non-zero exit on failure |
+| `npm run verify` | Typecheck, unit tests, build, Safari audit, doctor, e2e in Chromium and WebKit, HUD audit, headless perf budgets. Summary table, non-zero exit on failure |
+| `npm run doctor` | Can this computer run the browser checks? Names what is missing after a Playwright update and prints what to type. Changes nothing |
 | `npm run typecheck` / `test` / `build` / `test:e2e` | The single steps |
 | `npm run playtest -- --round N` | Plays the game four ways and writes frames and traces to `artifacts/playtest/round-N` (needs a build). Add `--mode class` for Class Mode, `--touch` for an autopilot pass with the thumb buttons on screen |
 | `npm run hud:audit` | How often the HUD covers the rider or itself, and how far the rider stands out, by screen size and tier (needs a build) |
@@ -90,7 +91,7 @@ The first builds, checks, commits and pushes the site. Without `--push` it stops
 | `npm run perf:headless` | Budget check on software rendering (needs a build) |
 | `npm run perf:gpu` | Frame times on the real GPU, about 30 s (needs a build). Add `-- --scenes` for processor and frame time by scene, and `--touch` with it to show the thumb buttons on low |
 
-The browser steps use Playwright's Chromium, and the e2e step also its WebKit. On a new machine run `npx playwright install chromium webkit` once. On Linux, WebKit may also ask for `sudo npx playwright install-deps webkit`. `npm run test:e2e -- --project webkit-ipad` runs only that part.
+The browser steps use Playwright's Chromium, and the e2e step also its WebKit. On a new machine run `npx playwright install chromium webkit` once. On Linux, WebKit may also ask for `sudo npx playwright install-deps webkit`. Without administrator rights the missing libraries can be put into Playwright's own folder, which is how the computer that made this is set up: `libavif16`, `libgav1-2`, `libmanette-0.2-0`, `libevent-2.1-7t64` and `libhidapi-hidraw0` went into `~/.cache/ms-playwright/webkit-2413/minibrowser-wpe/sys/lib`. An update of Playwright brings a new folder without them. Then `npm run doctor` says so and prints the commands. `npm run test:e2e -- --project webkit-ipad` runs only that part.
 
 ## URL parameters
 
@@ -124,7 +125,7 @@ The iPad path has been tested only in an emulated context, so run this on the de
 - [ ] If the school has an iPad on iPadOS 15, open the page there too: it should reach the title
 - [ ] Tap Friend's code and enter four digits: the iPad's own keyboard stays away
 - [ ] Connect a keyboard and press any game key: the buttons go away. Touch the screen: they come back
-- [ ] Tap Learn to Surf, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, how even it was, the quality and the Safari version. [docs/IPAD_TUNING.md](docs/IPAD_TUNING.md) turns it into one change
+- [ ] Tap Learn to Surf or Settings, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, how even it was, the quality and the Safari version. [docs/IPAD_TUNING.md](docs/IPAD_TUNING.md) turns it into one change
 - [ ] Press P: the overlay says `low`
 - [ ] The five steps of the [Home Screen checklist](#ipad-home-screen-checklist), then a Class Mode run with Wi-Fi off
 - [ ] Play a full 3 minutes: p95 stays near 33 ms (30 fps)

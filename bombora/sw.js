@@ -3,8 +3,8 @@
  * One cache per build, filled whole or not at all, so an old page never meets a new script. This worker lives in the game's
  * own folder and answers only for the files listed here: the hub, Port Valor and the documents never pass through a cache.
  */
-const BUILD = '1.1.0+1f351b6b7ba4';
-const FILES = ["apple-touch-icon.png","assets/index-930tfNxC.js","assets/index-DALOBINV.css","icon-192.png","icon-512.png","./","manifest.webmanifest"];
+const BUILD = '1.1.0+31cc55a001eb';
+const FILES = ["apple-touch-icon.png","assets/index-Bmzbb3m7.css","assets/index-CYvJuNMT.js","icon-192.png","icon-512.png","./","manifest.webmanifest"];
 const CACHE = `bombora-${BUILD}`;
 const HOME = new URL('./', self.location.href).href;
 const OURS = new Set(FILES.map((f) => new URL(f, HOME).href));

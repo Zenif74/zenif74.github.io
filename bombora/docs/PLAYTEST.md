@@ -766,3 +766,14 @@ The device report now has p50, p95, the share of late frames, the longest wait, 
 ```text
 BOMBORA session: Class, waves 3, grade B, falls 2, first air 14 s, first barrel none, time 58 s
 ```
+
+## Round 8 extras
+
+- **The pump word on a phone.** Good, early, late and too high now show at 844x390 as well, in smaller letters and below the meter. Above it, where iPads have it, the word lay on a callout in 3.1% of moments and on the prompt in 1.1%. Below it, on nothing.
+- **Tuck and Pump share a thumb.** When the prompt asks for a pump while Tuck is held, it now says "Let go of Tuck first", and a barrel that shut says "Hop from Tuck to Pump sooner". The buttons, the timing and the physics are the same.
+- **Device report in the settings** too, so it is two taps from the title either way.
+- **`npm run doctor`** says whether this computer can run the browser checks. It was tried on a copy of Playwright's folder with the hand-placed libraries taken out, and on one with the wrong version, and named both.
+
+## A test that lifted the wrong finger
+
+The Barrel lesson failed once in the browser with two thumbs: "You stood up inside", although the test player held Tuck. The game was right. When one of two fingers lifts, Chromium wants the list of fingers that lift, and the test passed the ones that stay. So letting go of Drop let go of Tuck. It had gone unseen because it takes a wave that needs steering inside the barrel. With the fix, the lesson passes on all 12 waves with thumbs.

@@ -1,6 +1,6 @@
 # Status
 
-**v1.1.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), and publishing, offline play and lessons (round 7).** Updated 2026-12-23. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
+**v1.1.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy and a kit for the first real players (round 8).** Updated 2026-12-24. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
 
 The live copy at https://zenif74.github.io/bombora/ is built from this source on every push to `bombora-v1`, and the push fails if the live files differ. `npm run check:live` says the same from here.
 
@@ -22,6 +22,7 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - Four quality tiers with automatic choice, manual override and dynamic resolution
 - Plays without a network after one visit, and can go on an iPad's Home Screen. A new version replaces the saved one on the next visit
 - Pause when the tab is hidden or the window loses focus, recovery from a lost graphics context, landscape prompt, audio unlock on first input
+- For a playtest: a session line to copy from the results, and the last 30 in the settings. They stay on the device
 - Settings, reduced motion, optional autopilot assist, procedural audio
 
 ## Unproven
@@ -37,10 +38,11 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 ## Known issues
 
 - Wave codes from before 2026-12-23 give different waves now. Bests saved in a browser before then were earned under the old scoring.
-- Pumping while tucked takes a second finger, or a quick hop off Tuck. The game allows 0.6 s without it.
+- Pumping while tucked takes a second finger, or a quick hop off Tuck. The game allows 0.6 s without it, and now says so.
 - A slow reader, 0.6 s, gets the first air at about 12 s, not 4 s.
+- The clumsy bot that reads nothing still passes Barrel first time on 7 of 12 waves, because it never tucks on the other five. One that heeds the coach passes all 12.
 - Eight waves without a fall take about two and a half minutes, so a clean session ends before its clock does. The results now say how many seconds were left.
-- On a phone-sized screen the pump meter shows colours without its word. iPads and desktops have both.
+- On a phone-sized screen the results are taller than the screen, so Go again is below the fold until the player scrolls.
 - The rider is hard to see behind the lip, where only a dark shape shows. That is about 3% of measured moments on high and mid.
 - `?webgpu=1` does nothing. See Decisions.
 

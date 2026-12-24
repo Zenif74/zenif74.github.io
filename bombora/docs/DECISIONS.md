@@ -122,6 +122,8 @@ In the order they were made. Those up to the row about the live site are from 20
 | The session line has no name, date or wave code (round 8) | Everything that might help | It will be written down about students. The sheet says player A or B |
 | The last 30 session lines stay in the browser's saved data | Send them somewhere | No backend and no accounts. A teacher copies them from the settings |
 | The assist and the autopilot leave no session line | Mark them | The kit is about people |
+| `npm run doctor` prints what to type and changes nothing (round 8) | Install the missing libraries itself | It would write into Playwright's folder or ask for administrator rights, and both are for a person to decide |
+| The device report is in the settings from the title, and not from a paused ride | Everywhere | It starts a ride of its own and would throw the paused one away |
 
 ## Cut
 

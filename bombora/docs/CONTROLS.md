@@ -65,7 +65,7 @@ You wipe out if the foam or the lip catches you, if you drop below 7 km/h for 1.
 | Barrel | Get in, hold the tuck, come out |
 | Exit | Climb over the top when the prompt says so |
 
-The same screen has **Device report**: ten seconds on autopilot, then one line about the frame rate, how even it was, quality, screen and browser, ready to copy. An iPad with an uneven ride takes twenty seconds. Nothing is sent. [IPAD_TUNING.md](IPAD_TUNING.md) says what to do with the line.
+The same screen, and the settings, have **Device report**: ten seconds on autopilot, then one line about the frame rate, how even it was, quality, screen and browser, ready to copy. An iPad with an uneven ride takes twenty seconds. Nothing is sent. [IPAD_TUNING.md](IPAD_TUNING.md) says what to do with the line.
 
 Each lesson ends when the goal is met, or after 20 to 25 seconds. A fall starts the wave again. There is no grade, and best scores stay as they are.
 
