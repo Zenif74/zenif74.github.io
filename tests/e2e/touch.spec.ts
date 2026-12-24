@@ -75,6 +75,18 @@ test('grabs, spins and flips in the air, and a pump held at the lip does not fli
   await h.lift(1); await h.lift(2); await h.lift(3);
 });
 
+test('tells a thumb that is still on Tuck to let go before it pumps', async ({ page }) => {
+  await skipIntro(page); await page.goto('?quality=potato&seed=1'); await ready(page);
+  await page.getByRole('button', { name: /Class Mode/ }).tap(); await freeze(page); await advance(page, 1, 'RIDE');
+  const asked = () => page.evaluate(() => { const d = window.__surf.debug; for (let i = 0; i < 200 && d.info().cue !== 'pump'; i++) d.advance(0.05); d.render(); return d.info().cue; });
+  const cue = page.locator('.cue'), h = await Hand.on(page);
+  expect(await asked()).toBe('pump'); await expect(cue).toContainText('Now');
+  await h.press(1, 'tuck'); await advance(page, 1 / 60); expect(await asked()).toBe('pump');
+  await expect(cue).toContainText('Let go of Tuck first'); await expect(cue).toContainText('Pump');
+  await h.lift(1); await advance(page, 1 / 60); expect(await asked()).toBe('pump');
+  await expect(cue).not.toContainText('Let go');
+});
+
 test('lets go of a button when the pointer slides off the pad, and when the system takes the touch away', async ({ page }) => {
   await skipIntro(page);
   await page.goto('?quality=potato&seed=1');

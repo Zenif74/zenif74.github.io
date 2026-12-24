@@ -38,6 +38,8 @@ export const TOUCH_CUES: Readonly<Record<Cue, readonly [string, string]>> = {
   launch: ['Launch', 'At the lip'], slow: ['Slow', 'Barrel behind'], tuck: ['Tuck', 'Hold for the barrel'], barrelUp: ['Climb', 'A little'], barrelDown: ['Drop', 'A little'],
   run: ['Pump', 'Foam behind you'], exit: ['Climb', 'Hold to exit'], fallBack: ['Slow', 'Let the wave catch up'],
 };
+/** Tuck and Pump share the right thumb, so a thumb that is still on Tuck has to be told to move. */
+export const LET_GO = 'Let go of Tuck first';
 /** What went wrong, and the one thing to do about it. */
 export const WIPEOUTS: Readonly<Record<WipeoutCause, readonly [string, string]>> = {
   caught: ['Caught by the foam', 'Pump with W to stay ahead'],
@@ -52,7 +54,7 @@ export const WIPEOUTS: Readonly<Record<WipeoutCause, readonly [string, string]>>
 /** Advice that names a key, for thumbs. */
 export const TOUCH_ADVICE: Partial<Record<WipeoutCause, string>> = {
   caught: 'Pump to stay ahead', closeout: 'Hold Climb near the end to exit', lip: 'Hold Tuck in the barrel', slow: 'Pump low on the wave',
-  wall: 'Tap Climb and Drop inside', stoodUp: 'Keep Tuck held',
+  wall: 'Tap Climb and Drop inside', stoodUp: 'Keep Tuck held', shut: 'Hop from Tuck to Pump sooner',
 };
 /** The stretches of the position bar, from the break outward. */
 const ZONES = ['Foam', 'Barrel', 'Pocket', 'Shoulder'];
@@ -85,6 +87,7 @@ export class Hud {
   private width = 0; private height = 0; private size = gaugeSize(800);
   private rows: HTMLElement[] = []; private rowTimers = [0, 0];
   private cue: HTMLElement; private cueKey: Live; private cueText: Live; private lastCue: Cue | null = null;
+  private lastHeld = false;
   private tag: HTMLElement; private danger: HTMLElement; private lastThreat = 0; private lastX = -1; private lastY = -1; private tagTimer = 0;
   private hold: HTMLElement; private lastHold = 0; private nextText = 0; private tick = 0;
 
@@ -231,16 +234,16 @@ export class Hud {
     // How long the chain has left. In twentieths, so it changes at most a few times a second.
     const chain = s.score.combo > 1 ? Math.ceil((s.score.comboTimer / SCORING.comboWindow) * 20) / 20 : 0;
     if (chain !== this.lastChain) { this.lastChain = chain; (this.chain.firstElementChild as HTMLElement).style.transform = `scaleX(${chain})`; }
-    const cue = s.cue;
-    if (cue !== this.lastCue) {
-      this.lastCue = cue;
-      if (cue) { const c = (this.touch ? TOUCH_CUES : CUES)[cue]; this.cueKey.set(c[0]); this.cueText.set(c[1]); }
+    const cue = s.cue, held = this.touch && s.input.tuck && (cue === 'run' || cue === 'pump');
+    if (cue !== this.lastCue || held !== this.lastHeld) {
+      this.lastCue = cue; this.lastHeld = held;
+      if (cue) { const c = (this.touch ? TOUCH_CUES : CUES)[cue]; this.cueKey.set(c[0]); this.cueText.set(held ? LET_GO : c[1]); }
       const lip = cue === 'launch';
       if (lip !== this.lastLip) { this.lastLip = lip; this.gauge.classList.toggle('lip', lip); }
       this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' ? 'hot' : ''}`;
     }
     // In a lesson about being in the right place, the prompt says what is off, not only what to press.
-    if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (this.touch ? TOUCH_CUES : CUES)[cue][1]);
+    if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (held ? LET_GO : (this.touch ? TOUCH_CUES : CUES)[cue][1]));
     const threat = Math.round(s.threat * 10) / 10;
     if (threat !== this.lastThreat) { this.lastThreat = threat; this.danger.style.opacity = String(threat); this.danger.style.visibility = threat > 0 ? 'visible' : 'hidden'; }
     const riding = s.state === 'RIDE' || s.state === 'BARREL' || s.state === 'TAKEOFF';

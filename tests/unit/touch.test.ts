@@ -9,7 +9,7 @@ import { Session } from '../../src/game/session.ts';
 import { Ace } from '../../tools/ace.ts';
 import { median, PromptFollower } from '../../tools/beginner.ts';
 import { Skilled } from '../../tools/skilled.ts';
-import { CUES, gaugeSize, TOUCH_CUES } from '../../src/ui/hud.ts';
+import { CUES, gaugeSize, LET_GO, TOUCH_ADVICE, TOUCH_CUES } from '../../src/ui/hud.ts';
 import { PANELS, TOUCH_PANELS } from '../../src/ui/onboarding.ts';
 import { CUE_BUTTON, nearestSpot, startsWithTouch } from '../../src/ui/touch.ts';
 import { profileRows } from '../../src/render/breakingWave.ts';
@@ -52,7 +52,7 @@ describe('touch input', () => {
   it('words every prompt for thumbs, and names no key', () => {
     expect(Object.keys(TOUCH_CUES).sort()).toEqual(Object.keys(CUES).sort());
     expect(Object.keys(CUE_BUTTON).sort()).toEqual(Object.keys(CUES).sort());
-    const text = [...Object.values(TOUCH_CUES).map((c) => c[0]), ...TOUCH_PANELS.flat()].join(' ');
+    const text = [...Object.values(TOUCH_CUES).map((c) => c[0]), ...TOUCH_PANELS.flat(), LET_GO, ...Object.values(TOUCH_ADVICE)].join(' ');
     expect(text).not.toMatch(/\b(Space|Shift|Enter|Esc|[ADSW])\b/);
     expect(TOUCH_PANELS).toHaveLength(PANELS.length);
   });
