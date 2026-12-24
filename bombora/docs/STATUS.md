@@ -10,7 +10,7 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - Full keyboard run: title, drop in, carve, pump, air, barrel, clean exit or wipeout, results, restart
 - Three minutes and eight waves with Enter, or Class Mode with C: three waves in about 60 seconds
 - Learn to Surf: six short lessons from the title with L, one skill each, no grades and no scores. All six fit in three minutes
-- A device report, two taps from the title: a measured ten-second ride and one line to copy. Nothing is sent
+- A device report, two taps from the title: a measured ten-second ride and one line to copy, with a verdict on how even the frames were. Nothing is sent
 - One key to start and one to restart. The first visit shows one extra screen of 13 words
 - Playable with the sound off, which is how a new save starts
 - First air after about 4 s and first barrel after about 13 s for a player who follows the prompts
@@ -46,9 +46,9 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 
 ## Next
 
-1. Open Device report on a school iPad and keep the line. If it says less than 28 fps on low, start with the render scale.
-2. Watch five teenagers: one Class Mode run each, then one lesson. Pocket and Barrel are the lessons a clumsy player misses first.
-3. Add one more prompt at the end of a missed Pocket or Barrel, once it is clear what real players do wrong there.
+1. Open Device report on a school iPad, twice, and look the second line up in [IPAD_TUNING.md](IPAD_TUNING.md). It names one change.
+2. Run the [playtest kit](PLAYTEST_KIT.md) with three pairs, ten minutes each, and paste their session lines into the playtest notes.
+3. Fix the first moment where at least half of them got stuck, before anything else.
 
 The rest of the iPad checklist is in the [README](../README.md#manual-ipad-checklist).
 

@@ -39,6 +39,10 @@ Do step 3 again after a holiday, because iPadOS may clear what a site has saved.
 
 Everything in `dist/` is static, so any file host can serve it. There is no backend, and nothing is fetched at runtime apart from the game's own files.
 
+## Try it with students
+
+[docs/PLAYTEST_KIT.md](docs/PLAYTEST_KIT.md) is a ten-minute test for a pair: one plays, one watches, then they swap. It has the sheet to fill in and the one question to ask. The results screen has **Copy session line** for the numbers. No accounts, and nothing is sent.
+
 ## Update the live site
 
 Push to the branch `bombora-v1`. That is all:
@@ -120,7 +124,7 @@ The iPad path has been tested only in an emulated context, so run this on the de
 - [ ] If the school has an iPad on iPadOS 15, open the page there too: it should reach the title
 - [ ] Tap Friend's code and enter four digits: the iPad's own keyboard stays away
 - [ ] Connect a keyboard and press any game key: the buttons go away. Touch the screen: they come back
-- [ ] Tap Learn to Surf, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, the quality and the Safari version
+- [ ] Tap Learn to Surf, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, how even it was, the quality and the Safari version. [docs/IPAD_TUNING.md](docs/IPAD_TUNING.md) turns it into one change
 - [ ] Press P: the overlay says `low`
 - [ ] The five steps of the [Home Screen checklist](#ipad-home-screen-checklist), then a Class Mode run with Wi-Fi off
 - [ ] Play a full 3 minutes: p95 stays near 33 ms (30 fps)
@@ -130,4 +134,4 @@ The iPad path has been tested only in an emulated context, so run this on the de
 
 ## Documents
 
-[Status](docs/STATUS.md) · [Playtest](docs/PLAYTEST.md) · [Decisions](docs/DECISIONS.md) · [Performance](docs/PERF.md) · [Controls](docs/CONTROLS.md) · [Art direction](docs/ART_DIRECTION.md) · [Release](RELEASE.md) · [Credits](CREDITS.md)
+[Status](docs/STATUS.md) · [Playtest](docs/PLAYTEST.md) · [Playtest kit](docs/PLAYTEST_KIT.md) · [Decisions](docs/DECISIONS.md) · [Performance](docs/PERF.md) · [iPad tuning](docs/IPAD_TUNING.md) · [Controls](docs/CONTROLS.md) · [Art direction](docs/ART_DIRECTION.md) · [Release](RELEASE.md) · [Credits](CREDITS.md)
