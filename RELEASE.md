@@ -105,10 +105,6 @@ Seed 4, autopilot riding. The titles are from round 7, the results from round 8,
 2026-12-24, round 8, with the list of browser tests shortened. e2e runs in Chromium and in WebKit.
 
 ```text
-> bombora@1.1.0 verify
-> tsx tools/verify.ts
-
-
 === typecheck ===
 
 
