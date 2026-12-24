@@ -22,6 +22,8 @@ const first = await Promise.all([run('typecheck', 'typecheck'), run('unit tests'
 let ok = first.every(Boolean);
 if (first[2]) {
   ok = (await run('safari audit', 'safari:audit')) && ok;
+  // Says what is missing in two lines, where the browsers would fail in two hundred.
+  ok = (await run('doctor', 'doctor')) && ok;
   ok = (await run('e2e', 'test:e2e')) && ok;
   ok = (await run('hud audit', 'hud:audit')) && ok;
   ok = (await run('perf budget', 'perf:headless')) && ok;

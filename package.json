@@ -24,6 +24,7 @@
     "publish": "tsx tools/publish.ts",
     "check:site": "tsx tools/check-site.ts",
     "check:live": "tsx tools/check-live.ts",
+    "doctor": "tsx tools/doctor.ts",
     "verify": "tsx tools/verify.ts"
   },
   "dependencies": {
