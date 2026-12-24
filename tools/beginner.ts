@@ -14,8 +14,13 @@ export class Beginner {
   private turn = 0; private turnLeft = 0; private pump = 0; private pumpWait = 0; private jump = 0;
   private late = 0; private tuck = false; private lag: number;
   private asked = 0; private obey: boolean;
-  /** `obey`: also does what the exit prompt says, once it has had time to read it. */
-  constructor(seed: number, lag = 0.35, obey = false) { this.rng = new Rng(seed * 7919 + 13); this.lag = Math.round(lag / STEP); this.obey = obey; this.tuck = this.rng.next() < 0.5; }
+  private told = 0; private heeds: boolean;
+  /**
+   * `obey`: also does what the exit prompt says, once it has had time to read it.
+   * `heeds`: a player in a lesson. When the coach has said Slow down or Tuck for a whole second, it does that, as well as
+   * everything clumsy it did before. Without it the bot reads nothing, so better words cannot help it.
+   */
+  constructor(seed: number, lag = 0.35, obey = false, heeds = false) { this.rng = new Rng(seed * 7919 + 13); this.lag = Math.round(lag / STEP); this.obey = obey; this.heeds = heeds; this.tuck = this.rng.next() < 0.5; }
 
   update(s: Session): void {
     const i = s.input, r = this.rng, p = s.surfer;
@@ -46,6 +51,11 @@ export class Beginner {
     i.jump = this.jump > 0;
     i.tuck = v.tube && this.tuck;
     this.asked = s.cue === 'exit' ? this.asked + 1 : 0;
+    if (this.heeds) {
+      const c = s.cue;
+      this.told = c === 'tuck' || c === 'slow' || c === 'fallBack' ? this.told + STEP : 0;
+      if (this.told > 1) { if (c === 'tuck') this.tuck = i.tuck = true; else i.stall = true; }
+    }
     if (this.obey && this.asked > this.lag) { i.left = i.jump = i.pump = false; i.right = true; }
   }
 }

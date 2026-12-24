@@ -101,6 +101,9 @@ export class Save {
   /** Ticks a lesson. Touches no score. */
   passed(lesson: string): void { if (!this.data.lessons.includes(lesson)) { this.data.lessons.push(lesson); this.write(); } }
 
+  /** Takes the ticks away. Touches no score. */
+  resetLessons(): void { this.data.lessons.length = 0; this.write(); }
+
   /** Record a finished session. Returns true for a new personal best. */
   record(score: number, grade: string, seed: number, dailyKey: string | null, mode: Mode = 'full'): boolean {
     const d = this.data;

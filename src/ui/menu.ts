@@ -15,7 +15,7 @@ export interface MenuActions {
   learn(): void; measure(): void; lesson(id: LessonId): void;
   settingsChanged(): void; tier(): string; click(): void; touch(): boolean; toggleSound(): void; muted(): boolean;
   /** Safari on an iPad or iPhone, not yet on the Home Screen. */
-  canInstall(): boolean; noHomeCard(): void;
+  canInstall(): boolean; noHomeCard(): void; resetLessons(): void;
 }
 
 /** One line that can be pasted into a chat or read out across a desk. */
@@ -195,7 +195,7 @@ export class Menu {
   lesson(run: LessonRun): void {
     const { lesson, passed } = run, next = LESSONS[LESSONS.indexOf(lesson) + 1], p = el('div', 'panel small', '', this.open('lesson'));
     el('h2', '', passed ? `${lesson.name}: got it` : `${lesson.name}: not yet`, p);
-    const line = el('p', 'feedback', passed ? lesson.pass : lesson.miss, p);
+    const line = el('p', 'feedback', run.verdict, p);
     line.setAttribute('role', 'status');
     const nav = el('div', 'nav', '', p), go = (id: LessonId) => (): void => { this.act.click(); this.act.lesson(id); };
     const again = (cls = ''): void => { button(passed ? 'Do it again' : 'Try again (Enter)', go(lesson.id), nav, cls); };
@@ -224,7 +224,8 @@ export class Menu {
 
   settings(save: SaveData, back: Screen, lesson = false): void {
     this.back = back; this.inLesson = lesson;
-    buildSettings(this.open('settings'), save.settings, () => this.act.tier(), this.act.touch(), () => this.act.settingsChanged(), () => { this.act.click(); this.closeSettings(save); });
+    buildSettings(this.open('settings'), save.settings, () => this.act.tier(), this.act.touch(), () => this.act.settingsChanged(), () => { this.act.click(); this.closeSettings(save); },
+      save.lessons.length > 0 ? () => { this.act.click(); this.act.resetLessons(); } : null);
     this.focusFirst();
   }
   closeSettings(save: SaveData): void { if (this.back === 'pause') this.pause(save, this.inLesson); else this.act.title(); }

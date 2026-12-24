@@ -66,6 +66,27 @@ test('a missed lesson says what to change, can be tried again or left, and the f
   expect(await state(page)).toBe('TAKEOFF');
 });
 
+test('Pocket points at the place to be, says what is off, and the ticks can be cleared in the settings', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('bombora.save')) localStorage.setItem('bombora.save', JSON.stringify({ version: 1, onboarded: true, classBest: 12000, classGrade: 'B', lessons: ['pump', 'pocket'] })); });
+  await page.goto('?quality=potato'); await ready(page);
+  // The tag needs an iPad's height. On a shorter screen only the ring and the ghost arrow show.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => window.__surf.startLesson('pocket', 3)); await settle(page);
+  await page.evaluate(() => { const d = window.__surf.debug; d.advance(0.6); d.render(); });
+  await expect(page.locator('.zone.aim')).toHaveText('Pocket'); await expect(page.getByText('Arrow here')).toBeVisible();
+  await page.evaluate(() => { const d = window.__surf.debug; for (let i = 0; i < 80 && d.info().cue !== 'fallBack'; i++) d.advance(0.1); d.render(); });
+  await expect(page.locator('.cue')).toContainText('Too far out on the shoulder');
+  await page.evaluate(() => { const d = window.__surf.debug; d.advance(2); d.render(); });
+  await expect(page.locator('.zone.aim')).toHaveCount(0); await expect(page.getByText('Arrow here')).toBeHidden();
+  // The ride after a lesson has the game's own words again.
+  await page.evaluate(() => window.__surf.startRun(3, 'class')); await settle(page);
+  await expect(page.locator('.zone.aim')).toHaveCount(0);
+  await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Settings and controls' }).click();
+  await page.getByRole('button', { name: 'Clear the ticks' }).click();
+  await expect(page.getByRole('button', { name: 'Cleared' })).toBeDisabled();
+  expect(await saved(page)).toMatchObject({ lessons: [], classBest: 12000, classGrade: 'B' });
+});
+
 test('the device report is two taps away, measures a ride, and leaves nothing behind', async ({ page }) => {
   await skipIntro(page);
   await page.goto('?quality=potato'); await ready(page);

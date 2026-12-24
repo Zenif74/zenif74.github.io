@@ -5,7 +5,8 @@ import { LESSON_SEEDS, LESSONS, type LessonId } from '../../src/game/lessons.ts'
 import { sessionGrade } from '../../src/game/scoring.ts';
 import { Session } from '../../src/game/session.ts';
 import type { Mode } from '../../src/game/wave.ts';
-import { PromptFollower } from '../../tools/beginner.ts';
+import { Beginner, PromptFollower } from '../../tools/beginner.ts';
+import type { InputState } from '../../src/game/state.ts';
 
 const seeds = Array.from({ length: LESSON_SEEDS }, (_, i) => i + 1);
 /** Rides one lesson to its end. No bot means hands off. */
@@ -47,6 +48,46 @@ describe('lessons', () => {
     expect(LESSONS.reduce((a, l) => a + l.limit, 0)).toBeLessThanOrEqual(150);
   });
 
+  // A bot that reacts late, holds too long and reads no prompt. It holds the tuck on a coin toss, so on 5 of the 12 waves no
+  // lesson could get it through Barrel. The second bot does what the coach has said for a whole second, and is as clumsy otherwise.
+  it('gets a clumsy player through Pocket and Barrel on the first try on at least 9 of 12 waves', () => {
+    const passes = (id: LessonId, heeds: boolean, lag = 0.35): number => seeds.filter((seed) => {
+      const s = new Session(), bot = new Beginner(seed, lag, false, heeds);
+      s.startLesson(id, seed);
+      for (let n = 0; n < 3600 && s.state !== 'RESULTS'; n++) { s.events.length = 0; bot.update(s); s.step(); }
+      return s.lesson!.passed;
+    }).length;
+    expect(passes('pocket', false)).toBeGreaterThanOrEqual(9);
+    for (const lag of [0.35, 0.6]) for (const id of ['pocket', 'barrel'] as const) expect(passes(id, true, lag), `${id} ${lag}`).toBeGreaterThanOrEqual(9);
+    const coin = seeds.filter((seed) => (new Beginner(seed) as unknown as { tuck: boolean }).tuck).length;
+    expect(passes('barrel', false)).toBe(coin);
+  });
+
+  it('says what is off while riding, and names it on the panel after a miss', () => {
+    const play = (id: LessonId, keys: (i: InputState, s: Session) => void): { s: Session; said: Set<string> } => {
+      const s = new Session(), said = new Set<string>(); s.startLesson(id, 3);
+      for (let n = 0; n < 3600 && s.state !== 'RESULTS'; n++) { s.events.length = 0; keys(s.input, s); s.step(); const w = s.lesson!.says(s); if (w) said.add(w); }
+      return { s, said };
+    };
+    const off = play('pocket', (i, s) => { i.pump = Math.floor(s.time * 3) % 2 === 0; i.right = s.surfer.face > 0.9; i.left = s.surfer.face < 0.5; });
+    expect([...off.said]).toContain('Too far out on the shoulder. Slow down');
+    expect(off.s.lesson!.passed).toBe(false); expect(off.s.lesson!.verdict).toMatch(/too far out on the shoulder/);
+    const slow = play('pocket', (i) => { i.stall = true; });
+    expect([...slow.said]).toContain('Pump before you stall');
+    const upright = play('barrel', (i, s) => { i.stall = s.cue === 'slow'; });
+    expect([...upright.said]).toContain('The lip is coming down. Hold on'); expect(upright.s.lesson!.verdict).toMatch(/Hold the tuck/);
+    const good = ride('barrel', 3, 0.35); expect(good.lesson!.verdict).toBe(good.lesson!.lesson.pass);
+  });
+
+  it('points at the place to be for the first two seconds of each try, only where that is the skill', () => {
+    for (const l of LESSONS) {
+      const s = new Session(); s.startLesson(l.id, 2);
+      expect(s.lesson!.aim(s)).toBe(l.id === 'pocket' ? 'Pocket' : l.id === 'barrel' ? 'Barrel' : null);
+      for (let n = 0; n < 60 * 2.1; n++) s.step();
+      expect(s.lesson!.aim(s)).toBeNull();
+    }
+  });
+
   it('changes nothing in the main modes: the same waves give the same ride and grade before and after', () => {
     const used = new Session();
     for (const mode of ['class', 'full'] as const) for (const seed of [3, 4242]) {
@@ -67,6 +108,9 @@ describe('lessons', () => {
     const { lessons, ...after } = new Save(like).data;
     expect(after).toEqual(before);
     expect(lessons).toEqual(LESSONS.map((l) => l.id));
+    save.resetLessons();
+    const { lessons: none, ...cleared } = new Save(like).data;
+    expect(none).toEqual([]); expect(cleared).toEqual(before);
   });
 
   it('reads an old or damaged save', () => {

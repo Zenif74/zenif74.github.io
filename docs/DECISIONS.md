@@ -110,6 +110,10 @@ In the order they were made. Those up to the row about the live site are from 20
 | `?sw-reset` checks the network before it removes anything | Remove at once | Offline it would take away the only copy that works |
 | The Home Screen card asks for a real Safari: an iPad or iPhone, `Version/`, and none of Chrome, Firefox, Edge or the Google app | Show it to every iPad | The others cannot add an icon that opens on its own, or hide it well. Inside Teams or Classroom there is no Share button to point at |
 | The card comes after the first finished ride and goes for good when closed | On the first visit | Nobody wants an icon for a game they have not played |
+| The ghost for Pocket and Barrel is on the position bar, not in the water (round 8) | A ghost rider on the wave | The pocket and the barrel are behind the rider, where the camera does not look. A ghost would ride out of the picture. It costs no draw call either |
+| Pocket starts 14 m from the foam, not 20 | An easier goal | The lesson is about staying there. It is still outside the pocket, so doing nothing never passes |
+| The Slow prompt in Pocket ends about a second early | Prompt until the rider is there | A player lets go late, and then sits in the foam |
+| The clumsy bot stays as it was, and a second one heeds the coach after a full second | Make the clumsy bot better at tucking | It decides on the tuck by a coin toss before it sees anything, so no lesson can move it. Changing it would only have made the number better |
 
 ## Cut
 

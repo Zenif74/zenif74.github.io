@@ -614,7 +614,7 @@ Written before any work.
 | 5 | Offline | One visit is enough to play offline, because the whole game is six or seven small files | No assets are fetched during play | A reload without a network rides a whole Class Mode run | Held |
 | 6 | Offline | The risk is an old copy that will not go away, not a missing one | Caches outlive releases | A new build replaces the old one on the next online load, and only `/bombora/` is ever cached | Held. It took one fix |
 | 7 | Lessons | Pump, carve and launch can be done on the first wave as it is. Barrel, pocket and exit need the wave to start later | The tube opens at 46% of the first wave, the exit prompt at 78% | A bot that follows the prompts passes all six on 12 seeds, inside the time limit | Held in part: Pump needed its own wave too |
-| 8 | Lessons | The coach talks about too many things for a lesson | It was written for a whole wave | Each lesson shows prompts for its own skill first | Held |
+| 8 | Lessons | The coach talks about too many things for a lesson | It was written for a whole wave | Each lesson shows prompts for its own skill first | Hel| Held. With the start closer and Slow named, the unchanged bot goes from 8 to 12 of 12 |
 
 ## Publish
 
@@ -711,7 +711,7 @@ Written before any work.
 | 6 | iOS offline | A broken saved copy has no way out except clearing the browser | There is no switch that removes the worker | `?sw-reset` brings back a clean page from a damaged cache, in WebKit | Held. The test damages the script in the cache and `?sw-reset` brings the game back |
 | 7 | iOS offline | The biggest hole is a cache that iPadOS has emptied while the worker is still there | Then the worker has no page to give and the network has none either | An offline visit with an empty cache shows a page that says what to do | Held. The game now says so on a page of its own, and fills the cache again on the next visit with a network |
 | 8 | Lessons | Pocket is missed because the bot sits too far out, not because it falls | It never uses Slow, and it had no falls | The coach names it, and the lesson starts closer | |
-| 9 | Lessons | Barrel is missed because the tuck is never held | The bot decides on the tuck by a coin | Told so, the bot passes. A bot that reads nothing cannot | |
+| 9 | Lessons | Barrel is missed because the tuck is never held | The bot decides on the tuck by a coin | Told so, the bot passes. A bot that reads nothing cannot | Held. The bot that reads nothing stays at 7, which is its ceiling |
 | 10 | Pacing | Average and p95 can both look fine while the ride stutters | One long gap in twenty hides under p95 | The report shows the share of late frames and the longest gap, and a test with made-up stutter turns the verdict | |
 
 ## Offline from a Home Screen
@@ -727,3 +727,28 @@ New: a page that says what to do when there is neither a network nor a copy, a c
 Checked in Playwright's WebKit as an iPad, and in Chromium with touch: a first visit loads once; the game opens and plays with the network off; an update takes effect with one reload on the title and none during a ride; an emptied cache shows the page and heals; a damaged copy is cured by `?sw-reset`, which does nothing while offline; the card shows in Safari only.
 
 **What this cannot prove.** Playwright's WebKit is Safari's engine on Linux, without iPadOS around it. It cannot open a game from a Home Screen icon, so full screen, the icon's own storage and a start in flight mode are untested. It cannot show how long iPadOS keeps a copy, or when it empties one. A page inside another app is recognised by its name for itself, and one of the ways apps show pages, Safari's own in-app view, may call itself plain Safari and get the card. The five steps in the [README](../README.md#ipad-home-screen-checklist) answer all of that in two minutes on one iPad.
+
+## Pocket and Barrel for a clumsy player
+
+![Before and after: the first two seconds, a prompt when something is off, and the panel after a miss](screenshots/round8-lessons-before-after.jpg)
+
+Each lesson keeps its tick between visits and can be ridden again from the list, as before. New: "Clear the ticks" in the settings, and three things for the two lessons that a clumsy player missed.
+
+- For the first two seconds a ring shows the place to be on the position bar, and a faint arrow slides there and back.
+- The prompt says what is off, not only which key: too far out on the shoulder, too close to the foam, no tuck.
+- The panel after a miss names the fault that cost the most time, not a general tip.
+
+First tries passed, on the 12 waves that the lessons use:
+
+| Player | Pocket, before and now | Barrel, before and now |
+|---|---|---|
+| Clumsy, reads nothing, 0.35 s | 8, **12** | 7, 7 |
+| Clumsy, reads nothing, 0.6 s | 6, **10** | 7, 7 |
+| Clumsy, does what the coach has said for a second, 0.35 s | 8, **11** | 12, 12 |
+| The same, 0.6 s | 8, **12** | 12, 12 |
+| Follows the prompts, 0.2, 0.35 and 0.6 s | 12, 12 | 12, 12 |
+| Hands off | 0, 0 | 0, 0 |
+
+**Barrel, plainly.** The target was 9 of 12. The clumsy bot of the earlier rounds does not reach it and cannot: it tosses a coin for the tuck and never holds it on five of these waves. The bot that heeds the coach reaches 12, and it did so with the old words too. So the lesson can be passed by a clumsy player who listens, and these numbers do not show that the new words teach the barrel better. Only a person can show that.
+
+`npm run pacing`, 60 seeds with nine stand-in players in both modes, prints the same tables as before the change, byte for byte. Scores, bests and grades have not moved.

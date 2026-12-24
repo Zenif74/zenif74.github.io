@@ -54,6 +54,8 @@ export const TOUCH_ADVICE: Partial<Record<WipeoutCause, string>> = {
   caught: 'Pump to stay ahead', closeout: 'Hold Climb near the end to exit', lip: 'Hold Tuck in the barrel', slow: 'Pump low on the wave',
   wall: 'Tap Climb and Drop inside', stoodUp: 'Keep Tuck held',
 };
+/** The stretches of the position bar, from the break outward. */
+const ZONES = ['Foam', 'Barrel', 'Pocket', 'Shoulder'];
 /** Marker position for a distance ahead of the break: closeout, barrel, pocket, shoulder in equal quarters. */
 export function barPosition(r: number): number {
   const stops = [-22, -8, 3, 14, 42];
@@ -75,7 +77,7 @@ export class Hud {
   readonly root: HTMLElement;
   private time: Live; private wave: Live; private score: Live; private best: Live; private speed: Live;
   private combo: Live; private section: Live; private live: HTMLElement;
-  private flowFill: HTMLElement; private marker: HTMLElement; private zones: HTMLElement[] = [];
+  private flowFill: HTMLElement; private marker: HTMLElement; private bar: HTMLElement; private ghost: HTMLElement; private lastAim = -1; private zones: HTMLElement[] = [];
   private gauge: HTMLElement; private gaugeDot: HTMLElement; private callouts: HTMLElement; private flowWrap: HTMLElement;
   private lastMarker = -1; private lastDot = -1; private lastFlow = -1; private lastZone = -1; private lastPump = false; private lastTube = false; private lastRiding = false; private lastGoal = -1; private lastCombo = 1; private shown = 0; private lastChain = -1; private lastLip = false; private touch = false; private lastLearning = false; private lastPassed = false;
   private chain: HTMLElement; private letter: HTMLElement;
@@ -94,8 +96,9 @@ export class Hud {
     this.scoreBox = el('div', 'hud-big score', '', tr); this.score = new Live(this.scoreBox); this.best = new Live(el('div', 'hud-small goal', '', tr));
 
     const bar = el('div', 'hud-bar', '', this.root);
-    for (const n of ['Foam', 'Barrel', 'Pocket', 'Shoulder']) this.zones.push(el('span', 'zone', n, bar));
+    for (const n of ZONES) this.zones.push(el('span', 'zone', n, bar));
     this.marker = el('i', 'marker', '', bar);
+    this.bar = bar; this.ghost = el('i', 'marker ghost', '', bar); el('span', 'aim-tag', 'Arrow here', bar);
 
     this.danger = el('div', 'danger', '', this.root);
     // The pump meter rides beside the surfer, so timing and water are read in one glance.
@@ -204,6 +207,18 @@ export class Hud {
     if (run.passed !== this.lastPassed) { this.lastPassed = run.passed; this.root.classList.toggle('passed', run.passed); }
   }
 
+  /**
+   * A ring round one stretch of the bar, and a ghost of the arrow gliding into it. It is on the bar and not on the water,
+   * because the pocket and the barrel lie behind the rider, where the camera does not look.
+   */
+  private point(zone: number, from: number): void {
+    this.lastAim = zone;
+    this.zones.forEach((n, i) => n.classList.toggle('aim', i === zone));
+    this.bar.classList.toggle('aiming', zone >= 0);
+    if (zone < 0) return;
+    this.ghost.style.setProperty('--from', `${from}%`); this.ghost.style.setProperty('--to', `${zone * 25 + 12.5}%`);
+  }
+
   update(s: Session, rider: { x: number; y: number; tube: boolean }): void {
     const p = s.surfer;
     const now = performance.now(), learning = s.lesson !== null;
@@ -224,6 +239,8 @@ export class Hud {
       if (lip !== this.lastLip) { this.lastLip = lip; this.gauge.classList.toggle('lip', lip); }
       this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' ? 'hot' : ''}`;
     }
+    // In a lesson about being in the right place, the prompt says what is off, not only what to press.
+    if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (this.touch ? TOUCH_CUES : CUES)[cue][1]);
     const threat = Math.round(s.threat * 10) / 10;
     if (threat !== this.lastThreat) { this.lastThreat = threat; this.danger.style.opacity = String(threat); this.danger.style.visibility = threat > 0 ? 'visible' : 'hidden'; }
     const riding = s.state === 'RIDE' || s.state === 'BARREL' || s.state === 'TAKEOFF';
@@ -235,6 +252,8 @@ export class Hud {
     if (m !== this.lastMarker) { this.lastMarker = m; this.marker.style.transform = `translateX(${m}%)`; }
     const z = Math.min(3, Math.floor(m / 25));
     if (z !== this.lastZone) { this.lastZone = z; this.zones.forEach((n, i) => n.classList.toggle('here', i === z)); }
+    const aim = s.lesson?.aim(s) ?? null, want = aim ? ZONES.indexOf(aim) : -1;
+    if (want !== this.lastAim) this.point(want, m);
     const tube = s.wave.hollow > 0.6;
     if (tube !== this.lastTube) { this.lastTube = tube; this.zones[1]!.classList.toggle('open', tube); }
     const d = Math.round(clamp(p.face, -0.05, 1.25) * 100) / 1.3;

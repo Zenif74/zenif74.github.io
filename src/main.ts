@@ -93,7 +93,7 @@ class Game {
       code: (seed, mode) => this.begin(mode === 'class' ? 'class' : null, seed), bestOn: (seed, mode) => this.save.bestOn(seed, mode),
       title: () => this.toTitle(), settingsChanged: () => this.applySettings(), tier: () => this.autoTier, click: () => this.audio.click(),
       touch: () => this.inputMode === 'touch', toggleSound: () => this.toggleSound(), muted: () => this.save.data.settings.muted || this.urlMute,
-      canInstall: () => isRealSafari(navigator) && !isStandalone(), noHomeCard: () => { this.save.data.noHomeCard = true; this.save.write(); },
+      canInstall: () => isRealSafari(navigator) && !isStandalone(), noHomeCard: () => { this.save.data.noHomeCard = true; this.save.write(); }, resetLessons: () => this.save.resetLessons(),
       learn: () => this.learn(), measure: () => void this.measure(), lesson: (id) => this.startLesson(id),
       onboarded: () => { this.save.data.onboarded = true; this.save.write(); this.launch(); },
     });
