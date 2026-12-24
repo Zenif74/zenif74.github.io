@@ -114,6 +114,11 @@ In the order they were made. Those up to the row about the live site are from 20
 | Pocket starts 14 m from the foam, not 20 | An easier goal | The lesson is about staying there. It is still outside the pocket, so doing nothing never passes |
 | The Slow prompt in Pocket ends about a second early | Prompt until the rider is there | A player lets go late, and then sits in the foam |
 | The clumsy bot stays as it was, and a second one heeds the coach after a full second | Make the clumsy bot better at tucking | It decides on the tuck by a coin toss before it sees anything, so no lesson can move it. Changing it would only have made the number better |
+| Pacing is `degraded` when over 5% of frames are late, or one wait lasts four frames (round 8) | Judge by the average or p95 | 294 frames with four waits of 180 ms average 28 fps with a p95 under 34 ms, and anybody would see them |
+| A frame is late from 1.5 times the target, less 1 ms | Exactly 1.5 times | One missed refresh at 30 fps on a 60 Hz screen is exactly 1.5 times, and rounding would hide half of them |
+| On an iPad or iPhone an uneven report lowers the render scale one step and rides again, and the line tells both | Report the first ride only | The owner asked for it, and it shows in one visit whether pixels are the trouble. The lower scale lasts for the visit, and the game raises it again when there is room |
+| The report also counts how many frames the graphics chip is behind | Only time the frames | It tells too many pixels from too much work, and those need different changes. It runs only during a report |
+| The torn lip has a switch in the tier table, on everywhere | Leave it fixed | It is one of the changes the tuning table may ask for. Nothing uses it yet |
 
 ## Cut
 

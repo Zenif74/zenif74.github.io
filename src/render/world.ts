@@ -59,6 +59,7 @@ export class World {
     this.surfer = new SurferView(cfg);
     this.surfer.addLights(this.scene);
     this.scene.add(this.surfer.group, this.hero.mesh, this.hero.fringe, this.ocean.mesh, this.env.mesh, this.sky.mesh, this.foam.group);
+    this.hero.fringe.visible = cfg.tornLip;
     this.post = cfg.post === 'none' ? null : new Post(cfg);
   }
 

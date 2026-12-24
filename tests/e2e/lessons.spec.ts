@@ -98,9 +98,9 @@ test('the device report is two taps away, measures a ride, and leaves nothing be
   await expect(page.locator('.lesson-list')).toBeVisible();
   await page.keyboard.press('Escape');
   await open();
-  await expect(page.getByRole('heading', { name: 'Device report' })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole('heading', { name: 'Device report' })).toBeVisible({ timeout: 40_000 });
   const line = await page.locator('.share code').innerText();
-  expect(line).toMatch(/^BOMBORA 1\.\d+\.\d+\+[0-9a-f]{12}, .*, potato quality, \d+ fps, slowest frames [\d.]+ ms, measured 10 s, screen \d+x\d+ @\d/);
+  expect(line).toMatch(/^BOMBORA 1\.\d+\.\d+\+[0-9a-f]{12}, .*, potato quality, \d+ fps, p50 [\d.]+ ms, p95 [\d.]+ ms, pacing (ok|degraded), late frames [\d.]+%, longest \d+ ms, graphics \d+ behind, (lowered from .*, )?measured 10 s, screen \d+x\d+ @\d/);
   await page.keyboard.press('KeyC');
   await expect(page.getByRole('button', { name: /Copied|Copy|Press|Hold/ })).toBeVisible();
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
@@ -108,4 +108,23 @@ test('the device report is two taps away, measures a ride, and leaves nothing be
   await page.keyboard.press('KeyC'); await settle(page);
   // Hands off, so the board is not steered.
   expect(await page.evaluate(() => { let n = 0; const d = window.__surf.debug; d.onStep((s) => { if (s.input.left || s.input.right || s.input.pump || s.input.jump) n++; }); d.advance(3); d.onStep(null); return n; })).toBe(0);
+});
+
+test('the device report calls a stutter by its name, and on an iPad tries once more at a lower scale', async ({ page, browserName }) => {
+  await skipIntro(page);
+  // Every twentieth frame takes a sixth of a second longer, whatever the scale. The average hardly shows it.
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window); let n = 0;
+    window.requestAnimationFrame = (f) => raf((t) => { if (++n % 20 === 0) { const until = performance.now() + 170; while (performance.now() < until); } f(t); });
+  });
+  await page.goto('?quality=potato'); await ready(page);
+  // No frames on the title, or a busy computer would lower the scale before the report begins.
+  await page.evaluate(() => window.__surf.debug.freeze(true));
+  await page.getByRole('button', { name: /Learn to Surf/ }).click(); await page.getByRole('button', { name: 'Device report' }).click();
+  await page.evaluate(() => window.__surf.debug.freeze(false));
+  await expect(page.getByRole('heading', { name: 'Device report' })).toBeVisible({ timeout: 40_000 });
+  const line = await page.locator('.share code').innerText();
+  expect(line).toMatch(/pacing degraded, late frames [\d.]+%, longest \d{3,} ms/);
+  if (browserName === 'webkit') { expect(line).toMatch(/lowered from scale 0\.50 where it was: pacing degraded, late frames [\d.]+%, longest \d+ ms/); expect(line).toContain('scale 0.40, '); }
+  else { expect(line).not.toContain('lowered'); expect(line).toContain('scale 0.50, '); }
 });

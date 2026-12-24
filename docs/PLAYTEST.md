@@ -712,7 +712,7 @@ Written before any work.
 | 7 | iOS offline | The biggest hole is a cache that iPadOS has emptied while the worker is still there | Then the worker has no page to give and the network has none either | An offline visit with an empty cache shows a page that says what to do | Held. The game now says so on a page of its own, and fills the cache again on the next visit with a network |
 | 8 | Lessons | Pocket is missed because the bot sits too far out, not because it falls | It never uses Slow, and it had no falls | The coach names it, and the lesson starts closer | |
 | 9 | Lessons | Barrel is missed because the tuck is never held | The bot decides on the tuck by a coin | Told so, the bot passes. A bot that reads nothing cannot | Held. The bot that reads nothing stays at 7, which is its ceiling |
-| 10 | Pacing | Average and p95 can both look fine while the ride stutters | One long gap in twenty hides under p95 | The report shows the share of late frames and the longest gap, and a test with made-up stutter turns the verdict | |
+| 10 | Pacing | Average and p95 can both look fine while the ride stutters | One long gap in twenty hides under p95 | The report shows the share of late frames and the longest gap, and a test with made-up stutter turns the verdict | Held. A browser test adds a stutter to every twentieth frame and the verdict turns, in both engines |
 
 ## Offline from a Home Screen
 
@@ -752,3 +752,9 @@ First tries passed, on the 12 waves that the lessons use:
 **Barrel, plainly.** The target was 9 of 12. The clumsy bot of the earlier rounds does not reach it and cannot: it tosses a coin for the tuck and never holds it on five of these waves. The bot that heeds the coach reaches 12, and it did so with the old words too. So the lesson can be passed by a clumsy player who listens, and these numbers do not show that the new words teach the barrel better. Only a person can show that.
 
 `npm run pacing`, 60 seeds with nine stand-in players in both modes, prints the same tables as before the change, byte for byte. Scores, bests and grades have not moved.
+
+## Ready for the first real iPad
+
+The device report now has p50, p95, the share of late frames, the longest wait, how far the graphics chip is behind, and one word: `pacing ok` or `pacing degraded`. On an iPad an uneven ride is measured a second time at one step less render scale, and the line says so.
+
+[IPAD_TUNING.md](IPAD_TUNING.md) turns that line into one change in one file. Its rows come from what each setting costs on paper. No row has been tried on an iPad, and no setting or budget was lowered in advance.

@@ -28,6 +28,8 @@ export interface TierConfig {
   puffs: number;
   mist: number;
   particles: number;
+  /** The torn edge of the lip: one more draw call and a fifth more vertices on the wave. */
+  tornLip: boolean;
   pbr: boolean;
 }
 
@@ -37,28 +39,28 @@ export const TIER: Readonly<Record<Tier, TierConfig>> = {
     budget: { calls: 150, triangles: 400_000, textureMB: 256 },
     post: 'bloom', toneMap: true, chop: 8, pixelChop: true, fineDetail: true, envCube: 256, cloudOctaves: 3,
     oceanRings: 170, oceanSpokes: 288, heroX: 320, heroV: 128, noiseSize: 512, anisotropy: 8,
-    puffs: 1500, mist: 1400, particles: 1200, pbr: true,
+    puffs: 1500, mist: 1400, particles: 1200, tornLip: true, pbr: true,
   },
   mid: {
     fps: 60, fpsCap: 0, dprCap: 1.5, scaleMin: 0.55, scaleMax: 1,
     budget: { calls: 100, triangles: 200_000, textureMB: 128 },
     post: 'fxaa', toneMap: true, chop: 6, pixelChop: true, fineDetail: true, envCube: 128, cloudOctaves: 3,
     oceanRings: 100, oceanSpokes: 192, heroX: 176, heroV: 72, noiseSize: 512, anisotropy: 4,
-    puffs: 450, mist: 450, particles: 600, pbr: true,
+    puffs: 450, mist: 450, particles: 600, tornLip: true, pbr: true,
   },
   low: {
     fps: 30, fpsCap: 30, dprCap: 1.5, scaleMin: 0.5, scaleMax: 0.65,
     budget: { calls: 60, triangles: 80_000, textureMB: 48 },
     post: 'none', toneMap: true, chop: 4, pixelChop: false, fineDetail: false, envCube: 0, cloudOctaves: 2,
     oceanRings: 72, oceanSpokes: 128, heroX: 112, heroV: 48, noiseSize: 256, anisotropy: 2,
-    puffs: 260, mist: 200, particles: 520, pbr: false,
+    puffs: 260, mist: 200, particles: 520, tornLip: true, pbr: false,
   },
   potato: {
     fps: 30, fpsCap: 30, dprCap: 1.5, scaleMin: 0.4, scaleMax: 0.5,
     budget: { calls: 40, triangles: 40_000, textureMB: 32 },
     post: 'none', toneMap: false, chop: 4, pixelChop: false, fineDetail: false, envCube: 0, cloudOctaves: 2,
     oceanRings: 52, oceanSpokes: 96, heroX: 88, heroV: 40, noiseSize: 256, anisotropy: 1,
-    puffs: 100, mist: 60, particles: 160, pbr: false,
+    puffs: 100, mist: 60, particles: 160, tornLip: true, pbr: false,
   },
 };
 
@@ -139,6 +141,14 @@ export class DynamicResolution {
     if (next === this.scale) return false;
     this.scale = next;
     this.clear();
+    return true;
+  }
+
+  /** One step down now, without waiting for two bad seconds. False at the floor. */
+  drop(): boolean {
+    const next = Math.max(this.cfg.scaleMin, Math.round((this.scale - 0.1) * 100) / 100);
+    if (next >= this.scale) return false;
+    this.scale = next; this.clear();
     return true;
   }
 

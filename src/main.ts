@@ -1,10 +1,11 @@
 import './ui/styles.css';
 import { applyBenchmark, DynamicResolution, heuristicTier, parseQuality, TIER, type QualitySetting, type Tier } from './config/quality.ts';
 import { AudioEngine } from './core/audio.ts';
-import { deviceInfo, deviceReport, isRealSafari, isStandalone } from './core/device.ts';
+import { deviceInfo, deviceReport, isIOS, isRealSafari, isStandalone } from './core/device.ts';
 import { Input } from './core/input.ts';
 import { Loop } from './core/loop.ts';
 import { hasOfflineCopy, resetting, saveForOffline } from './core/offline.ts';
+import { GpuLag, pacing, type Pacing } from './core/pacing.ts';
 import { Renderer } from './core/renderer.ts';
 import { dailySeed, dateKey, parseSeed, SEEDS, waveCode } from './core/rng.ts';
 import { Save } from './core/save.ts';
@@ -27,6 +28,7 @@ const BUILD = document.querySelector<HTMLMetaElement>('meta[name=bombora-build]'
 export interface BenchReport {
   tier: Tier; frames: number; avgMs: number; p95Ms: number; calls: number; triangles: number; textureMB: number;
   textures: number; geometries: number; width: number; height: number; scale: number; renderer: string;
+  pacing: Pacing; gpuLag: number;
 }
 
 class Game {
@@ -81,6 +83,7 @@ class Game {
   private lastCut = 0;
   private lastState: GameState = 'LOADING';
   private times: number[] | null = null;
+  private gpuLag: GpuLag | null = null;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
   private lastUnder = 0;
   /** Set by the playtest harness to record a trace. */
@@ -287,21 +290,33 @@ class Game {
     this.enterWater();
   }
   private learn(): void { this.toTitle(); this.menu.lessons(this.save.data.lessons); }
-  /** Ten seconds on autopilot, then one line about how that went. Anything that would pause a game calls it off. */
+  /**
+   * Ten seconds on autopilot, then one line about how that went. Anything that would pause a game calls it off.
+   * On an iPad or iPhone an uneven ride is measured once more at a lower render scale, and the line tells both. The lower
+   * scale stays for this visit, and the game raises it again by itself when there is room.
+   */
   private async measure(): Promise<void> {
     if (this.portrait || this.lost) return;
-    const seconds = 10;
+    const seconds = 10, ride = async (): Promise<BenchReport | null> => {
+      this.startRun(4, 'class');
+      this.say(`Measuring for ${seconds} seconds`);
+      const r = await this.bench(seconds, () => this.measuring);
+      return this.measuring ? r : null;
+    };
     this.measuring = true;
-    this.startRun(4, 'class');
-    this.say(`Measuring for ${seconds} seconds`);
-    const r = await this.bench(seconds, () => this.measuring);
-    if (!this.measuring) return;
+    let r = await ride(), before: { scale: number; pacing: Pacing } | undefined;
+    if (r && !r.pacing.ok && isIOS(navigator) && this.dyn.drop()) {
+      before = { scale: r.scale, pacing: r.pacing };
+      this.resize();
+      r = await ride();
+    }
+    if (!r) return;
     this.measuring = false;
     const savedCopy = await hasOfflineCopy(BUILD), standalone = isStandalone();
     this.toTitle();
     this.menu.report(deviceReport(navigator, {
       build: BUILD, tier: r.tier, renderer: r.renderer, width: screen.width, height: screen.height, ratio: devicePixelRatio, drawn: `${r.width}x${r.height}`, scale: r.scale,
-      avgMs: r.avgMs, p95Ms: r.p95Ms, seconds, savedCopy, standalone,
+      avgMs: r.avgMs, pacing: r.pacing, gpuLag: r.gpuLag, before, seconds, savedCopy, standalone,
     }));
   }
   private enterWater(): void {
@@ -424,7 +439,7 @@ class Game {
     if (this.lost || this.portrait) return;
     this.advance(dt);
     this.draw(dt);
-    if (this.times) this.times.push(rawMs);
+    if (this.times) { this.times.push(rawMs); this.gpuLag?.frame(this.renderer.gl.getContext() as WebGL2RenderingContext); }
     else if (rawMs < 1000 && this.dyn.sample(rawMs)) this.resize();
     this.statT += rawMs; this.audioT += rawMs;
     if (this.audioT > 80) { this.audioT = 0; this.audio.update(this.session); }
@@ -490,6 +505,7 @@ class Game {
       calls: i.render.calls, triangles: i.render.triangles, textureMB: this.textureMB,
       textures: i.memory.textures, geometries: i.memory.geometries,
       width: this.canvas.width, height: this.canvas.height, scale: this.dyn.scale, renderer: this.renderer.name,
+      pacing: pacing(times, 1000 / TIER[this.tier].fps), gpuLag: 0,
     };
   }
 
@@ -499,6 +515,8 @@ class Game {
     this.autoplay = true;
     if (!this.session.playing) this.startRun(parseSeed(this.params.get('seed')) ?? 1);
     this.times = [];
+    // Only for the report: the fence costs a little, and the performance scripts should measure the game alone.
+    this.gpuLag = this.measuring ? new GpuLag() : null;
     const t0 = performance.now(), info = this.renderer.gl.info.render;
     let calls = 0, tris = 0;
     while (keep() && performance.now() - t0 < seconds * 1000) {
@@ -507,6 +525,8 @@ class Game {
     }
     const out = this.report(this.times.slice(3));
     out.calls = calls; out.triangles = tris;
+    if (this.gpuLag && !this.lost) out.gpuLag = this.gpuLag.end(this.renderer.gl.getContext() as WebGL2RenderingContext);
+    this.gpuLag = null;
     this.times = null;
     this.autoplay = auto;
     return out;

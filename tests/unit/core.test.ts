@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   applyBenchmark, DynamicResolution, heuristicTier, parseQuality, pixelRatioFor, TIER, type DeviceInfo,
 } from '../../src/config/quality.ts';
 import { browserName, deviceReport, detectIPad, deviceInfo, isRealSafari } from '../../src/core/device.ts';
 import { Input } from '../../src/core/input.ts';
+import { GpuLag, pacing } from '../../src/core/pacing.ts';
 import { dailySeed, parseSeed, Rng, SEEDS, waveCode } from '../../src/core/rng.ts';
 import { defaultSave, Save, type StorageLike } from '../../src/core/save.ts';
 import { SCORING } from '../../src/config/scoring.ts';
@@ -190,11 +192,16 @@ describe('save', () => {
 });
 
 describe('device report', () => {
-  const facts = { build: '1.1.0+abc', tier: 'low', renderer: 'Apple GPU', width: 1080, height: 810, ratio: 2, drawn: '702x526', scale: 0.65, avgMs: 33.4, p95Ms: 34.1, seconds: 10, savedCopy: true, standalone: true };
+  const facts = { build: '1.1.0+abc', tier: 'low', renderer: 'Apple GPU', width: 1080, height: 810, ratio: 2, drawn: '702x526', scale: 0.65, avgMs: 33.4, pacing: { p50: 33.3, p95: 34.1, late: 0.004, longest: 51.2, ok: true }, gpuLag: 1, seconds: 10, savedCopy: true, standalone: true };
   it('is one line a person can paste, with the iPad named although Safari says Mac', () => {
     const ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
     expect(deviceReport({ userAgent: ua, platform: 'MacIntel', maxTouchPoints: 5, hardwareConcurrency: 6 }, facts)).toBe(
-      'BOMBORA 1.1.0+abc, iPad, Safari 17.4, from the Home Screen, low quality, 30 fps, slowest frames 34.1 ms, measured 10 s, screen 1080x810 @2, drawn 702x526, scale 0.65, Apple GPU, 6 cores, offline copy ready');
+      'BOMBORA 1.1.0+abc, iPad, Safari 17.4, from the Home Screen, low quality, 30 fps, p50 33.3 ms, p95 34.1 ms, pacing ok, late frames 0.4%, longest 51 ms, graphics 1 behind, measured 10 s, screen 1080x810 @2, drawn 702x526, scale 0.65, Apple GPU, 6 cores, offline copy ready');
+  });
+  it('tells both tries when the render scale had to come down', () => {
+    const line = deviceReport({ userAgent: '' }, { ...facts, scale: 0.55, before: { scale: 0.65, pacing: { p50: 33.3, p95: 66.7, late: 0.12, longest: 180, ok: false } } });
+    expect(line).toContain('pacing ok, late frames 0.4%, longest 51 ms, graphics 1 behind, lowered from scale 0.65 where it was: pacing degraded, late frames 12.0%, longest 180 ms, measured 10 s');
+    expect(line).toContain('scale 0.55'); expect(line).not.toContain('\n');
   });
   it('knows the other browsers', () => {
     const name = (userAgent: string): string => browserName({ userAgent });
@@ -220,5 +227,46 @@ describe('Safari itself, or something that looks like it', () => {
   it('names them in the device report', () => {
     expect(browserName(pad('Mobile/15E148'))).toBe('inside another app');
     expect(browserName(pad('CriOS/126.0.0.0 Mobile/15E148 Safari/604.1'))).toBe('Chrome 126 on iOS');
+  });
+});
+
+describe('frame pacing', () => {
+  const steady = (n: number, ms: number): number[] => Array.from({ length: n }, () => ms);
+  it('passes an even ride, also with the odd missed refresh', () => {
+    expect(pacing(steady(300, 33.4), 1000 / 30)).toMatchObject({ ok: true, late: 0 });
+    expect(pacing([...steady(290, 33.3), ...steady(10, 50)], 1000 / 30)).toMatchObject({ ok: true, longest: 50 });
+  });
+  it('sees a stutter that the average and p95 both hide', () => {
+    const t = [...steady(290, 33.3), ...steady(4, 180)], p = pacing(t, 1000 / 30);
+    expect(1000 / (t.reduce((a, b) => a + b, 0) / t.length)).toBeGreaterThan(28); expect(p.p95).toBeLessThan(34);
+    expect(p.ok).toBe(false); expect(p.longest).toBe(180);
+  });
+  it('counts one missed refresh as late, at 30 and at 60', () => {
+    expect(pacing([...steady(90, 33.3), ...steady(10, 49.9)], 1000 / 30)).toMatchObject({ late: 0.1, ok: false });
+    expect(pacing([...steady(90, 16.7), ...steady(10, 33.3)], 1000 / 60)).toMatchObject({ late: 0.1, ok: false });
+  });
+  it('does not call an empty ride good', () => { expect(pacing([], 33).ok).toBe(false); });
+  it('counts how many frames the graphics chip is behind', () => {
+    let polls = 0;
+    const gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, fenceSync: () => { polls = 0; return {}; }, getSyncParameter: () => (++polls >= 4 ? 3 : 0), deleteSync() {}, flush() {} };
+    const lag = new GpuLag(); for (let i = 0; i < 60; i++) lag.frame(gl as never);
+    expect(lag.end(gl as never)).toBe(4);
+  });
+  it('lowers the render scale a step at a time and stops at the floor', () => {
+    const d = new DynamicResolution(TIER.low);
+    expect([d.drop(), d.scale, d.drop(), d.scale, d.drop(), d.scale]).toEqual([true, 0.55, true, 0.5, false, 0.5]);
+  });
+});
+
+describe('docs/IPAD_TUNING.md', () => {
+  it('names settings that exist, with the values they have now', () => {
+    const rows = readFileSync('docs/IPAD_TUNING.md', 'utf8').split('\n').filter((l) => /^\|.*`(low|mid)\.\w+`.*\|/.test(l) && l.split('|').length > 6 || /^\|.*`low\.scaleMax`, for/.test(l));
+    let checked = 0;
+    for (const row of rows) {
+      const cells = row.split('|').map((c) => c.trim()), change = cells.at(-4)!, now = cells.at(-3)!.split(' and ');
+      const [, tier, key] = /`(low|mid)\.(\w+)`/.exec(change)!;
+      expect(String(TIER[tier as 'low' | 'mid'][key as 'scaleMax']), row).toBe(now[0]); checked++;
+    }
+    expect(checked).toBe(9);
   });
 });
