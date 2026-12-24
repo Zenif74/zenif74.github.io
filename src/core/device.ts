@@ -5,6 +5,18 @@ export interface NavigatorLike { platform?: string; userAgent: string; maxTouchP
 export const detectIPad = (n: NavigatorLike): boolean =>
   /iPad/.test(n.userAgent) || (n.platform === 'MacIntel' && (n.maxTouchPoints ?? 0) > 1);
 
+/** Browsers on an iPad that are Safari's engine under another name. Their Share sheet is not Safari's. */
+const NOT_SAFARI = /CriOS|FxiOS|EdgiOS|GSA\/|OPT\/|OPiOS|DuckDuckGo|Ddg\//;
+/**
+ * Safari itself on an iPad or iPhone, the one place where Add to Home Screen is where our card says. A page opened inside
+ * another app, such as Teams, also says "Safari" but leaves out "Version/", so that part must be there.
+ */
+export const isRealSafari = (n: NavigatorLike): boolean =>
+  (detectIPad(n) || /iPhone/.test(n.userAgent)) && /Version\/\d/.test(n.userAgent) && /Safari\//.test(n.userAgent) && !NOT_SAFARI.test(n.userAgent);
+/** Opened from a Home Screen icon. iPadOS 15 answers only the second question. */
+export const isStandalone = (): boolean =>
+  matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
+
 export function deviceInfo(n: NavigatorLike, maxTextureSize: number, rendererName: string): DeviceInfo {
   return {
     isIPad: detectIPad(n),
@@ -24,8 +36,11 @@ export interface DeviceFacts {
 /** The version of the browser, from the parts that still tell the truth. */
 export function browserName(n: NavigatorLike): string {
   const v = (r: RegExp): string | undefined => r.exec(n.userAgent)?.[1];
+  const app = /(CriOS|FxiOS|EdgiOS|GSA)\/(\d+)/.exec(n.userAgent);
+  if (app) return `${{ CriOS: 'Chrome', FxiOS: 'Firefox', EdgiOS: 'Edge', GSA: 'Google app' }[app[1]!]!} ${app[2]!} on iOS`;
   const chrome = v(/Chrome\/(\d+)/), safari = v(/Version\/([\d.]+).*Safari/), firefox = v(/Firefox\/(\d+)/);
-  return chrome ? `Chrome ${chrome}` : safari ? `Safari ${safari}` : firefox ? `Firefox ${firefox}` : 'unknown browser';
+  return chrome ? `Chrome ${chrome}` : safari ? `Safari ${safari}` : firefox ? `Firefox ${firefox}`
+    : /AppleWebKit/.test(n.userAgent) && (detectIPad(n) || /iPhone/.test(n.userAgent)) ? 'inside another app' : 'unknown browser';
 }
 /** One line to paste into a message. No address, no name, no save data. */
 export const deviceReport = (n: NavigatorLike, f: DeviceFacts): string => [

@@ -197,6 +197,9 @@ button:active { filter: brightness(1.2); }
 .mute-b::after { content: ''; position: absolute; left: 25px; top: 15px; width: 9px; height: 16px; border: 2px solid var(--foam); border-width: 0 2px 0 0; border-radius: 50%; }
 .touch.muted .mute-b::after { left: 22px; top: 9px; width: 0; height: 28px; border-radius: 0; transform: rotate(-45deg); }
 :root[data-input="touch"] .perf { top: 150px; }
+.home-card { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); width: min(330px, 34vw); padding: 14px 18px 12px; border-radius: 12px; background: var(--plate); font-size: 17px; line-height: 1.4; }
+.home-card p { margin: 4px 0 10px; } .home-card button { min-width: 0; width: auto; }
+@media (max-height: 520px), (max-width: 760px) { .home-card { display: none; } }
 .numpad { position: absolute; right: clamp(28px, 7vw, 100px); bottom: clamp(28px, 7vh, 72px); }
 :root[data-input="touch"] .numpad { display: grid; grid-template-columns: repeat(3, clamp(60px, 13vmin, 96px)); grid-auto-rows: clamp(52px, 11.5vmin, 84px); gap: 10px; }
 .numpad button { padding: 0; text-align: center; font-size: 30px; }

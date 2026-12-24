@@ -14,6 +14,8 @@ export interface MenuActions {
   code(seed: number, mode: Mode): void; bestOn(seed: number, mode: Mode): number;
   learn(): void; measure(): void; lesson(id: LessonId): void;
   settingsChanged(): void; tier(): string; click(): void; touch(): boolean; toggleSound(): void; muted(): boolean;
+  /** Safari on an iPad or iPhone, not yet on the Home Screen. */
+  canInstall(): boolean; noHomeCard(): void;
 }
 
 /** One line that can be pasted into a chat or read out across a desk. */
@@ -85,7 +87,16 @@ export class Menu {
     this.soundButton(nav);
     el('p', 'foot', save.best > 0 ? `${SPOT_NAME}. Best session ${fmt(save.best)}, grade ${save.bestGrade}.` : `${SPOT_NAME}. Eight waves, three minutes, best three count.`, p);
     el('p', 'enter', 'Enter: 3 minutes. C: 60 seconds. L: lessons. M: sound on or off.', p);
+    if (!save.noHomeCard && (save.best > 0 || save.classBest > 0 || save.lessons.length > 0) && this.act.canInstall()) this.homeCard();
     this.focusFirst();
+  }
+
+  /** For a player who has finished a ride and come back to the title. Never on a first look, and gone for good when waved away. */
+  private homeCard(): void {
+    const c = el('div', 'home-card', '', this.root);
+    el('b', '', 'Play without Wi-Fi', c);
+    el('p', '', 'Tap Share, then Add to Home Screen. Open it once from there while you are online.', c);
+    button('Not now', () => { this.act.click(); this.act.noHomeCard(); c.remove(); this.focusFirst(); }, c);
   }
 
   /** Only for touch: a keyboard has M for this. */

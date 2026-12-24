@@ -1,10 +1,10 @@
 import './ui/styles.css';
 import { applyBenchmark, DynamicResolution, heuristicTier, parseQuality, TIER, type QualitySetting, type Tier } from './config/quality.ts';
 import { AudioEngine } from './core/audio.ts';
-import { deviceInfo, deviceReport } from './core/device.ts';
+import { deviceInfo, deviceReport, isRealSafari, isStandalone } from './core/device.ts';
 import { Input } from './core/input.ts';
 import { Loop } from './core/loop.ts';
-import { hasOfflineCopy, saveForOffline } from './core/offline.ts';
+import { hasOfflineCopy, resetting, saveForOffline } from './core/offline.ts';
 import { Renderer } from './core/renderer.ts';
 import { dailySeed, dateKey, parseSeed, SEEDS, waveCode } from './core/rng.ts';
 import { Save } from './core/save.ts';
@@ -20,6 +20,9 @@ import { el } from './ui/dom.ts';
 import { Hud } from './ui/hud.ts';
 import { Menu } from './ui/menu.ts';
 import { guardGestures, startsWithTouch, TouchControls, type InputMode } from './ui/touch.ts';
+
+/** The name of this build, or the placeholder in development. */
+const BUILD = document.querySelector<HTMLMetaElement>('meta[name=bombora-build]')?.content ?? '';
 
 export interface BenchReport {
   tier: Tier; frames: number; avgMs: number; p95Ms: number; calls: number; triangles: number; textureMB: number;
@@ -90,6 +93,7 @@ class Game {
       code: (seed, mode) => this.begin(mode === 'class' ? 'class' : null, seed), bestOn: (seed, mode) => this.save.bestOn(seed, mode),
       title: () => this.toTitle(), settingsChanged: () => this.applySettings(), tier: () => this.autoTier, click: () => this.audio.click(),
       touch: () => this.inputMode === 'touch', toggleSound: () => this.toggleSound(), muted: () => this.save.data.settings.muted || this.urlMute,
+      canInstall: () => isRealSafari(navigator) && !isStandalone(), noHomeCard: () => { this.save.data.noHomeCard = true; this.save.write(); },
       learn: () => this.learn(), measure: () => void this.measure(), lesson: (id) => this.startLesson(id),
       onboarded: () => { this.save.data.onboarded = true; this.save.write(); this.launch(); },
     });
@@ -240,6 +244,9 @@ class Game {
     }
   }
 
+  /** On the title with nothing begun, so loading the page again would cost the player nothing. */
+  get idle(): boolean { return this.menu.screen === 'title' && !this.measuring; }
+
   // --- flow -------------------------------------------------------------------------------------
 
   private pickSeed(): number {
@@ -287,13 +294,13 @@ class Game {
     this.measuring = true;
     this.startRun(4, 'class');
     this.say(`Measuring for ${seconds} seconds`);
-    const r = await this.bench(seconds, () => this.measuring), build = document.querySelector<HTMLMetaElement>('meta[name=bombora-build]')?.content ?? '';
+    const r = await this.bench(seconds, () => this.measuring);
     if (!this.measuring) return;
     this.measuring = false;
-    const savedCopy = await hasOfflineCopy(build), standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true;
+    const savedCopy = await hasOfflineCopy(BUILD), standalone = isStandalone();
     this.toTitle();
     this.menu.report(deviceReport(navigator, {
-      build, tier: r.tier, renderer: r.renderer, width: screen.width, height: screen.height, ratio: devicePixelRatio, drawn: `${r.width}x${r.height}`, scale: r.scale,
+      build: BUILD, tier: r.tier, renderer: r.renderer, width: screen.width, height: screen.height, ratio: devicePixelRatio, drawn: `${r.width}x${r.height}`, scale: r.scale,
       avgMs: r.avgMs, p95Ms: r.p95Ms, seconds, savedCopy, standalone,
     }));
   }
@@ -562,10 +569,12 @@ declare global {
   }
 }
 
-const game = new Game();
-game.expose();
-game.boot();
-saveForOffline();
-if (new URLSearchParams(location.search).get('bench') === '1') {
-  void game.bench(10).then((r) => { document.documentElement.dataset['bench'] = JSON.stringify(r); });
+if (!resetting(location.search)) {
+  const game = new Game();
+  game.expose();
+  game.boot();
+  saveForOffline(BUILD, () => game.idle);
+  if (new URLSearchParams(location.search).get('bench') === '1') {
+    void game.bench(10).then((r) => { document.documentElement.dataset['bench'] = JSON.stringify(r); });
+  }
 }

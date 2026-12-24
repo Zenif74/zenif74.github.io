@@ -104,6 +104,12 @@ In the order they were made. Those up to the row about the live site are from 20
 | The published source starts with one commit | Publish all 44 earlier ones | Older versions of the documents had a name and a folder path of the owner's in them, and 66 MB of playtest pictures. The full history stays on the owner's computer under the tag `history-before-github` |
 | Playtest recordings, `artifacts/`, are no longer in git | Keep committing them | They are evidence for one day, large, and can be made again. The pictures the documents show are in `docs/screenshots` |
 | The link check is part of the site, `tools/check-site.mjs` on `master` | A tool of the game | It is about every game, and both workflows run it. It proves on a small broken site that it can fail |
+| A new version may load the title again, once, and never a ride (round 8) | Reload whenever a new worker takes over | On a first visit the worker takes over too, and a reload there would be a flicker for nothing. The worker says which build it is, so only a page that is really older reloads |
+| Older copies are deleted when a page of the new build says it has loaded | Delete them when the new worker starts | On a slow network a page can start from the old copy and ask for its old script a moment later. A test caught it as a blank screen |
+| The page for "no network and no copy" is inside the worker file | A cached file | It is needed exactly when the cache is empty |
+| `?sw-reset` checks the network before it removes anything | Remove at once | Offline it would take away the only copy that works |
+| The Home Screen card asks for a real Safari: an iPad or iPhone, `Version/`, and none of Chrome, Firefox, Edge or the Google app | Show it to every iPad | The others cannot add an icon that opens on its own, or hide it well. Inside Teams or Classroom there is no Share button to point at |
+| The card comes after the first finished ride and goes for good when closed | On the first visit | Nobody wants an icon for a game they have not played |
 
 ## Cut
 

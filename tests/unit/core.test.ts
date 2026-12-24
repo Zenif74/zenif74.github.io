@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   applyBenchmark, DynamicResolution, heuristicTier, parseQuality, pixelRatioFor, TIER, type DeviceInfo,
 } from '../../src/config/quality.ts';
-import { browserName, deviceReport, detectIPad, deviceInfo } from '../../src/core/device.ts';
+import { browserName, deviceReport, detectIPad, deviceInfo, isRealSafari } from '../../src/core/device.ts';
 import { Input } from '../../src/core/input.ts';
 import { dailySeed, parseSeed, Rng, SEEDS, waveCode } from '../../src/core/rng.ts';
 import { defaultSave, Save, type StorageLike } from '../../src/core/save.ts';
@@ -201,5 +201,24 @@ describe('device report', () => {
     expect(name('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36')).toBe('Chrome 141');
     expect(name('Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).toBe('Firefox 140');
     expect(name('')).toBe('unknown browser');
+  });
+});
+
+describe('Safari itself, or something that looks like it', () => {
+  const pad = (rest: string, platform = 'iPad') => ({ userAgent: `Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${rest}`, platform, maxTouchPoints: 5 });
+  const desktop = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15', platform: 'MacIntel' };
+  it('offers the Home Screen in Safari on an iPad, also when it calls itself a Mac, and on iPadOS 15', () => {
+    expect(isRealSafari(pad('Version/17.5 Mobile/15E148 Safari/604.1'))).toBe(true);
+    expect(isRealSafari(pad('Version/15.4 Mobile/15E148 Safari/604.1'))).toBe(true);
+    expect(isRealSafari({ ...desktop, maxTouchPoints: 5 })).toBe(true);
+  });
+  it('never on a Mac, inside another app, or in another browser', () => {
+    expect(isRealSafari({ ...desktop, maxTouchPoints: 0 })).toBe(false);
+    for (const rest of ['Mobile/15E148', 'Mobile/15E148 Safari/604.1', 'CriOS/126.0.0.0 Mobile/15E148 Safari/604.1', 'FxiOS/127.0 Mobile/15E148 Safari/605.1.15',
+      'Version/17.0 EdgiOS/126.0.0.0 Mobile/15E148 Safari/604.1', 'GSA/320.0 Mobile/15E148 Safari/604.1', 'Version/17.5 Mobile/15E148 DuckDuckGo/7 Safari/604.1']) expect(isRealSafari(pad(rest)), rest).toBe(false);
+  });
+  it('names them in the device report', () => {
+    expect(browserName(pad('Mobile/15E148'))).toBe('inside another app');
+    expect(browserName(pad('CriOS/126.0.0.0 Mobile/15E148 Safari/604.1'))).toBe('Chrome 126 on iOS');
   });
 });

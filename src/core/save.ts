@@ -33,11 +33,13 @@ export interface SaveData {
   /** Lessons passed at least once, for the ticks. Lessons have no scores. */
   lessons: string[];
   onboarded: boolean;
+  /** The Home Screen card was waved away. */
+  noHomeCard: boolean;
   settings: Settings;
 }
 
 export const defaultSave = (): SaveData => ({
-  version: SAVE_VERSION, best: 0, bestGrade: '', classBest: 0, classGrade: '', lastScore: 0, lastSeed: 0, daily: {}, codes: {}, lessons: [], onboarded: false,
+  version: SAVE_VERSION, best: 0, bestGrade: '', classBest: 0, classGrade: '', lastScore: 0, lastSeed: 0, daily: {}, codes: {}, lessons: [], onboarded: false, noHomeCard: false,
   settings: { quality: 'auto', sfx: 0.8, music: 0.4, muted: true, reducedMotion: 'auto', assist: false, touch: 'auto' },
 });
 
@@ -78,7 +80,7 @@ export class Save {
         daily: j.daily && typeof j.daily === 'object' ? j.daily : {},
         codes: j.codes && typeof j.codes === 'object' ? j.codes : {},
         lessons: Array.isArray(j.lessons) ? LESSONS.map((l) => l.id as string).filter((id) => (j.lessons as unknown[]).includes(id)) : [],
-        onboarded: j.onboarded === true,
+        onboarded: j.onboarded === true, noHomeCard: j.noHomeCard === true,
         settings: {
           quality: q === 'high' || q === 'mid' || q === 'low' || q === 'potato' ? q : 'auto',
           sfx: vol(s.sfx, d.settings.sfx), music: vol(s.music, d.settings.music), muted: s.muted !== false,
