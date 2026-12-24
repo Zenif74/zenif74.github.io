@@ -758,3 +758,11 @@ First tries passed, on the 12 waves that the lessons use:
 The device report now has p50, p95, the share of late frames, the longest wait, how far the graphics chip is behind, and one word: `pacing ok` or `pacing degraded`. On an iPad an uneven ride is measured a second time at one step less render scale, and the line says so.
 
 [IPAD_TUNING.md](IPAD_TUNING.md) turns that line into one change in one file. Its rows come from what each setting costs on paper. No row has been tried on an iPad, and no setting or budget was lowered in advance.
+
+## Ready for the first real players
+
+[PLAYTEST_KIT.md](PLAYTEST_KIT.md) is ten minutes for two students: one plays, one watches, one question, and one rule, do not explain the game. **Copy session line** on the results gives the numbers for the sheet, and the settings keep the last 30:
+
+```text
+BOMBORA session: Class, waves 3, grade B, falls 2, first air 14 s, first barrel none, time 58 s
+```

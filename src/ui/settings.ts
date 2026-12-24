@@ -3,7 +3,8 @@ import type { QualitySetting } from '../config/quality.ts';
 import { CONTROL_HELP, TOUCH_HELP } from '../config/controls.ts';
 import { button, el } from './dom.ts';
 
-export function buildSettings(parent: HTMLElement, s: Settings, activeTier: () => string, touch: boolean, onChange: () => void, onClose: () => void, resetLessons: (() => void) | null = null): void {
+export function buildSettings(parent: HTMLElement, s: Settings, activeTier: () => string, touch: boolean, onChange: () => void, onClose: () => void, resetLessons: (() => void) | null = null,
+  sessions: { count: number; copy: (button: HTMLElement, row: HTMLElement) => void } | null = null): void {
   const p = el('div', 'panel settings', '', parent);
   el('h2', '', 'Settings', p);
   const form = el('div', 'rows', '', p);
@@ -37,6 +38,10 @@ export function buildSettings(parent: HTMLElement, s: Settings, activeTier: () =
   if (resetLessons) {
     const r = el('div', 'row', '', form); el('span', '', 'Learn to Surf', r);
     const b = button('Clear the ticks', () => { resetLessons(); b.textContent = 'Cleared'; b.disabled = true; }, r);
+  }
+  if (sessions) {
+    const r = el('div', 'row share-row', '', form); el('span', '', sessions.count === 1 ? 'Last session, for a playtest' : `Last ${sessions.count} sessions, for a playtest`, r);
+    const b = button('Copy the lines', () => sessions.copy(b, r), r);
   }
   el('h3', '', 'Controls', p);
   const dl = el('dl', 'keys', '', p);

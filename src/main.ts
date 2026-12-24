@@ -19,7 +19,7 @@ import type { Mode } from './game/wave.ts';
 import { World } from './render/world.ts';
 import { el } from './ui/dom.ts';
 import { Hud } from './ui/hud.ts';
-import { Menu } from './ui/menu.ts';
+import { Menu, sessionLine } from './ui/menu.ts';
 import { guardGestures, startsWithTouch, TouchControls, type InputMode } from './ui/touch.ts';
 
 /** The name of this build, or the placeholder in development. */
@@ -394,6 +394,7 @@ class Game {
     const waves = this.waves;
     const s = this.session, total = s.total,
       isBest = !this.autopiloted && this.save.record(total, sessionGrade(total, s.mode), s.seed, this.daily, s.mode);
+    if (!this.autopiloted) this.save.noteSession(sessionLine(s));
     this.hud.show(false);
     this.showTouch();
     this.menu.results(s, isBest, this.bestScore, waves);

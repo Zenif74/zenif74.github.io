@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sessionLine } from '../../src/ui/menu.ts';
 import { Autopilot } from '../../src/game/autopilot.ts';
 import { canLaunch, landingErrors, newRideMemory, PHYS } from '../../src/game/physics.ts';
 import { playBeginner } from '../../tools/beginner.ts';
@@ -330,5 +331,26 @@ describe('maneuvers the autopilot does not use', () => {
     hold(0.85, 150, () => s.surfer.face < 0.06);
     hold(0.3, 36); hold(-0.8, 60);
     expect(s.events.map((e) => e.type)).toContain('FLOATER');
+  });
+});
+
+describe('session line for a playtest', () => {
+  const ride = (seed: number, hands: boolean): Session => {
+    const s = new Session(), bot = new Autopilot(); s.start(seed, 'class');
+    while (s.state !== 'RESULTS') { if (hands) bot.update(s, s.input); s.step(); }
+    return s;
+  };
+  it('is one line with everything the sheet asks for, and nothing about who or where', () => {
+    const s = ride(4, true), line = sessionLine(s);
+    expect(line).toMatch(/^BOMBORA session: Class, waves \d+, grade [SABC], falls 0, first air \d+ s, first barrel \d+ s, time \d+ s$/);
+    expect(line).toContain(`waves ${s.results.length},`); expect(line.length).toBeLessThan(120);
+  });
+  it('says none for what never happened, and counts the falls', () => {
+    const s = ride(4, false);
+    expect(s.falls).toBeGreaterThan(0); expect(sessionLine(s)).toContain(`falls ${s.falls}, first air none, first barrel none`);
+  });
+  it('starts from nothing every session', () => {
+    const s = ride(4, true); expect(s.firstAir).toBeGreaterThan(0);
+    s.start(5, 'class'); expect([s.falls, s.firstAir, s.firstBarrel]).toEqual([0, -1, -1]);
   });
 });

@@ -183,6 +183,13 @@ describe('save', () => {
     for (let k = 1000; k < 1100; k++) a.record(1, 'C', k, null);
     expect(a.bestOn(473, 'class')).toBe(0); expect(a.bestOn(1000, 'full')).toBe(1);
   });
+  it('keeps the last 30 session lines apart from the scores', () => {
+    const m = mem(), a = new Save(m), before = JSON.stringify({ ...a.data, sessions: [] });
+    for (let k = 0; k < 33; k++) a.noteSession(`line ${k}`);
+    const b = new Save(m);
+    expect(b.data.sessions).toHaveLength(30); expect(b.data.sessions[0]).toBe('line 3'); expect(b.data.sessions.at(-1)).toBe('line 32');
+    expect(JSON.stringify({ ...b.data, sessions: [] })).toBe(before);
+  });
   it('survives corrupt data, other versions and blocked storage', () => {
     expect(new Save(mem({ 'bombora.save': '{oops' })).data).toEqual(defaultSave());
     expect(new Save(mem({ 'bombora.save': '{"version":99,"best":7}' })).data.best).toBe(0);

@@ -22,6 +22,12 @@ export interface MenuActions {
 export const shareString = (score: number, grade: string, mode: Mode, day: string, code: string): string =>
   `${SHARE_PREFIX}: ${fmt(score)}, ${grade}, ${mode === 'class' ? 'Class' : '3 minutes'}, ${day}, code ${code}. Beat that.`;
 
+/** What an observer would write down after a run, for a playtest. No name, no date, no device. */
+export function sessionLine(s: Session): string {
+  const at = (t: number): string => (t < 0 ? 'none' : `${Math.round(t)} s`);
+  return `${SHARE_PREFIX} session: ${s.mode === 'class' ? 'Class' : '3 minutes'}, waves ${s.results.length}, grade ${sessionGrade(s.total, s.mode)}, falls ${s.falls}, first air ${at(s.firstAir)}, first barrel ${at(s.firstBarrel)}, time ${Math.round(s.time)} s`;
+}
+
 /** Riding keys that also move or press something in a menu, and how long they are ignored after a ride, ms. */
 const MASHED = new Set(['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown', 'Space']);
 const SETTLE_MS = 500;
@@ -225,7 +231,8 @@ export class Menu {
   settings(save: SaveData, back: Screen, lesson = false): void {
     this.back = back; this.inLesson = lesson;
     buildSettings(this.open('settings'), save.settings, () => this.act.tier(), this.act.touch(), () => this.act.settingsChanged(), () => { this.act.click(); this.closeSettings(save); },
-      save.lessons.length > 0 ? () => { this.act.click(); this.act.resetLessons(); } : null);
+      save.lessons.length > 0 ? () => { this.act.click(); this.act.resetLessons(); } : null,
+      save.sessions.length > 0 ? { count: save.sessions.length, copy: (b, row) => { this.act.click(); void this.copy(save.sessions.join('\n'), b, row); } } : null);
     this.focusFirst();
   }
   closeSettings(save: SaveData): void { if (this.back === 'pause') this.pause(save, this.inLesson); else this.act.title(); }
@@ -274,15 +281,20 @@ export class Menu {
     button('Go again (Enter)', () => { this.act.click(); this.act.again(); }, nav, 'primary');
     this.copyButton = button('Copy score (C)', () => void this.copyShare(), nav);
     button('Title (R)', () => { this.act.click(); this.act.title(); }, nav);
+    const line = sessionLine(s), note = button('Copy session line', () => { this.act.click(); void this.copy(line, note, row); }, nav, 'quiet');
     this.focusFirst();
   }
 
   async copyShare(): Promise<void> {
     const b = this.copyButton, row = this.root.querySelector<HTMLElement>('.share');
-    if ((this.screen !== 'results' && this.screen !== 'report') || !b || !row) return;
-    try { await navigator.clipboard.writeText(this.share); b.textContent = 'Copied'; return; } catch { /* plain http, or not allowed: try the old way */ }
+    if ((this.screen === 'results' || this.screen === 'report') && b && row) await this.copy(this.share, b, row);
+  }
+  /** The button says how it went. `row` is where the text goes when the player has to copy it by hand. */
+  private async copy(text: string, b: HTMLElement, row: HTMLElement): Promise<void> {
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; return; } catch { /* plain http, or not allowed: try the old way */ }
     let t = row.querySelector('textarea');
-    if (!t) { t = el('textarea', '', '', row); t.readOnly = true; t.rows = 1; t.value = this.share; t.setAttribute('aria-label', 'Result to copy'); }
+    if (!t) { t = el('textarea', '', '', row); t.readOnly = true; t.setAttribute('aria-label', 'Result to copy'); }
+    t.rows = Math.min(6, text.split('\n').length); t.value = text;
     t.focus(); t.select();
     let done = false;
     try { done = document.execCommand('copy'); } catch { /* not supported */ }

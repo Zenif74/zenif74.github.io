@@ -32,6 +32,8 @@ export interface SaveData {
   codes: Record<string, number>;
   /** Lessons passed at least once, for the ticks. Lessons have no scores. */
   lessons: string[];
+  /** One line about each finished session, for a playtest. The latest 30. They leave the device only when somebody copies them. */
+  sessions: string[];
   onboarded: boolean;
   /** The Home Screen card was waved away. */
   noHomeCard: boolean;
@@ -39,7 +41,7 @@ export interface SaveData {
 }
 
 export const defaultSave = (): SaveData => ({
-  version: SAVE_VERSION, best: 0, bestGrade: '', classBest: 0, classGrade: '', lastScore: 0, lastSeed: 0, daily: {}, codes: {}, lessons: [], onboarded: false, noHomeCard: false,
+  version: SAVE_VERSION, best: 0, bestGrade: '', classBest: 0, classGrade: '', lastScore: 0, lastSeed: 0, daily: {}, codes: {}, lessons: [], sessions: [], onboarded: false, noHomeCard: false,
   settings: { quality: 'auto', sfx: 0.8, music: 0.4, muted: true, reducedMotion: 'auto', assist: false, touch: 'auto' },
 });
 
@@ -80,6 +82,7 @@ export class Save {
         daily: j.daily && typeof j.daily === 'object' ? j.daily : {},
         codes: j.codes && typeof j.codes === 'object' ? j.codes : {},
         lessons: Array.isArray(j.lessons) ? LESSONS.map((l) => l.id as string).filter((id) => (j.lessons as unknown[]).includes(id)) : [],
+        sessions: Array.isArray(j.sessions) ? (j.sessions as unknown[]).filter((l): l is string => typeof l === 'string').slice(-30) : [],
         onboarded: j.onboarded === true, noHomeCard: j.noHomeCard === true,
         settings: {
           quality: q === 'high' || q === 'mid' || q === 'low' || q === 'potato' ? q : 'auto',
@@ -100,6 +103,9 @@ export class Save {
 
   /** Ticks a lesson. Touches no score. */
   passed(lesson: string): void { if (!this.data.lessons.includes(lesson)) { this.data.lessons.push(lesson); this.write(); } }
+
+  /** Keeps a session line. Touches no score. */
+  noteSession(line: string): void { this.data.sessions.push(line); if (this.data.sessions.length > 30) this.data.sessions.shift(); this.write(); }
 
   /** Takes the ticks away. Touches no score. */
   resetLessons(): void { this.data.lessons.length = 0; this.write(); }

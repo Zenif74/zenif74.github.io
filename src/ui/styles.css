@@ -110,6 +110,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .wave-code b { font-size: 34px; line-height: 1; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .nav { display: flex; flex-direction: column; gap: 8px; align-items: stretch; width: min(330px, 80vw); }
 .nav.inline { flex-direction: row; width: auto; margin-top: 18px; }
+.nav.inline button { white-space: nowrap; padding-inline: 14px; }
+.nav.inline .quiet { font-size: 14px; font-weight: 400; background: none; }
 button { font: inherit; font-size: 17px; font-weight: 600; color: var(--foam); background: rgba(8, 36, 43, .78); border: 1px solid rgba(246, 239, 227, .26); border-radius: 8px; padding: 12px 18px; text-align: left; cursor: pointer; }
 button.primary { background: var(--sun); border-color: var(--sun); color: #2a1405; }
 /* Only with a pointer that can hover. A finger would leave the last button lit. */
@@ -220,9 +222,9 @@ button:active { filter: brightness(1.2); }
   .cue { bottom: auto; top: 46px; font-size: 17px; padding: 3px 12px 3px 4px; }
   .callouts { left: 19%; top: 28%; gap: 4px; } .callout { font-size: 15px; } .callout.big { font-size: 19px; padding: 3px 12px; } .callout.bad { padding: 8px 18px; } .callout.bad strong { font-size: 22px; }
   .touch-top { top: calc(max(20px, env(safe-area-inset-top)) + 58px); }
+  .aiming .aim-tag { display: none; }
   /* No room for the word. The meter still flashes amber or red. */
   .gauge .tag { display: none; }
-  .aiming .aim-tag { display: none; }
 }
 /* A short window, such as an iPad's below Safari's bars: a smaller name first, then the choices side by side. */
 @media (max-height: 740px) { .title { padding-bottom: 24px; } .title h1 { font-size: clamp(56px, 15vh, 104px); } .title .sub { margin: 8px 0 14px; } .title .foot { margin-top: 12px; } }

@@ -119,6 +119,9 @@ In the order they were made. Those up to the row about the live site are from 20
 | On an iPad or iPhone an uneven report lowers the render scale one step and rides again, and the line tells both | Report the first ride only | The owner asked for it, and it shows in one visit whether pixels are the trouble. The lower scale lasts for the visit, and the game raises it again when there is room |
 | The report also counts how many frames the graphics chip is behind | Only time the frames | It tells too many pixels from too much work, and those need different changes. It runs only during a report |
 | The torn lip has a switch in the tier table, on everywhere | Leave it fixed | It is one of the changes the tuning table may ask for. Nothing uses it yet |
+| The session line has no name, date or wave code (round 8) | Everything that might help | It will be written down about students. The sheet says player A or B |
+| The last 30 session lines stay in the browser's saved data | Send them somewhere | No backend and no accounts. A teacher copies them from the settings |
+| The assist and the autopilot leave no session line | Mark them | The kit is about people |
 
 ## Cut
 

@@ -47,8 +47,8 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 ## Next
 
 1. Open Device report on a school iPad, twice, and look the second line up in [IPAD_TUNING.md](IPAD_TUNING.md). It names one change.
-2. Watch five teenagers: one Class Mode run each, then one lesson. Pocket and Barrel are the lessons a clumsy player misses first.
-3. Add one more prompt at the end of a missed Pocket or Barrel, once it is clear what real players do wrong there.
+2. Run the [playtest kit](PLAYTEST_KIT.md) with three pairs, ten minutes each, and paste their session lines into the playtest notes.
+3. Fix the first moment where at least half of them got stuck, before anything else.
 
 The rest of the iPad checklist is in the [README](../README.md#manual-ipad-checklist).
 

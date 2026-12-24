@@ -301,3 +301,26 @@ test('rides for 30 seconds in real time on low without losing the context', asyn
   expect((await info(page)).running).toBe(true);
   await expect(page.getByText('Graphics paused')).toBeHidden();
 });
+
+test('the session line can be copied from the results, and the last ones from the settings', async ({ page, browserName }) => {
+  if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await skipIntro(page); await page.goto('?quality=potato&seed=4'); await ready(page);
+  const ride = (): Promise<string> => page.evaluate(() => { const d = window.__surf.debug; d.freeze(true); window.__surf.startRun(4, 'class'); return d.advance(65, 'RESULTS'); });
+  const kept = (): Promise<string[]> => page.evaluate(() => JSON.parse(localStorage.getItem('bombora.save')!).sessions);
+  // Nobody touches the board, so everything after the falls is "none".
+  const line = /^BOMBORA session: Class, waves \d, grade C, falls [1-9]\d*, first air none, first barrel none, time \d+ s$/;
+  expect(await ride()).toBe('RESULTS');
+  const share = await page.locator('.share code').textContent();
+  await page.getByRole('button', { name: 'Copy session line' }).click();
+  await expect(page.getByRole('button', { name: 'Copied', exact: true })).toHaveCount(1);
+  expect((await kept())[0]).toMatch(line); expect(await page.locator('.share code').textContent()).toBe(share);
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe((await kept())[0]);
+  await ride(); expect(await kept()).toHaveLength(2);
+  // The autopilot is nobody's session.
+  await page.goto('?quality=potato&autoplay=1'); await ready(page);
+  expect(await ride()).toBe('RESULTS'); expect(await kept()).toHaveLength(2);
+  await page.goto('?quality=potato'); await ready(page); await page.getByRole('button', { name: /Settings/ }).click();
+  await expect(page.getByText('Last 2 sessions, for a playtest')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy the lines' }).click(); await expect(page.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe((await kept()).join('\n'));
+});

@@ -68,6 +68,10 @@ export class Session {
   biggestAir = 0;
   longestBarrel = 0;
   topSpeed = 0;
+  /** Falls, and when the first air landed and the first barrel began, in session seconds, or -1. Only for the session line. */
+  falls = 0;
+  firstAir = -1;
+  firstBarrel = -1;
   takeoffOpen = false;
   resetHold = 0;
   /** Good pumps and climbs to the lip so far, so the coach knows when to stop. */
@@ -117,6 +121,7 @@ export class Session {
     this.results.length = 0;
     this.time = this.clock = this.wave.flow = 0;
     this.biggestAir = 0; this.longestBarrel = 0; this.topSpeed = 0;
+    this.falls = 0; this.firstAir = this.firstBarrel = -1;
     this.pumps = this.climbs = 0; this.low = false;
     this.wave.x0 = 0;
     this.surfer.x = 0;
@@ -183,7 +188,11 @@ export class Session {
   toTitle(): void { this.set('TITLE'); this.cuts++; }
 
   private set(s: GameState): void { this.state = s; this.stateTime = 0; this.surfer.poseTime = 0; }
-  private emit(type: Callout, points = 0, note?: string): void { this.events.push(note ? { type, points, note } : { type, points }); }
+  private emit(type: Callout, points = 0, note?: string): void {
+    if (type === 'AIR' && this.firstAir < 0) this.firstAir = this.time;
+    if (type === 'BARREL' && this.firstBarrel < 0) this.firstBarrel = this.time;
+    this.events.push(note ? { type, points, note } : { type, points });
+  }
 
   /** How deep in the barrel, 0 at the mouth to 1 beside the foam. */
   get depth(): number { return clamp((this.wave.lead - 1 - this.surfer.r) / 11, 0, 1); }
@@ -244,6 +253,7 @@ export class Session {
   }
 
   private wipeout(cause: WipeoutCause): void {
+    this.falls++;
     this.score.wipeout();
     const lost = this.state === 'BARREL' ? this.score.loseBarrel() : 0;
     this.events.push(lost > 0 ? { type: 'WIPEOUT', points: 0, cause, lost } : { type: 'WIPEOUT', points: 0, cause });
