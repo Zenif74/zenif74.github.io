@@ -99,4 +99,4 @@ No iPad, and no integrated GPU. The low tier is well inside its budgets, but 30 
 - HUD parts that move have their own layer and move by transform. HUD text changes at most ten times a second.
 - Dynamic resolution follows p95 frame time, not the average.
 - The 30 fps cap skips renders. The simulation always steps at 60 Hz.
-- JavaScript is about 700 kB, 190 kB gzipped. There are no asset files.
+- JavaScript is about 710 kB, 193 kB gzipped. There are no asset files.

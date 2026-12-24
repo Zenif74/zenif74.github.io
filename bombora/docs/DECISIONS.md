@@ -81,6 +81,23 @@ In the order they were made. Those up to the row about the live site are from 20
 | `npm run publish` stops before the push unless told | Push every time | Going online should be a word somebody typed |
 | `.github/workflows/publish.yml` exists and does the same steps, but has never run | No workflow, or `actions/deploy-pages` | It waits for the source to be on GitHub. `deploy-pages` replaces the whole site of the repository it runs in, so from here it cannot reach the hub's site, and there it would need the hub in the same build. A push to the site's own branch leaves the hub alone |
 | A build is named by a hash of its files | The commit, or the date | Two builds of the same source get the same name, so the live copy can be compared with the source. A change to the documents does not rename the game |
+| The browser suite also runs in Playwright's WebKit, at two iPad sizes (round 7) | Chromium only | It found unreadable drop-downs on its first day. It is an engine check and never a claim about speed |
+| Engine differences found: WebKit draws its own box around a `select` unless `appearance: none`; it has no clipboard permission, a key press or tap is enough; Playwright's build reports 0 touch points and takes one finger from outside | Work around them in the game | Only the first is the game's to fix. The rest live in `tests/e2e/base.ts` and `hand.ts` |
+| Too-new syntax is found by compiling the bundle for Safari 15.4 and for the newest browsers and comparing | A list of forbidden operators | The compiler knows the list, and the check proves on samples that it can fail |
+| The page comes from the network first, everything else from the saved copy (round 7) | The saved copy first | A new version shows on the next visit, and a classroom never plays two versions. The other files have a hash in the name or belong to one build |
+| After 3 s without an answer the saved page starts | Wait for the browser to give up | School Wi-Fi hangs more often than it fails, and a browser waits a minute or more |
+| One cache per build, filled whole or not at all | Add files as they are used | An old page never meets a new script |
+| The worker answers only for the game's own listed files | Everything under `/bombora/` | The hub, Port Valor and the documents must never come from a cache |
+| The page asks for a new version on every visit | Leave it to the browser | Chromium put it off when the page came back quickly |
+| Lessons end as soon as the skill is shown, within a limit of 20 or 25 s (round 7) | Every lesson 15 to 25 s long | A pass usually takes 4 to 13 s. Waiting for a clock after success teaches nothing |
+| A lesson serves one of 12 waves, and the unit test rides all 12 | Any seed | Every wave a player can get is one that can be passed |
+| The time limit is not shown | A countdown | It is a safety net, not the challenge |
+| A lesson ends with a tick, saved in the browser, and no number | Stars or points | The brief asked for no grades. The tick says which one is next |
+| The first-visit screen offers a lesson as its second button | Start new players in a lesson | It never stands between a player and the main game |
+| L opens the lessons from the title | Another key, or no key | It was free, and no binding changed |
+| A session that ends early says how many seconds were left (round 7) | Longer waves, or a ninth one | The waves are tuned. The surprise was the problem, not the length |
+| The device report is a new screen behind Learn to Surf, and it measures a ride (round 7) | A line on the title | The brief took one for granted, but the game only had the P overlay, which needs a keyboard. The frame rate on a school iPad is the biggest open question, and this lets anyone answer it |
+| Pausing, leaving or losing the graphics during a report calls it off | Carry on after the pause | A number from half a ride would mislead, and a ride that a bot began must not become the player's |
 
 ## Cut
 

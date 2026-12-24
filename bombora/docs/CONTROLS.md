@@ -11,11 +11,12 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | Space | Take off, then launch at the lip | | Activate |
 | Shift | Tuck for the barrel | Grab | |
 | Q / E | | Roll left / right | |
-| R | Hold 1 s for the next paddle-out | | Title, from results |
+| R | Hold 1 s for the next paddle-out | | Title, from results. All lessons, after a lesson |
 | Esc | Pause and resume | | Back |
 | Enter | | | Start or continue. On results, go again |
 | C | | | Class Mode, from the title. Copy the score line, from results |
 | F, then 0 to 9 | | | Type a friend's four-digit code, from the title. Backspace deletes, C switches the mode, Esc goes back |
+| L, then 1 to 6 | | | Learn to Surf, from the title or the first-visit screen. A number picks a lesson, Esc goes back |
 | Tab, arrows | | | Move between controls |
 | P | Performance overlay | | |
 | M | Sound on or off. Off until you press it | | |
@@ -52,6 +53,21 @@ Keys are ignored while Ctrl or Cmd is held. The game pauses when the window lose
 6. **Finish.** When the prompt says so, hold D to go over the top for a clean exit.
 
 You wipe out if the foam or the lip catches you, if you drop below 7 km/h for 1.5 s, if you land badly, or if the barrel closes on you. The game says which, and what to do about it. The wave keeps its score.
+
+## Learn to Surf
+
+| Lesson | Goal |
+|---|---|
+| Pump | Three good pumps in a row. A mistimed one starts the count again |
+| Carve | Hold one turn for a second without leaving the face |
+| Pocket | Stay in the pocket for three seconds. The arrow at the top shows where you are |
+| Launch | Launch at the lip and land it |
+| Barrel | Get in, hold the tuck, come out |
+| Exit | Climb over the top when the prompt says so |
+
+The same screen has **Device report**: ten seconds on autopilot, then one line about the frame rate, quality, screen and browser, ready to copy. Nothing is sent.
+
+Each lesson ends when the goal is met, or after 20 to 25 seconds. A fall starts the wave again. There is no grade, and best scores stay as they are.
 
 ## Scoring
 

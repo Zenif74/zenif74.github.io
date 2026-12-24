@@ -23,7 +23,17 @@ npm run build && npm run preview
 
 Press Enter for three minutes, or C for Class Mode: three waves in about 60 seconds. You start on the wave. Pump with W low on the face, drop with A, climb with D, and hold Shift when the barrel opens. The game shows the next key as you ride. Press F on the title to type a friend's four-digit wave code. Sound is off until you press M.
 
+New to it? Press L, or tap **Learn to Surf**, for six lessons of a few seconds each: pump, carve, pocket, launch, barrel, exit. They have no grades and never touch your best scores.
+
 On a touch screen the same actions are buttons: Climb, Drop and Slow under the left thumb, Pump, Launch and Tuck under the right. Tap Friend's code for a number pad. A keyboard and the buttons work together, and the screen shows whichever you used last. Full list in [docs/CONTROLS.md](docs/CONTROLS.md).
+
+### Put it on an iPad's Home Screen
+
+1. Open the address above in Safari once, on Wi-Fi, and wait for the title.
+2. Tap Share, then **Add to Home Screen**, then Add.
+3. Open it once from the new icon while still on Wi-Fi. After that it starts full screen and plays without a network.
+
+Do the third step again after a holiday: Safari may throw away saved games and pages it has not opened for a week.
 
 Everything in `dist/` is static, so any file host can serve it. There is no backend, and nothing is fetched at runtime apart from the game's own files.
 
@@ -45,18 +55,19 @@ The first command builds the game, replaces the old build and documents on the s
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | Typecheck, unit tests, build, e2e, HUD audit, headless perf budgets. Summary table, non-zero exit on failure |
+| `npm run verify` | Typecheck, unit tests, build, Safari audit, e2e in Chromium and WebKit, HUD audit, headless perf budgets. Summary table, non-zero exit on failure |
 | `npm run typecheck` / `test` / `build` / `test:e2e` | The single steps |
 | `npm run playtest -- --round N` | Plays the game four ways and writes frames and traces to `artifacts/playtest/round-N` (needs a build). Add `--mode class` for Class Mode, `--touch` for an autopilot pass with the thumb buttons on screen |
 | `npm run hud:audit` | How often the HUD covers the rider or itself, and how far the rider stands out, by screen size and tier (needs a build) |
-| `npm run screenshots` | Regenerates the 26 images in `docs/screenshots` (needs a build) |
+| `npm run screenshots` | Regenerates the 34 images in `docs/screenshots` (needs a build) |
 | `npm run pacing` | Rides 60 seeds with nine stand-in players and prints scores, grades and the time to the first air and barrel. No browser |
+| `npm run safari:audit` | Fails when a shipped file needs more than Safari 15.4 (needs a build) |
 | `npm run publish` | Builds and copies the game into the site repository. `-- --push` puts it online |
 | `npm run check:live` | Fails when the live site is not what this source builds |
 | `npm run perf:headless` | Budget check on software rendering (needs a build) |
 | `npm run perf:gpu` | Frame times on the real GPU, about 30 s (needs a build). Add `-- --scenes` for processor and frame time by scene, and `--touch` with it to show the thumb buttons on low |
 
-The browser steps use Playwright's Chromium. On a new machine run `npx playwright install chromium` once.
+The browser steps use Playwright's Chromium, and the e2e step also its WebKit. On a new machine run `npx playwright install chromium webkit` once. On Linux, WebKit may also ask for `sudo npx playwright install-deps webkit`. `npm run test:e2e -- --project webkit-ipad` runs only that part.
 
 ## URL parameters
 
@@ -89,7 +100,9 @@ The iPad path has been tested only in an emulated context, so run this on the de
 - [ ] If the school has an iPad on iPadOS 15, open the page there too: it should reach the title
 - [ ] Tap Friend's code and enter four digits: the iPad's own keyboard stays away
 - [ ] Connect a keyboard and press any game key: the buttons go away. Touch the screen: they come back
+- [ ] Tap Learn to Surf, then Device report. After ten seconds, copy the line it shows and keep it: it says the frame rate, the quality and the Safari version
 - [ ] Press P: the overlay says `low`
+- [ ] Add it to the Home Screen, open it once from the icon, then turn Wi-Fi off and open it again: it starts full screen and plays a Class Mode run
 - [ ] Play a full 3 minutes: p95 stays near 33 ms (30 fps)
 - [ ] Switch to another app and return: the game is paused. Keep surfing resumes it, with sound if it was on
 - [ ] No crash, reload or black screen during the session

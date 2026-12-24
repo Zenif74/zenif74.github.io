@@ -607,12 +607,88 @@ Written before any work.
 
 | # | Area | I expect | Because | Counts as closed when | Result |
 |---|---|---|---|---|---|
-| 1 | Publish | The live copy went stale because copying was four manual steps, not because anything is broken | The README steps work but nothing notices when they are skipped | One command builds, copies and commits, and `npm run check:live` fails on an old copy | |
-| 2 | Publish | Two builds of the same source are byte for byte the same | No dates or random names go into the bundle | The same version string from two builds in different folders | |
-| 3 | Safari | Few game bugs, more test bugs: the touch tests drive Chromium directly | Round 6 fixed what could be found by reading | The whole suite passes in WebKit at 1024×768 and 1180×820 | |
-| 4 | Safari | Sound and the clipboard behave differently | Safari ties both to a tap | Each difference is in DECISIONS.md | |
-| 5 | Offline | One visit is enough to play offline, because the whole game is six or seven small files | No assets are fetched during play | A reload without a network rides a whole Class Mode run | |
-| 6 | Offline | The risk is an old copy that will not go away, not a missing one | Caches outlive releases | A new build replaces the old one on the next online load, and only `/bombora/` is ever cached | |
-| 7 | Lessons | Pump, carve and launch can be done on the first wave as it is. Barrel, pocket and exit need the wave to start later | The tube opens at 46% of the first wave, the exit prompt at 78% | A bot that follows the prompts passes all six on 12 seeds, inside the time limit | |
-| 8 | Lessons | The coach talks about too many things for a lesson | It was written for a whole wave | Each lesson shows prompts for its own skill first | |
+| 1 | Publish | The live copy went stale because copying was four manual steps, not because anything is broken | The README steps work but nothing notices when they are skipped | One command builds, copies and commits, and `npm run check:live` fails on an old copy | Held |
+| 2 | Publish | Two builds of the same source are byte for byte the same | No dates or random names go into the bundle | The same version string from two builds in different folders | Held |
+| 3 | Safari | Few game bugs, more test bugs: the touch tests drive Chromium directly | Round 6 fixed what could be found by reading | The whole suite passes in WebKit at 1024×768 and 1180×820 | Held: one game bug, three test problems |
+| 4 | Safari | Sound and the clipboard behave differently | Safari ties both to a tap | Each difference is in DECISIONS.md | Held for the clipboard, not for sound |
+| 5 | Offline | One visit is enough to play offline, because the whole game is six or seven small files | No assets are fetched during play | A reload without a network rides a whole Class Mode run | Held |
+| 6 | Offline | The risk is an old copy that will not go away, not a missing one | Caches outlive releases | A new build replaces the old one on the next online load, and only `/bombora/` is ever cached | Held. It took one fix |
+| 7 | Lessons | Pump, carve and launch can be done on the first wave as it is. Barrel, pocket and exit need the wave to start later | The tube opens at 46% of the first wave, the exit prompt at 78% | A bot that follows the prompts passes all six on 12 seeds, inside the time limit | Held in part: Pump needed its own wave too |
+| 8 | Lessons | The coach talks about too many things for a lesson | It was written for a whole wave | Each lesson shows prompts for its own skill first | Held |
 
+## Publish
+
+- The site was two rounds behind because nothing noticed. Now one command builds, copies the game and its documents, commits and pushes, and `npm run check:live` compares every live file with a fresh build. Hypothesis 1 held.
+- Two builds in different folders gave the same name, so a build can be named by its contents. Hypothesis 2 held.
+- The hub said "You need a keyboard" and showed the old headland. It now says keyboard or two thumbs, with a frame of the current game.
+- The check failed against the old site before the first publish and passed after it.
+
+## Safari's engine
+
+`webkit-ipad` runs the whole browser suite at 1024×768 and `webkit-ipad-large` at 1180×820, both with touch and a 2x screen. The large one leaves out the 30-second ride, which does not depend on size. This is Playwright's WebKit 27.2 on Linux. It is Safari's engine, not Safari, not iPadOS and not an Apple GPU, so it says nothing about frame rate.
+
+| Seen in WebKit | Game or test | What was done |
+|---|---|---|
+| **Settings: the three drop-downs were white boxes with white text.** Quality, reduced motion and touch buttons could not be read | Game | They no longer use the system look. A test checks it in both engines |
+| No permission for the clipboard exists. Copy works from the key press alone | Test | Reading back is checked in Chromium only |
+| Playwright's WebKit reports no touch points, so the game started with keys | Test | The test page says what a real iPad says: 5 touch points, `MacIntel` |
+| Several fingers at once cannot be sent from outside the page | Test | The same events are made in the page, touch event first, then pointer event |
+
+Everything else passed as it was: thumb-only and keyboard runs, the number pad, pause, resume, a lost graphics context, the portrait prompt, sound after a tap, saves, and refusing zoom and swipes. New in both engines: a button lets go when the pointer slides off the pad, and when the system cancels the touch. The title, ride, barrel, air and results frames look the same in both engines.
+
+Hypothesis 3 held: one game bug, three test problems. It was found by looking at the pictures, not by a failing test. Hypothesis 4 held for the clipboard and not for sound.
+
+`npm run safari:audit` reads the shipped files and fails on syntax newer than Safari 15.4, or on an interface Safari lacks that is used without a check. The game uses none. `??=` is allowed: Safari has had it since 14.
+
+## Offline
+
+The game keeps a copy of itself after the first visit: the page, one script, one style sheet, the icons and the manifest, about 0.7 MB. The tests run against a small copy of the real site, with a hub page and a second game beside `/bombora/`, in both engines.
+
+| Case | Result |
+|---|---|
+| Load once, server gone, reload | The title comes up and a whole Class Mode run plays to the results. The address a Home Screen icon opens works too |
+| The network accepts the call and never answers | The saved copy starts after 3 s |
+| A new build goes online | The next visit shows it, and the old copy is deleted |
+| The hub and the other game | Never come from the cache and are not controlled by it. A cache belonging to another game is left alone |
+
+Two things went wrong on the way. Chromium did not look for a new version when the page came back within seconds, so an online player got the new game and an offline one the old. The page now asks on every visit. And my own test had passed for the wrong reason: Playwright takes the promise of an async question for a yes. It now waits for the real answer.
+
+Hypothesis 5 held: one visit is enough. Hypothesis 6 held: the old copy was the trouble, not a missing one.
+
+Not known: what a real iPad does. Safari deletes what a site has stored after seven days of use without a visit, and a game on the Home Screen counts its own days.
+
+## Learn to Surf
+
+Six lessons, one skill each, on a wave picked so the skill comes up within seconds. The physics, the prompts and the points are the game's own. A lesson watches what the simulation reports and never changes the ride. A fall starts the wave again and the time runs on.
+
+![The title before and after](screenshots/round7-title-before-after.jpg)
+
+| Lesson | Goal | Ends after | Follows prompts, 0.2 / 0.35 / 0.6 s | Clumsy beginner bot, passed first time |
+|---|---|---|---|---|
+| [Pump](screenshots/touch-1080x810-lesson-pump.jpg) | Three pumps in a row | 25 s | 12 of 12 each, 4 to 9 s | 11 of 12 |
+| [Carve](screenshots/touch-1080x810-lesson-carve.jpg) | Hold a turn for one second | 20 s | 12 of 12 each, 4 to 5 s | 12 of 12 |
+| [Pocket](screenshots/touch-1080x810-lesson-pocket.jpg) | Three seconds in the pocket | 20 s | 12 of 12 each, 8 to 9 s | 8 of 12 |
+| [Launch](screenshots/touch-1080x810-lesson-launch.jpg) | Land one air | 20 s | 12 of 12 each, 4 to 13 s | 12 of 12 |
+| [Barrel](screenshots/touch-1080x810-lesson-barrel.jpg) | Get in the barrel and out again | 25 s | 12 of 12 each, 8 s | 7 of 12 |
+| [Exit](screenshots/touch-1080x810-lesson-exit.jpg) | Ride off over the top | 25 s | 12 of 12 each, 9 to 11 s | 12 of 12 |
+
+- With the hands off, no lesson can be passed on any wave.
+- Following the prompts, all six take about 45 seconds of riding. Missing every one takes 135. Both leave room for the panels inside three minutes.
+- The game serves only the 12 waves the unit test rides, so a player never meets one that nobody has tried.
+- A browser test reads the prompt on the screen and answers with real keys, and another with two thumbs, from the title through all six, in Chromium and in WebKit. Bests, grades, codes and the last score are the same afterwards.
+- `npm run pacing`, 60 seeds with nine stand-in players, prints the same numbers as before the lessons, line for line.
+
+What had to change on the way:
+
+- **Pump was too hard for a slow reader.** At 0.6 s it passed on 8 of 12 waves. A taller, slower wave gives more time in the pump zone, and now all 12 pass, also at 0.7 s.
+- **The prompts said too much.** In Pump, Carve and Pocket the lesson picks the prompt for its own skill. Pocket needed a new one: slow down, let the wave catch up.
+- **An iPad with Safari's bars showing** has about 690 px of height, and one more row pushed the name off the top of the title. The name is now smaller there.
+
+- **The last pump moved the choice.** W moves up in menus, so a player still pumping when the panel opened left "Next" for another choice. Riding keys now do nothing for the first half second after a ride, on the results too.
+
+Hypothesis 7 held in part: Launch, Pump and Carve worked early on the first wave's shape, and Pump still needed its own wave. Hypothesis 8 held.
+
+## Extras
+
+- **Time to spare.** A session that ends before its clock now says so on the results: "All 8 waves done, 24 s to spare". The waves are unchanged.
+- **Device report.** Learn to Surf, then Device report: the autopilot rides for ten seconds and the screen shows one line with the frame rate, slowest frames, quality, screen size, browser and whether the offline copy is ready. It stays on the device until somebody copies it. Escape or a pause calls it off, and it never leaves a score.
