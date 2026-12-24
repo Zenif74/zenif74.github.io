@@ -1,6 +1,6 @@
 # iPad tuning
 
-From one line off a real iPad to one change in [`src/config/quality.ts`](../src/config/quality.ts). Nothing here has been applied. No budget or setting was lowered in advance, because no real iPad has been measured.
+From one line off a real iPad to one change in [`src/config/quality.ts`](https://github.com/Zenif74/zenif74.github.io/blob/bombora-v1/src/config/quality.ts). Nothing here has been applied. No budget or setting was lowered in advance, because no real iPad has been measured.
 
 ## Get the line
 

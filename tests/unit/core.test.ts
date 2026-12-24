@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, normalize } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
   applyBenchmark, DynamicResolution, heuristicTier, parseQuality, pixelRatioFor, TIER, type DeviceInfo,
@@ -275,5 +276,16 @@ describe('docs/IPAD_TUNING.md', () => {
       expect(String(TIER[tier as 'low' | 'mid'][key as 'scaleMax']), row).toBe(now[0]); checked++;
     }
     expect(checked).toBe(9);
+  });
+});
+
+describe('the documents that go online', () => {
+  it('link only to each other or to a full address, because the source stays behind', () => {
+    const shipped = ['README.md', 'RELEASE.md', 'CREDITS.md', ...readdirSync('docs').filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+    for (const file of shipped) for (const [, to] of readFileSync(file, 'utf8').matchAll(/\]\(([^)#\s]+)[^)]*\)/g)) {
+      if (/^https?:/.test(to!)) continue;
+      const at = normalize(join(file, '..', to!));
+      expect(existsSync(at) && (shipped.includes(at) || at.startsWith('docs/')), `${file} links to ${to}`).toBe(true);
+    }
   });
 });
