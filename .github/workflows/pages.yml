@@ -1,0 +1,80 @@
+# Puts this branch online: the hub, and every game that is a folder here. It runs on each push to master, and BOMBORA's own
+# workflow (.github/workflows/publish.yml on the branch bombora-v1) starts it after it has put a new build in bombora/.
+# Port Valor is not part of it. It has its own repository, its own Pages site and its own address.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and never stopped half way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The whole site is here, and nothing covers Port Valor's address
+        run: |
+          for f in index.html app.js games.js styles.css bombora/index.html bombora/VERSION bombora/sw.js bombora/cover.jpg; do
+            test -s "$f" || { echo "::error::$f is missing"; exit 1; }
+          done
+          test ! -e port-valor || { echo "::error::port-valor/ belongs to its own repository"; exit 1; }
+      - name: Every link and file reference leads somewhere, Port Valor's too
+        run: node tools/check-site.mjs --self-test
+      - uses: actions/configure-pages@v6
+      - run: mkdir "$RUNNER_TEMP/site" && git archive HEAD | tar -x -C "$RUNNER_TEMP/site" && rm -rf "$RUNNER_TEMP/site/.github"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          persist-credentials: false
+      - name: The live hub and BOMBORA are these files, and Port Valor still answers
+        run: |
+          live=https://zenif74.github.io
+          for try in $(seq 1 30); do
+            bad=
+            for f in index.html app.js games.js styles.css bombora/VERSION bombora/index.html bombora/sw.js; do
+              curl -fsS "$live/$f?check=$RANDOM$try" -o /tmp/got && cmp -s /tmp/got "$f" || bad="$bad $f"
+            done
+            curl -fsS -o /dev/null "$live/port-valor/?check=$RANDOM$try" || bad="$bad port-valor/"
+            test -z "$bad" && { echo "Live: $(cat bombora/VERSION)"; exit 0; }
+            echo "Not yet:$bad"; sleep 15
+          done
+          echo "::error::The live site is not this commit:$bad"; exit 1
