@@ -28,7 +28,8 @@ export function references(path, text) {
   return out;
 }
 
-export async function checkSite(root, get = fetch) {
+// Connections are closed at once: Node 22.22.1 as Debian packs it crashed on its way out in 1 run of 20 while some were still open.
+export async function checkSite(root, get = (url, how) => fetch(url, { ...how, headers: { connection: 'close' } })) {
   const bad = [], seen = new Map(), counts = {};
   const games = existsSync(join(root, 'games.js')) ? new Function(`${readFileSync(join(root, 'games.js'), 'utf8')}; return GAMES;`)() : [];
   for (const g of games) if (!/^[\w-]+\/$/.test(g.path)) bad.push(`games.js: "${g.path}" should be a folder name with a slash at the end`);
