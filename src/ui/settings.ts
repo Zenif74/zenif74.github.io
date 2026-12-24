@@ -4,7 +4,8 @@ import { CONTROL_HELP, TOUCH_HELP } from '../config/controls.ts';
 import { button, el } from './dom.ts';
 
 export function buildSettings(parent: HTMLElement, s: Settings, activeTier: () => string, touch: boolean, onChange: () => void, onClose: () => void, resetLessons: (() => void) | null = null,
-  sessions: { count: number; copy: (button: HTMLElement, row: HTMLElement) => void } | null = null): void {
+  sessions: { count: number; copy: (button: HTMLElement, row: HTMLElement) => void } | null = null,
+  report: (() => void) | null = null): void {
   const p = el('div', 'panel settings', '', parent);
   el('h2', '', 'Settings', p);
   const form = el('div', 'rows', '', p);
@@ -35,6 +36,7 @@ export function buildSettings(parent: HTMLElement, s: Settings, activeTier: () =
   row('Reduced motion', select([['auto', 'Follow system'], ['on', 'On'], ['off', 'Off']] as const, s.reducedMotion, (v) => { s.reducedMotion = v; }));
   row('Touch buttons', select([['auto', 'Auto'], ['on', 'Always'], ['off', 'Never']] as const, s.touch, (v) => { s.touch = v; }));
   row('Autopilot rides for you', check(s.assist, (v) => { s.assist = v; }));
+  if (report) { const r = el('div', 'row', '', form); el('span', '', 'How the game runs here', r); button('Device report', report, r); }
   if (resetLessons) {
     const r = el('div', 'row', '', form); el('span', '', 'Learn to Surf', r);
     const b = button('Clear the ticks', () => { resetLessons(); b.textContent = 'Cleared'; b.disabled = true; }, r);

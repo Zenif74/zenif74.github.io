@@ -339,7 +339,7 @@ class Game {
       now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
   }
   private pauseGame(): void {
-    if (this.measuring) { this.measuring = this.autoplay = false; this.input.clear(); this.learn(); return; }
+    if (this.measuring) { this.measuring = this.autoplay = false; this.input.clear(); this.menu.leaveReport(); return; }
     if (!this.session.playing) return;
     this.session.pause();
     this.touch.release();
@@ -360,7 +360,8 @@ class Game {
   private onEscape(): void {
     if (this.menu.screen === 'settings') this.menu.closeSettings(this.save.data);
     else if (this.menu.screen === 'code' || this.menu.screen === 'lessons') this.toTitle();
-    else if (this.menu.screen === 'lesson' || this.menu.screen === 'report') this.learn();
+    else if (this.menu.screen === 'lesson') this.learn();
+    else if (this.menu.screen === 'report') this.menu.leaveReport();
     else if (this.session.state === 'PAUSED') this.resume();
     else this.pauseGame();
   }

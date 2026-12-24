@@ -128,3 +128,15 @@ test('the device report calls a stutter by its name, and on an iPad tries once m
   if (browserName === 'webkit') { expect(line).toMatch(/lowered from scale 0\.50 where it was: pacing degraded, late frames [\d.]+%, longest \d+ ms/); expect(line).toContain('scale 0.40, '); }
   else { expect(line).not.toContain('lowered'); expect(line).toContain('scale 0.50, '); }
 });
+
+test('the device report can also be asked for in the settings, and leads back to the title', async ({ page }) => {
+  await skipIntro(page); await page.goto('?quality=potato'); await ready(page);
+  await page.getByRole('button', { name: /Settings/ }).click(); await page.getByRole('button', { name: 'Device report' }).click();
+  expect(await state(page)).not.toBe('TITLE');
+  await page.keyboard.press('Escape');
+  expect(await state(page)).toBe('TITLE'); await expect(page.getByRole('button', { name: /Learn to Surf/ })).toBeVisible();
+  // Not from a paused ride, which a report would throw away.
+  await page.keyboard.press('KeyC'); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /Settings/ }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible(); await expect(page.getByRole('button', { name: 'Device report' })).toHaveCount(0);
+});

@@ -38,6 +38,7 @@ export class Menu {
   private root: HTMLElement;
   private act: MenuActions;
   private back: Screen = 'title';
+  private fromSettings = false;
   private inLesson = false;
   private opened = 0;
   private share = '';
@@ -179,7 +180,7 @@ export class Menu {
     });
     const nav = el('div', 'nav inline', '', p);
     button('Back (Esc)', () => { this.act.click(); this.act.title(); }, nav);
-    button('Device report', () => { this.act.click(); this.act.measure(); }, nav);
+    button('Device report', () => { this.act.click(); this.fromSettings = false; this.act.measure(); }, nav);
     this.focusFirst();
   }
 
@@ -193,9 +194,11 @@ export class Menu {
     const nav = el('div', 'nav inline', '', p);
     this.copyButton = button('Copy (C)', () => void this.copyShare(), nav, 'primary');
     button('Measure again', () => { this.act.click(); this.act.measure(); }, nav);
-    button('Back (Esc)', () => { this.act.click(); this.act.learn(); }, nav);
+    button('Back (Esc)', () => { this.act.click(); this.leaveReport(); }, nav);
     this.focusFirst();
   }
+  /** Back to where the report was asked for: the settings hang off the title, the lessons are a list of their own. */
+  leaveReport(): void { if (this.fromSettings) this.act.title(); else this.act.learn(); }
 
   /** After a lesson: one line, then on to the next one, or the same one again. */
   lesson(run: LessonRun): void {
@@ -232,7 +235,8 @@ export class Menu {
     this.back = back; this.inLesson = lesson;
     buildSettings(this.open('settings'), save.settings, () => this.act.tier(), this.act.touch(), () => this.act.settingsChanged(), () => { this.act.click(); this.closeSettings(save); },
       save.lessons.length > 0 ? () => { this.act.click(); this.act.resetLessons(); } : null,
-      save.sessions.length > 0 ? { count: save.sessions.length, copy: (b, row) => { this.act.click(); void this.copy(save.sessions.join('\n'), b, row); } } : null);
+      save.sessions.length > 0 ? { count: save.sessions.length, copy: (b, row) => { this.act.click(); void this.copy(save.sessions.join('\n'), b, row); } } : null,
+      back === 'title' ? () => { this.act.click(); this.fromSettings = true; this.act.measure(); } : null);
     this.focusFirst();
   }
   closeSettings(save: SaveData): void { if (this.back === 'pause') this.pause(save, this.inLesson); else this.act.title(); }
