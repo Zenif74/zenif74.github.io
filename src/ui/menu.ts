@@ -4,7 +4,8 @@ import type { Session } from '../game/session.ts';
 import { nextGrade, sessionGrade } from '../game/scoring.ts';
 import type { SaveData } from '../core/save.ts';
 import type { Mode } from '../game/wave.ts';
-import { button, el, fmt, setLabel } from './dom.ts';
+import { LOGO_SUN, LOGO_TUBE, mascot } from './art.ts';
+import { art, button, el, fmt, setLabel } from './dom.ts';
 import { buildOnboarding } from './onboarding.ts';
 import { buildSettings } from './settings.ts';
 
@@ -15,6 +16,8 @@ export interface MenuActions {
   learn(): void; measure(): void; lesson(id: LessonId): void;
   settingsChanged(): void; tier(): string; click(): void; touch(): boolean; toggleSound(): void; muted(): boolean;
   /** Safari on an iPad or iPhone, not yet on the Home Screen. */
+  /** The beach behind the title, and a way on to the next one. */
+  place(): { name: string; line: string }; nextPlace(): void;
   canInstall(): boolean; noHomeCard(): void; resetLessons(): void;
 }
 
@@ -62,9 +65,10 @@ export class Menu {
       const d = e.code === 'ArrowDown' || e.code === 'KeyS' ? 1 : e.code === 'ArrowUp' || e.code === 'KeyW' ? -1 : 0;
       const tag = (e.target as HTMLElement).tagName;
       if (d === 0 || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      const items = [...this.root.querySelectorAll<HTMLElement>('button, input, select')];
+      const items = [...this.root.querySelectorAll<HTMLElement>('button, input, select')].filter((n) => n.offsetParent);
       const i = items.indexOf(document.activeElement as HTMLElement);
-      items[(i + d + items.length) % items.length]?.focus();
+      // It stops at both ends. Somebody warming up on W must still find Enter on the first button.
+      items[Math.max(0, Math.min(items.length - 1, i + d))]?.focus();
       e.preventDefault();
     });
   }
@@ -82,21 +86,48 @@ export class Menu {
 
   title(save: SaveData, dailyBest: number, dailyLabel: string): void {
     const p = el('div', 'title', '', this.open('title'));
-    el('h1', '', GAME_TITLE, p);
+    this.logo(p);
     el('p', 'sub', GAME_SUBTITLE, p);
     const nav = el('div', 'nav', '', p);
-    button('Paddle out (Enter)', () => { this.act.click(); this.act.start(); }, nav, 'primary');
-    button(save.classBest > 0 ? `${CLASS_MODE} (C), best ${fmt(save.classBest)}` : `${CLASS_MODE} (C), 60 seconds`, () => { this.act.click(); this.act.quick(); }, nav);
-    button(`${LESSONS_NAME} (L)`, () => { this.act.click(); this.act.learn(); }, nav);
-    button(dailyBest > 0 ? `Daily seed, best ${fmt(dailyBest)}` : `Daily seed, ${dailyLabel}`, () => { this.act.click(); this.act.daily(); }, nav);
-    button("Friend's code (F)", () => { this.act.click(); this.code(); }, nav);
-    button('Settings and controls', () => { this.act.click(); this.settings(save, 'title'); }, nav);
+    button('Paddle out (Enter)', () => { this.act.click(); this.act.start(); }, nav, 'primary', 'surf');
+    button(save.classBest > 0 ? `${CLASS_MODE}, best ${fmt(save.classBest)} (C)` : `${CLASS_MODE}, 60 seconds (C)`, () => { this.act.click(); this.act.quick(); }, nav, 'b-class', 'clock');
+    button(`${LESSONS_NAME} (L)`, () => { this.act.click(); this.act.learn(); }, nav, 'b-learn', 'ring');
+    button(dailyBest > 0 ? `Daily seed, best ${fmt(dailyBest)}` : `Daily seed, ${dailyLabel}`, () => { this.act.click(); this.act.daily(); }, nav, 'b-daily', 'sun');
+    button("Friend's code (F)", () => { this.act.click(); this.code(); }, nav, 'b-code', 'friends');
+    button('Settings and controls', () => { this.act.click(); this.settings(save, 'title'); }, nav, 'b-plain', 'sliders');
     this.soundButton(nav);
+    this.placeChip();
     el('p', 'foot', save.best > 0 ? `${SPOT_NAME}. Best session ${fmt(save.best)}, grade ${save.bestGrade}.` : `${SPOT_NAME}. Eight waves, three minutes, best three count.`, p);
     el('p', 'enter', 'Enter: 3 minutes. C: 60 seconds. L: lessons. M: sound on or off.', p);
     if (!save.noHomeCard && (save.best > 0 || save.classBest > 0 || save.lessons.length > 0) && this.act.canInstall()) this.homeCard();
     this.focusFirst();
   }
+
+  /** The name, riding its own swell. Three copies on top of each other make the outlines of a sticker. */
+  private logo(p: HTMLElement): void {
+    const h = el('h1', 'logo', '', p);
+    h.setAttribute('aria-label', GAME_TITLE);
+    for (const layer of ['back', 'rim', 'face']) {
+      const row = el('span', layer, '', h);
+      row.setAttribute('aria-hidden', 'true');
+      [...GAME_TITLE].forEach((c, i) => {
+        const n = i === 1 ? art(LOGO_SUN, 'o', row) : i === 4 ? art(LOGO_TUBE, 'o', row) : el('span', '', c, row);
+        n.style.setProperty('--i', String(i));
+      });
+    }
+  }
+
+  /** Where we are, and a tap to see the next beach. */
+  private placeChip(): void {
+    const c = el('div', 'place-chip', '', this.root), here = el('div', 'here', '', c), name = el('b', '', '', here), line = el('small', '', '', here);
+    const draw = (): void => { const p = this.act.place(); name.textContent = p.name; line.textContent = p.line; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); };
+    button('Next beach (N)', () => { this.act.click(); this.act.nextPlace(); draw(); }, c, 'b-next', 'pin');
+    this.drawPlace = draw;
+    draw();
+  }
+  private drawPlace: () => void = () => {};
+  /** N on the title. */
+  nextPlace(): void { this.act.click(); this.act.nextPlace(); this.drawPlace(); }
 
   /** For a player who has finished a ride and come back to the title. Never on a first look, and gone for good when waved away. */
   private homeCard(): void {
@@ -109,7 +140,7 @@ export class Menu {
   /** Only for touch: a keyboard has M for this. */
   private soundButton(nav: HTMLElement): void {
     const text = (): string => `Sound: ${this.act.muted() ? 'off' : 'on'}`;
-    const b = button(text(), () => { this.act.toggleSound(); this.act.click(); setLabel(b, text()); }, nav, 'touch-only');
+    const b = button(text(), () => { this.act.toggleSound(); this.act.click(); setLabel(b, text()); }, nav, 'touch-only b-plain', 'sound');
   }
 
   /** Four digits, then Enter. The keys are read by code, not through a text field, so nothing holds on to WASD. */
@@ -119,7 +150,7 @@ export class Menu {
     const p = el('div', 'title', '', this.open('code'));
     this.root.classList.add('title');
     this.numberPad();
-    el('h1', '', GAME_TITLE, p);
+    this.logo(p);
     el('p', 'sub', "Type your friend's code", p);
     const row = el('div', 'digits', '', p);
     row.setAttribute('role', 'status');
@@ -128,9 +159,9 @@ export class Menu {
     const go = button('', () => {
       if (this.digits.length < 4) { row.classList.remove('miss'); void row.offsetWidth; row.classList.add('miss'); return; }
       this.act.click(); this.act.code(Number(this.digits), this.codeMode);
-    }, nav, 'primary');
-    const swap = button('', () => { this.act.click(); this.swapCodeMode(); }, nav);
-    button('Back (Esc)', () => { this.act.click(); this.act.title(); }, nav);
+    }, nav, 'primary', 'surf');
+    const swap = button('', () => { this.act.click(); this.swapCodeMode(); }, nav, 'b-class', 'clock');
+    button('Back (Esc)', () => { this.act.click(); this.act.title(); }, nav, 'b-plain', 'back');
     const foot = el('p', 'foot', '', p);
     this.drawCode = () => {
       const full = this.digits.length === 4, quick = this.codeMode === 'class';
@@ -179,8 +210,8 @@ export class Menu {
       if (ok) el('i', 'tick', '✓', b).setAttribute('aria-label', 'done');
     });
     const nav = el('div', 'nav inline', '', p);
-    button('Back (Esc)', () => { this.act.click(); this.act.title(); }, nav);
-    button('Device report', () => { this.act.click(); this.fromSettings = false; this.act.measure(); }, nav);
+    button('Back (Esc)', () => { this.act.click(); this.act.title(); }, nav, 'b-plain', 'back');
+    button('Device report', () => { this.act.click(); this.fromSettings = false; this.act.measure(); }, nav, 'b-plain');
     this.focusFirst();
   }
 
@@ -203,6 +234,7 @@ export class Menu {
   /** After a lesson: one line, then on to the next one, or the same one again. */
   lesson(run: LessonRun): void {
     const { lesson, passed } = run, next = LESSONS[LESSONS.indexOf(lesson) + 1], p = el('div', 'panel small', '', this.open('lesson'));
+    art(mascot(passed ? 'cheer' : 'phew'), 'mascot', p);
     el('h2', '', passed ? `${lesson.name}: got it` : `${lesson.name}: not yet`, p);
     const line = el('p', 'feedback', run.verdict, p);
     line.setAttribute('role', 'status');
@@ -214,20 +246,21 @@ export class Menu {
       else button(`${CLASS_MODE}${key}`, () => { this.act.click(); this.act.quick(); }, nav, cls);
     };
     if (passed) { onward('primary'); again(); } else { again('primary'); onward(); }
-    button('All lessons (R)', () => { this.act.click(); this.act.learn(); }, nav);
+    button('All lessons (R)', () => { this.act.click(); this.act.learn(); }, nav, 'b-plain');
     this.focusFirst();
   }
 
   pause(save: SaveData, lesson = false): void {
     const p = el('div', 'panel small', '', this.open('pause'));
+    art(mascot('grin'), 'mascot', p);
     el('h2', '', 'Paused', p);
     const nav = el('div', 'nav', '', p);
-    button('Keep surfing', () => { this.act.click(); this.act.resume(); }, nav, 'primary');
-    button('Settings and controls', () => { this.act.click(); this.settings(save, 'pause', lesson); }, nav);
-    if (lesson) button('All lessons', () => { this.act.click(); this.act.learn(); }, nav);
-    else button('Next wave (hold R)', () => { this.act.click(); this.act.skip(); }, nav);
+    button('Keep surfing', () => { this.act.click(); this.act.resume(); }, nav, 'primary', 'surf');
+    button('Settings and controls', () => { this.act.click(); this.settings(save, 'pause', lesson); }, nav, 'b-plain', 'sliders');
+    if (lesson) button('All lessons', () => { this.act.click(); this.act.learn(); }, nav, 'b-learn', 'ring');
+    else button('Next wave (hold R)', () => { this.act.click(); this.act.skip(); }, nav, 'b-learn', 'skip');
     this.soundButton(nav);
-    button('Leave for the title', () => { this.act.click(); this.act.title(); }, nav);
+    button('Leave for the title', () => { this.act.click(); this.act.title(); }, nav, 'b-plain', 'back');
     this.focusFirst();
   }
 
@@ -246,9 +279,10 @@ export class Menu {
   results(s: Session, isBest: boolean, best: number, waves: { day: string; code: string; best: number }): void {
     const total = s.total, grade = sessionGrade(total, s.mode), p = el('div', 'panel results-panel', '', this.open('results'));
     const head = el('div', 'res-head', '', p);
+    art(mascot(grade === 'C' ? 'grin' : 'cheer'), 'mascot', head);
     const left = el('div', '', '', head);
     el('h2', '', isBest ? 'New personal best' : `${s.mode === 'class' ? CLASS_MODE : 'Three minutes'}, ${waves.day}`, left);
-    el('div', 'res-total', fmt(total), left);
+    this.countUp(el('div', 'res-total', fmt(total), left), total);
     el('p', 'hud-small', `${s.mode === 'class' ? 'Three waves' : 'Best three waves'}${isBest ? '' : `. Personal best ${fmt(best)}`}`, left);
     // Eight waves without many falls end before the clock does. Said out loud, or it looks like the game cut the session short.
     const spare = s.mode === 'full' ? Math.floor(s.timeLeft) : 0;
@@ -264,6 +298,7 @@ export class Menu {
     const list = el('ol', 'waves', '', p);
     s.results.forEach((r, i) => {
       const li = el('li', top.includes(i) ? 'counted' : '', '', list);
+      li.style.setProperty('--i', String(i));
       el('span', 'n', String(i + 1), li);
       const bar = el('span', 'b', '', li); el('i', '', '', bar).style.width = `${(r.score / max) * 100}%`;
       el('span', 's', fmt(r.score), li); el('span', 'gr', r.grade, li);
@@ -282,11 +317,23 @@ export class Menu {
     if (waves.best > 0) el('span', '', `Best here ${fmt(waves.best)}`, code);
     el('code', '', this.share, row);
     const nav = el('div', 'nav inline', '', p);
-    button('Go again (Enter)', () => { this.act.click(); this.act.again(); }, nav, 'primary');
-    this.copyButton = button('Copy score (C)', () => void this.copyShare(), nav);
-    button('Title (R)', () => { this.act.click(); this.act.title(); }, nav);
+    button('Go again (Enter)', () => { this.act.click(); this.act.again(); }, nav, 'primary', 'again');
+    this.copyButton = button('Copy score (C)', () => void this.copyShare(), nav, 'b-class', 'copy');
+    button('Title (R)', () => { this.act.click(); this.act.title(); }, nav, 'b-plain', 'back');
     const line = sessionLine(s), note = button('Copy session line', () => { this.act.click(); void this.copy(line, note, row); }, nav, 'quiet');
     this.focusFirst();
+  }
+
+  /** The total rolls up while the bars grow. The real number is there from the start for anybody who asks the page. */
+  private countUp(n: HTMLElement, total: number): void {
+    if (total < 100 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(), step = (): void => {
+      const k = Math.min(1, (performance.now() - t0) / 900);
+      n.textContent = fmt(total * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && n.isConnected) requestAnimationFrame(step);
+    };
+    n.setAttribute('aria-label', fmt(total));
+    requestAnimationFrame(step);
   }
 
   async copyShare(): Promise<void> {

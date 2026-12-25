@@ -3,6 +3,7 @@ import type { TierConfig } from '../config/quality.ts';
 import { clamp, lerp, smoothstep } from '../core/mathx.ts';
 import type { GameState } from '../game/state.ts';
 import type { SurferState } from '../game/surfer.ts';
+import type { Palette } from '../config/places.ts';
 import { SUN_DIR } from './uniforms.ts';
 
 /**
@@ -208,6 +209,15 @@ export class SurferView {
     const fill = new THREE.DirectionalLight(new THREE.Color(1, 0.86, 0.74), 0.9);
     fill.position.set(-20, 16, -26);
     this.lights.push(sun, sky, fill);
+  }
+
+  /** Sun and sky of the place, a little stronger than on the scenery, since the rider must stand out everywhere. */
+  setLight(p: Palette): void {
+    const [sun, sky, fill] = this.lights as [THREE.DirectionalLight, THREE.HemisphereLight, THREE.DirectionalLight];
+    sun.color.setRGB(p.propSun[0] * 0.7, p.propSun[1] * 0.7, p.propSun[2] * 0.7).addScalar(0.06);
+    sky.color.setRGB(p.propAmbient[0] * 1.3 + 0.1, p.propAmbient[1] * 1.3 + 0.13, p.propAmbient[2] * 1.3 + 0.13);
+    sky.groundColor.setRGB(p.teal[0] + 0.09, p.teal[1] * 0.7 + 0.08, p.teal[2] * 0.7 + 0.08);
+    fill.color.setRGB(1, 0.86, 0.80); fill.intensity = p.night > 0.9 ? 1.7 : 0.9;
   }
 
   addLights(scene: THREE.Scene): void { for (const l of this.lights) scene.add(l); }

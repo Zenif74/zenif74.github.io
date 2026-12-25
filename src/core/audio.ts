@@ -15,6 +15,7 @@ export class AudioEngine {
   private rail!: { gain: GainNode; filter: BiquadFilterNode };
   private wind!: { gain: GainNode; filter: BiquadFilterNode };
   private tube!: { gain: GainNode; filter: BiquadFilterNode };
+  private crowd!: { gain: GainNode; filter: BiquadFilterNode };
   private pad!: GainNode;
   private volumes = { sfx: 0.8, music: 0.4, muted: false };
 
@@ -84,6 +85,10 @@ export class AudioEngine {
     this.rail = layer(this.white, 'bandpass', 2600, 1.1); this.rail.gain.connect(this.sfx);
     this.wind = layer(this.white, 'highpass', 3200, 0.2); this.wind.gain.connect(this.sfx);
 
+    // The people on the beach: a band of noise where voices are, that swells and wavers.
+    this.crowd = layer(this.pink, 'bandpass', 1050, 0.9); this.crowd.gain.connect(this.sfx);
+    const waver = c.createOscillator(), wide = c.createGain(); waver.frequency.value = 5.3; wide.gain.value = 140; waver.connect(wide).connect(this.crowd.filter.frequency); waver.start();
+
     // Tube: a low rumble through a short feedback comb.
     this.tube = layer(this.pink, 'lowpass', 420, 3.2);
     const delay = c.createDelay(0.1), fb = c.createGain(); delay.delayTime.value = 0.013; fb.gain.value = 0.72;
@@ -101,7 +106,7 @@ export class AudioEngine {
   }
 
   /** Follow the simulation. Called a few times a second. */
-  update(s: Session): void {
+  update(s: Session, cheer = 0): void {
     const c = this.ctx;
     if (!c || c.state !== 'running') return;
     const t = c.currentTime, k = 0.09, p = s.surfer, w = s.wave;
@@ -120,6 +125,7 @@ export class AudioEngine {
     set(this.rail.filter.frequency, 2000 + clamp(p.speed / 14, 0, 1) * 3000);
     set(this.wind.gain.gain, live && s.playing ? clamp((p.speed - 4) / 12, 0, 1) * 0.07 : 0);
     set(this.tube.gain.gain, live ? barrel * 0.5 : 0);
+    set(this.crowd.gain.gain, live && s.playing ? 0.03 + cheer * cheer * 0.42 * (1 - barrel * 0.6) : 0.02);
     set(this.pad.gain, s.state === 'TITLE' || s.state === 'RESULTS' ? 0.5 : 0.05);
   }
 
@@ -150,12 +156,12 @@ export class AudioEngine {
     switch (type) {
       case 'PUMP': this.burst(this.pink, 'lowpass', 900, 180, 0.28, 0.42); this.tone(95, 62, 0.16, 0.22); break;
       case 'WIPEOUT': this.burst(this.pink, 'lowpass', 2600, 160, 1.6, 0.9, 0.02); this.tone(70, 32, 0.5, 0.5); break;
-      case 'AIR': this.burst(this.pink, 'lowpass', 1400, 120, 0.45, 0.7); this.tone(110, 44, 0.24, 0.5); this.chime(up); break;
+      case 'AIR': this.whoop(); this.burst(this.pink, 'lowpass', 1400, 120, 0.45, 0.7); this.tone(110, 44, 0.24, 0.5); this.chime(up); break;
       case 'CARVE': this.tone(520 * up, 520 * up, 0.09, 0.05, 'triangle'); break;
       case 'SNAP': case 'CUTBACK': case 'FLOATER':
         this.burst(this.white, 'bandpass', 3800, 1500, 0.35, 0.18); this.chime(up); break;
       case 'CLEAN LIP': this.burst(this.white, 'bandpass', 1800, 7000, 0.28, 0.24); this.tone(660, 1320, 0.18, 0.1, 'triangle'); break;
-      case 'BARREL EXIT': this.burst(this.white, 'highpass', 900, 5200, 0.7, 0.4, 0.03); this.tone(82, 40, 0.35, 0.5); this.rise(up); break;
+      case 'BARREL EXIT': this.whoop(); this.burst(this.white, 'highpass', 900, 5200, 0.7, 0.4, 0.03); this.tone(82, 40, 0.35, 0.5); this.rise(up); break;
       case 'IN THE POCKET': this.rise(1.33); break;
       case 'LATE DROP': this.burst(this.pink, 'lowpass', 1800, 200, 0.4, 0.5); this.chime(up * 1.2); break;
       case 'CLEAN EXIT': case 'CLEAN': case 'DROP IN': case 'CLOSE CALL': this.chime(up * 1.12); break;
@@ -163,6 +169,8 @@ export class AudioEngine {
       default: break;
     }
   }
+  /** A few voices in the crowd going up. */
+  private whoop(): void { for (let i = 0; i < 4; i++) { const f = 420 + Math.random() * 380; this.tone(f, f * 1.7, 0.34, 0.03, 'sawtooth', 0.12 + i * 0.09); } }
   /** Four quick notes up, for the big ones. */
   private rise(k: number): void { for (let i = 0; i < 4; i++) { const f = 523 * k * 2 ** ([0, 4, 7, 12][i]! / 12); this.tone(f, f, 0.26, 0.075, 'triangle', i * 0.065); } }
   private chime(k: number): void { this.tone(587 * k, 587 * k, 0.22, 0.075, 'triangle'); this.tone(880 * k, 880 * k, 0.3, 0.055, 'triangle', 0.07); }

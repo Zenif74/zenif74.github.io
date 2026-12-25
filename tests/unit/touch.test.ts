@@ -75,8 +75,8 @@ describe('scene geometry', () => {
   });
   it('brings the beach closer through a wave, never past the rider, and back for the next one', () => {
     const w = newWaveState(); let last = -Infinity;
-    for (w.t = 0; w.t < 30; w.t += 0.5) { const z = shoreZ(w); expect(z).toBeGreaterThanOrEqual(last); expect(z).toBeLessThan(-75); last = z; }
-    w.t = 0; expect(shoreZ(w)).toBeLessThan(-145);
+    for (w.t = 0; w.t < 30; w.t += 0.5) { const z = shoreZ(w); expect(z).toBeGreaterThanOrEqual(last); expect(z).toBeLessThan(-50); last = z; }
+    w.t = 0; expect(shoreZ(w)).toBeLessThan(-88);
     // The step back between waves stays under a factor of two, so the beach does not seem to jump.
     w.t = 30; const near = shoreZ(w); w.t = 0; expect(shoreZ(w) / near).toBeLessThan(1.8);
   });
@@ -88,8 +88,8 @@ describe('readouts over bright water', () => {
     const [r, g, b, a] = /--plate: rgba\(([^)]+)\)/.exec(css)![1]!.split(',').map(Number) as [number, number, number, number];
     const lum = (c: number[]): number => { const [x, y, z] = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }) as [number, number, number]; return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
     const plate = lum([r, g, b].map((v) => v * a + 255 * (1 - a)));
-    // Cream text, and the amber used for points.
-    for (const text of [[246, 239, 227], [255, 179, 107]]) expect((lum(text) + 0.05) / (plate + 0.05)).toBeGreaterThan(4.5);
+    // Cream text, the yellow used for points, and the coral of a fall.
+    for (const text of [[255, 248, 236], [255, 178, 30], [255, 130, 113]]) expect((lum(text) + 0.05) / (plate + 0.05)).toBeGreaterThan(4.5);
   });
   it('sizes the pump meter with the screen and keeps it clear of the rider', () => {
     for (const h of [390, 768, 810, 1080, 1440]) { const g = gaugeSize(h); expect(g.height).toBeLessThan(h * 0.2); expect(g.gap).toBeGreaterThan(h * 0.12); }

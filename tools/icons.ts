@@ -1,10 +1,11 @@
+import { mascot } from '../src/ui/art.ts';
 import { chromium } from '@playwright/test';
 
 /** Draws the Home Screen icons into public/. Run once after changing the picture: npx tsx tools/icons.ts */
-const svg = (size: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" style="display:block">
-<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a31"/><stop offset="1" stop-color="#0b1e24"/></linearGradient></defs>
-<rect width="32" height="32" fill="url(#s)"/><circle cx="10" cy="10.5" r="2.6" fill="#ffb36b"/>
-<g transform="translate(16 16) scale(.72) translate(-16 -16.6)"><path d="M3 24c6 0 9-3 11-8s6-8 11-7c3 1 4 4 2 6-1-2-4-2-5 0-2 4 2 9 7 9z" fill="#f3ece0"/></g></svg>`;
+const svg = (size: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="${size}" height="${size}" style="display:block">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ffb21e"/></linearGradient></defs>
+<rect width="180" height="180" fill="url(#s)"/><circle cx="126" cy="52" r="20" fill="#fff8ec"/>
+<path d="M0 150q22-14 45 0t45 0 45 0 45 0v30H0z" fill="#2b1055"/>${mascot('cheer').replace('<svg ', '<svg x="27" y="38" width="128" height="111" ')}</svg>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

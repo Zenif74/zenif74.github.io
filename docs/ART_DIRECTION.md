@@ -1,6 +1,8 @@
 # Art direction
 
-**A sunlit Miami beach late in the day, clear turquoise water, glassy faces.** The water and the light carry the picture. The surfer stands out in front of them in a coral top over dark shorts.
+**A surf contest on a loud holiday: packed beaches, clear bright water, glassy faces.** Round 9 changed the beaches, the barrel and the interface. Its section at the end wins over what stands above it.
+
+The first beach: The water and the light carry the picture. The surfer stands out in front of them in a coral top over dark shorts.
 
 ## Light and color
 
@@ -52,7 +54,7 @@ System fonts, DOM and CSS. Numbers are large, labels small. On touch, the button
 | Tone and edges | ACES, FXAA, bloom | ACES, FXAA | ACES in material, MSAA | Soft shoulder in material, MSAA |
 | Surfer material | Standard | Standard | Lambert | Lambert |
 
-Avoid: outlines, toy colors, lens effects, film grain, depth of field.
+Avoid: lens effects, film grain, depth of field, and outlines in the 3D picture.
 
 ## Round 6 additions
 
@@ -60,3 +62,19 @@ Avoid: outlines, toy colors, lens effects, film grain, depth of field.
 - **Grounding.** Palms, umbrellas and lifeguard towers on the sand, and the pier, have a shadow away from the sun, drawn as flat quads in the same mesh.
 - **Palms in threes**, one tall and two leaning out. Towers have white balcony slabs with blue glass between them.
 - **HUD places.** Callouts: one big and one small line in the sky on the left. Meter: left of the rider, word above it. Prompt and one line of numbers: bottom centre. The middle stays open. `npm run hud:audit` measures it.
+
+## Round 9: five beaches and a new interface
+
+| Beach | Light | Accents | What stands there |
+|---|---|---|---|
+| Flamingo Beach | Bright day | Pink, mango | Pastel hotels, a stage, lifeguard towers, a blimp, floating flamingos |
+| Neon Strip | Night, moon and stars | Cyan, pink | Lit towers, neon signs, fireworks, a DJ and dancers |
+| Volcano Cove | Golden haze | Orange, lime | A volcano with lava, a waterfall, huts, torches, canoes |
+| Carnival Pier | Lilac and peach dusk | Orange, violet | Two big wheels, a coaster, tents, a long pier full of people |
+| Penguin Point | Cold, with aurora | Ice blue, pink | Icebergs, igloos, a lighthouse, penguins and seals |
+
+- **People come first.** Everything else on the sand leaves a view of them. They face the water, and a level from 0 to 1 decides how high they jump and how loud they are.
+- **One palette per beach** drives sky, fog, water, foam, props, rider light and the two accents of the interface. It is in `src/config/places.ts`.
+- **Barrel.** The camera sits close behind the crouched rider. Daylight gets stronger toward the way out.
+- **Interface.** Violet ink `#2B1055`, foam `#FFF8EC`, mango `#FFB21E`, pink `#FF4F7B`, lagoon `#12C9C0`. The Bombora letters are for names, numbers and buttons, the rounded face of the device for sentences. Buttons are surfboards. An air or a barrel exit is a sticker with a white edge, a little crooked, and nothing else is.
+- **Thumb buttons** have one colour each: lagoon steers, mango flies, pink hides in the barrel, violet pumps.

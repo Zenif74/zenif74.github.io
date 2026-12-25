@@ -16,6 +16,10 @@ class Live {
 }
 
 const BIG = new Set(['WIPEOUT', 'BARREL', 'AIR', 'CLEAN EXIT', 'IN THE POCKET', 'CLOSE CALL', 'BARREL EXIT', 'LATE DROP']);
+/** The call has done its work once the rider is in. */
+const KEEP = 'Keep holding';
+/** The two things people come for. */
+const GLORY = new Set(['AIR', 'BARREL EXIT']);
 /** Said by the prompt already. */
 const SILENT = new Set(['TAKE OFF']);
 const HINTS: Partial<Record<string, string>> = {
@@ -28,14 +32,14 @@ const TIMING: Partial<Record<string, readonly [string, string]>> = {
 };
 export const CUES: Readonly<Record<Cue, readonly [string, string]>> = {
   paddle: ['W', 'Paddle'], takeoff: ['Space', 'Stand up now'], drop: ['A', 'Drop down'], pump: ['W', 'Pump now'], climb: ['D', 'Climb up'],
-  launch: ['Space', 'Launch'], slow: ['S', 'Slow down, barrel behind'], tuck: ['Shift', 'Hold for the barrel'], barrelUp: ['D', 'Up a little'], barrelDown: ['A', 'Down a little'],
+  launch: ['Space', 'Launch'], slow: ['S', 'Slow down, barrel behind'], tuck: ['Shift', 'Hold! Barrel opening'], barrelUp: ['D', 'Up a little'], barrelDown: ['A', 'Down a little'],
   run: ['W', 'Pump! Foam behind you'], exit: ['D', 'Hold to exit over the top'],
   fallBack: ['S', 'Slow down, let the wave catch up'],
 };
 /** The same prompts for thumbs: the name on the button, then a few words. */
 export const TOUCH_CUES: Readonly<Record<Cue, readonly [string, string]>> = {
   paddle: ['Paddle', 'Hold it'], takeoff: ['Stand up', 'Now'], drop: ['Drop', 'Go down'], pump: ['Pump', 'Now'], climb: ['Climb', 'Go up'],
-  launch: ['Launch', 'At the lip'], slow: ['Slow', 'Barrel behind'], tuck: ['Tuck', 'Hold for the barrel'], barrelUp: ['Climb', 'A little'], barrelDown: ['Drop', 'A little'],
+  launch: ['Launch', 'Now'], slow: ['Slow', 'Barrel behind'], tuck: ['Tuck', 'Hold! Barrel opening'], barrelUp: ['Climb', 'A little'], barrelDown: ['Drop', 'A little'],
   run: ['Pump', 'Foam behind you'], exit: ['Climb', 'Hold to exit'], fallBack: ['Slow', 'Let the wave catch up'],
 };
 /** Tuck and Pump share the right thumb, so a thumb that is still on Tuck has to be told to move. */
@@ -86,6 +90,8 @@ export class Hud {
   private scoreBox: HTMLElement; private comboBox: HTMLElement;
   private width = 0; private height = 0; private size = gaugeSize(800);
   private rows: HTMLElement[] = []; private rowTimers = [0, 0];
+  private tube: HTMLElement; private tubeTime: Live; private tubePoints: Live; private tubeDeep: HTMLElement; private lastInside = false; private lastKept = false; private lastDeep = -1;
+  private card: HTMLElement; private cardTimer = 0;
   private cue: HTMLElement; private cueKey: Live; private cueText: Live; private lastCue: Cue | null = null;
   private lastHeld = false;
   private tag: HTMLElement; private danger: HTMLElement; private lastThreat = 0; private lastX = -1; private lastY = -1; private tagTimer = 0;
@@ -120,6 +126,11 @@ export class Hud {
     this.callouts = el('div', 'callouts', '', this.root);
     // One big word and one small line, each in its own place. A new one takes over from the old one, so nothing piles up.
     this.rows = [el('div', 'big-row', '', this.callouts), el('div', 'small-row', '', this.callouts)];
+    // Inside the barrel one big plate takes over: how long, how much, how deep.
+    this.tube = el('div', 'tube', '', this.root);
+    el('b', '', 'In the barrel', this.tube); this.tubeTime = new Live(el('span', 'tube-time', '', this.tube)); this.tubePoints = new Live(el('em', '', '', this.tube));
+    const deep = el('div', 'deep', '', this.tube); this.tubeDeep = el('i', '', '', deep); el('small', '', 'Deeper pays more', this.tube);
+    this.card = el('div', 'postcard', '', this.root);
     this.cue = el('div', 'cue', '', this.root); this.cueKey = new Live(el('kbd', '', '', this.cue)); this.cueText = new Live(el('span', '', '', this.cue));
     this.hold = el('div', 'hold', '', this.root); el('i', '', '', this.hold); el('span', '', 'Back to paddle-out', this.hold);
     // Measured on resize only: reading layout every frame is slow.
@@ -129,6 +140,13 @@ export class Hud {
   }
 
   show(on: boolean): void { this.root.classList.toggle('on', on); if (!on) for (const r of this.rows) r.replaceChildren(); }
+
+  /** The name of the beach, for the first seconds there. */
+  place(name: string, line: string): void {
+    this.card.replaceChildren(); el('b', '', name, this.card); el('small', '', line, this.card);
+    this.card.classList.remove('go'); void this.card.offsetWidth; this.card.classList.add('go');
+    clearTimeout(this.cardTimer); this.cardTimer = window.setTimeout(() => this.card.classList.remove('go'), 3200);
+  }
 
   /** Show the exact score on the next update, for single frames drawn by the test hooks. */
   settle(): void { this.shown = Infinity; this.nextText = this.tick = 0; }
@@ -154,7 +172,10 @@ export class Hud {
     if (t) { this.timing(t[0], t[1]); return; }
     if (SILENT.has(e.type)) return;
     const big = BIG.has(e.type), row = big ? 0 : 1;
-    const n = el('div', `callout ${BIG.has(e.type) ? 'big' : ''} ${e.type === 'WIPEOUT' ? 'bad' : ''}`);
+    // The big plate says this one.
+    if (e.type === 'BARREL') { this.live.textContent = 'Barrel'; return; }
+    this.card.classList.remove('go');
+    const n = el('div', `callout ${BIG.has(e.type) ? 'big' : ''} ${e.type === 'WIPEOUT' ? 'bad' : ''} ${GLORY.has(e.type) ? 'glory' : ''}`);
     el('span', '', e.type, n);
     if (e.points > 0) el('em', '', `+${fmt(e.points)}`, n);
     const w = e.cause && WIPEOUTS[e.cause];
@@ -192,6 +213,7 @@ export class Hud {
     this.shown = total - this.shown < 4 ? total : this.shown + (total - this.shown) * 0.55;
     this.score.set(fmt(this.shown));
     this.combo.set(`×${rate(s).toFixed(1)}`);
+    if (s.state === 'BARREL') { this.tubeTime.set(`${s.inside.toFixed(1)} s`); this.tubePoints.set(`+${fmt(s.score.barrelPoints)}`); }
     if (this.tick++ % 3 !== 0) return;
     this.speed.set(String(Math.round(s.surfer.speed * 3.6)));
     if (s.lesson) { this.lessonWords(s.lesson); return; }
@@ -235,15 +257,19 @@ export class Hud {
     const chain = s.score.combo > 1 ? Math.ceil((s.score.comboTimer / SCORING.comboWindow) * 20) / 20 : 0;
     if (chain !== this.lastChain) { this.lastChain = chain; (this.chain.firstElementChild as HTMLElement).style.transform = `scaleX(${chain})`; }
     const cue = s.cue, held = this.touch && s.input.tuck && (cue === 'run' || cue === 'pump');
-    if (cue !== this.lastCue || held !== this.lastHeld) {
-      this.lastCue = cue; this.lastHeld = held;
-      if (cue) { const c = (this.touch ? TOUCH_CUES : CUES)[cue]; this.cueKey.set(c[0]); this.cueText.set(held ? LET_GO : c[1]); }
+    const inside = s.state === 'BARREL', kept = inside && cue === 'tuck';
+    if (cue !== this.lastCue || held !== this.lastHeld || kept !== this.lastKept) {
+      this.lastCue = cue; this.lastHeld = held; this.lastKept = kept;
+      if (cue) { const c = (this.touch ? TOUCH_CUES : CUES)[cue]; this.cueKey.set(c[0]); this.cueText.set(held ? LET_GO : kept ? KEEP : c[1]); }
       const lip = cue === 'launch';
       if (lip !== this.lastLip) { this.lastLip = lip; this.gauge.classList.toggle('lip', lip); }
-      this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' ? 'hot' : ''}`;
+      this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' ? 'hot' : cue === 'tuck' && !kept ? 'call' : cue === 'launch' ? 'fly' : ''}`;
     }
     // In a lesson about being in the right place, the prompt says what is off, not only what to press.
-    if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (held ? LET_GO : (this.touch ? TOUCH_CUES : CUES)[cue][1]));
+    if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (held ? LET_GO : kept ? KEEP : (this.touch ? TOUCH_CUES : CUES)[cue][1]));
+    if (inside !== this.lastInside) { this.lastInside = inside; this.tube.classList.toggle('on', inside); this.root.classList.toggle('inside', inside); if (inside) { for (const r of this.rows) r.replaceChildren(); this.nextText = 0; } }
+    const dp = inside ? Math.round(s.depth * 20) / 20 : 0;
+    if (dp !== this.lastDeep) { this.lastDeep = dp; this.tubeDeep.style.transform = `scaleX(${dp})`; }
     const threat = Math.round(s.threat * 10) / 10;
     if (threat !== this.lastThreat) { this.lastThreat = threat; this.danger.style.opacity = String(threat); this.danger.style.visibility = threat > 0 ? 'visible' : 'hidden'; }
     const riding = s.state === 'RIDE' || s.state === 'BARREL' || s.state === 'TAKEOFF';

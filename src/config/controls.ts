@@ -1,6 +1,6 @@
 export type Action =
   | 'left' | 'right' | 'pump' | 'stall' | 'jump' | 'tuck' | 'spinLeft' | 'spinRight'
-  | 'reset' | 'pause' | 'confirm' | 'perf' | 'mute' | 'class' | 'code' | 'learn';
+  | 'reset' | 'pause' | 'confirm' | 'perf' | 'mute' | 'class' | 'code' | 'learn' | 'beach';
 
 /** Physical key positions (event.code), so the layout is the same on AZERTY and Dvorak. */
 export const KEY_MAP: Readonly<Record<string, Action>> = {
@@ -19,6 +19,7 @@ export const KEY_MAP: Readonly<Record<string, Action>> = {
   KeyC: 'class',
   KeyF: 'code',
   KeyL: 'learn',
+  KeyN: 'beach',
 };
 
 export const PREVENT_DEFAULT = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -29,7 +30,7 @@ export const CONTROL_HELP: ReadonlyArray<readonly [string, string]> = [
   ['A / D or ← / →', 'Carve down / up the face'],
   ['W or ↑', 'Pump at the bottom of the face; paddle'],
   ['S or ↓', 'Stall'],
-  ['Space', 'Take off; launch at the lip'],
+  ['Space', 'Take off; launch off the top'],
   ['Shift', 'Tuck for the barrel; grab in the air'],
   ['Q / E', 'Roll in the air'],
   ['R (hold 1 s)', 'Back to paddle-out'],
@@ -37,6 +38,7 @@ export const CONTROL_HELP: ReadonlyArray<readonly [string, string]> = [
   ['C (title)', 'Class Mode, 60 seconds'],
   ['L (title)', 'Learn to Surf, six short lessons'],
   ['F (title)', "Type a friend's four-digit code"],
+  ['N (title)', 'Next beach'],
   ['P / M', 'Performance overlay / mute'],
 ];
 
@@ -44,7 +46,7 @@ export const TOUCH_HELP: ReadonlyArray<readonly [string, string]> = [
   ['Climb / Drop', 'Left thumb. Up and down the face; spin in the air'],
   ['Slow', 'Drop back toward the barrel'],
   ['Pump', 'Right thumb, low on the wave; paddle; flip in the air'],
-  ['Launch', 'Stand up; launch at the lip'],
+  ['Launch', 'Stand up; launch off the top'],
   ['Tuck', 'Hold in the barrel; grab in the air'],
   ['Pause', 'Next wave, settings, and leaving'],
 ];

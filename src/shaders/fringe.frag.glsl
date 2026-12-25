@@ -18,7 +18,7 @@ void main() {
   vec3 v = vWorld - cameraPosition; float dist = length(v); v /= dist;
   float back = pow(max(dot(v, uSun), 0.0), 3.0);
   float shade = 0.50 + 0.62 * smoothstep(0.18, 0.75, t2 * 0.6 + t1 * 0.5);
-  vec3 c = (vec3(0.42, 0.52, 0.60) + SUN_COLOR * (0.42 * vLit + 0.50 * back)) * shade;
+  vec3 c = (uAmbient * 1.06 + SUN_COLOR * (0.42 * vLit + 0.50 * back)) * shade;
   gl_FragColor = vec4(applyFog(c, v, dist), a);
 OUTPUT
 }

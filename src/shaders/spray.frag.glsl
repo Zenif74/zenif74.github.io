@@ -16,7 +16,7 @@ void main() {
   #else
     float a = smoothstep(0.52, 1.05, body * 1.05 + n * 0.62);
   #endif
-  vec3 c = mix(vec3(0.62, 0.70, 0.78), vec3(1.30, 1.10, 0.88), clamp(vWarm * (0.55 - q.y * 0.9), 0.0, 1.0));
+  vec3 c = mix(uAmbient * 1.45, uAmbient + SUN_COLOR * 0.9, clamp(vWarm * (0.55 - q.y * 0.9), 0.0, 1.0));
   gl_FragColor = vec4(c, a * vAlpha);
 OUTPUT
 }

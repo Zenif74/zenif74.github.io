@@ -8,8 +8,8 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | D or → | Carve up the face | Turn right | |
 | W or ↑ | Paddle, then pump at the bottom of the face | | |
 | S or ↓ | Stall | | |
-| Space | Take off, then launch at the lip | | Activate |
-| Shift | Tuck for the barrel | Grab | |
+| Space | Take off, then launch off the top. Works anywhere on the face while climbing | | Activate |
+| Shift | Hold when the barrel opens: it takes you in and keeps you low | Grab | |
 | Q / E | | Roll left / right | |
 | R | Hold 1 s for the next paddle-out | | Title, from results. All lessons, after a lesson |
 | Esc | Pause and resume | | Back |
@@ -18,6 +18,7 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | F, then 0 to 9 | | | Type a friend's four-digit code, from the title. Backspace deletes, C switches the mode, Esc goes back |
 | L, then 1 to 6 | | | Learn to Surf, from the title or the first-visit screen. A number picks a lesson, Esc goes back |
 | Tab, arrows | | | Move between controls |
+| N | | | Next beach, from the title |
 | P | Performance overlay | | |
 | M | Sound on or off. Off until you press it | | |
 
@@ -26,11 +27,11 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | Button | On the wave | In the air | Paddling |
 |---|---|---|---|
 | Climb ▲ | Carve up the face | Spin | |
-| Drop ▼ | Carve down the face | Spin back | |
+| Drop ▼ | Carve down the face | Unspin | |
 | Slow | Stall | | |
 | Pump | Pump at the bottom of the face | Flip | Paddle |
-| Launch | Launch at the lip | | Stand up |
-| Tuck | Tuck for the barrel | Grab | |
+| Launch | Launch off the top, from anywhere on the face while climbing | | Stand up |
+| Tuck | Hold when the barrel opens. The button grows when it is time | Grab | |
 | Pause, speaker | Top left. The pause menu has Next wave, settings, sound and the title | | |
 
 - Climb, Drop and Slow are under the left thumb, the rest under the right. The middle 45% of the screen has no buttons.

@@ -7,7 +7,7 @@ import sprayFrag from '../shaders/spray.frag.glsl?raw';
 import dropVert from '../shaders/droplets.vert.glsl?raw';
 import trailVert from '../shaders/trail.vert.glsl?raw';
 import trailFrag from '../shaders/trail.frag.glsl?raw';
-import { withSky, withWave, type SharedUniforms } from './uniforms.ts';
+import { skyUniforms, withSky, withWave, type SharedUniforms } from './uniforms.ts';
 
 const TRAIL = 56;
 
@@ -56,7 +56,7 @@ export class Foam {
     g.setAttribute('aData', new THREE.BufferAttribute(this.data, 4).setUsage(THREE.DynamicDrawUsage));
     const m = new THREE.ShaderMaterial({
       vertexShader: dropVert, fragmentShader: withSky(sprayFrag), defines: { DROPLETS: 1 },
-      uniforms: { uPx: this.px, uNoise: u.uNoise, uSun: u.uSun }, transparent: true, depthWrite: false,
+      uniforms: { ...skyUniforms(u), uPx: this.px, uNoise: u.uNoise }, transparent: true, depthWrite: false,
     });
     this.drops = new THREE.Points(g, m);
     this.drops.frustumCulled = false; this.drops.renderOrder = 22;
@@ -73,7 +73,7 @@ export class Foam {
     tg.setIndex(new THREE.BufferAttribute(idx, 1));
     const tm = new THREE.ShaderMaterial({
       vertexShader: trailVert, fragmentShader: withSky(trailFrag),
-      uniforms: { uNoise: u.uNoise, uFlow: this.flow, uSun: u.uSun }, transparent: true, depthWrite: false,
+      uniforms: { ...skyUniforms(u), uNoise: u.uNoise, uFlow: this.flow }, transparent: true, depthWrite: false,
       side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
     });
     this.trail = new THREE.Mesh(tg, tm);

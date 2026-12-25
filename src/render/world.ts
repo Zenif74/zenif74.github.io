@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { PLACES } from '../config/places.ts';
 import { TIER, type Tier, type TierConfig } from '../config/quality.ts';
-import { clamp, lerp, wrapAngle } from '../core/mathx.ts';
+import { clamp, damp, lerp, wrapAngle } from '../core/mathx.ts';
 import type { Session } from '../game/session.ts';
 import { CameraRig } from '../game/camera.ts';
 import type { Callout } from '../game/state.ts';
@@ -14,7 +15,10 @@ import { Ocean } from './ocean.ts';
 import { Post } from './post.ts';
 import { Sky } from './sky.ts';
 import { SurferView } from './surfer.ts';
-import { makeShared, updateShared, type SharedUniforms } from './uniforms.ts';
+import { makeShared, setPalette, updateShared, type SharedUniforms } from './uniforms.ts';
+
+/** What the people on the beach came for, in seconds of noise. */
+const ROAR: Partial<Record<Callout, number>> = { AIR: 3.2, 'BARREL EXIT': 3.6, BARREL: 2, 'CLEAN LIP': 1.8, 'LATE DROP': 1.6, SNAP: 1, CUTBACK: 1, 'IN THE POCKET': 1.4, 'CLOSE CALL': 1.2, 'DROP IN': 1.4 };
 
 /** Everything drawn. Rebuilt from scratch on a quality change or a restored context. */
 export class World {
@@ -43,24 +47,35 @@ export class World {
   private cuts = -1;
   private lastState = '';
   private sprayAcc = 0;
+  /** Seconds the crowd still has something to shout about. */
+  private roar = 0;
 
-  constructor(renderer: THREE.WebGLRenderer, tier: Tier, rig: CameraRig) {
+  constructor(renderer: THREE.WebGLRenderer, tier: Tier, rig: CameraRig, place = 0, seed = 1) {
     this.tier = tier;
     this.rig = rig;
     const cfg = (this.cfg = TIER[tier]);
     this.noise = makeNoiseTexture(cfg.noiseSize, cfg.anisotropy);
     this.u = makeShared(cfg, this.noise);
     this.sky = new Sky(cfg, this.u);
-    this.sky.bakeEnvironment(renderer, cfg, this.u);
     this.ocean = new Ocean(cfg, this.u);
     this.hero = new BreakingWave(cfg, this.u);
-    this.env = new Environment(this.u, tier);
+    this.env = new Environment(this.u, tier, cfg.anisotropy);
     this.foam = new Foam(cfg, this.u);
     this.surfer = new SurferView(cfg);
     this.surfer.addLights(this.scene);
-    this.scene.add(this.surfer.group, this.hero.mesh, this.hero.fringe, this.ocean.mesh, this.env.mesh, this.sky.mesh, this.foam.group);
+    this.scene.add(this.surfer.group, this.hero.mesh, this.hero.fringe, this.ocean.mesh, this.env.group, this.sky.mesh, this.foam.group);
     this.hero.fringe.visible = cfg.tornLip;
     this.post = cfg.post === 'none' ? null : new Post(cfg);
+    this.arrive(renderer, place, seed);
+  }
+
+  /** Move to another beach. The seed decides how it is laid out this time. */
+  arrive(renderer: THREE.WebGLRenderer, place: number, seed: number): void {
+    const p = PLACES[place]!;
+    setPalette(this.u, p.look);
+    this.surfer.setLight(p.look);
+    this.env.arrive(place, seed);
+    this.sky.bakeEnvironment(renderer, this.cfg, this.u);
   }
 
   setSize(renderer: THREE.WebGLRenderer): void {
@@ -70,18 +85,22 @@ export class World {
 
   /** Answer a move with the camera and the water. The rig ignores all of it under reduced motion. */
   event(type: Callout, combo: number): void {
+    this.roar = Math.max(this.roar, ROAR[type] ?? 0);
     const more = Math.min(1.5, 0.8 + combo * 0.175), side = -Math.sign(this.cur.rail || 1);
     switch (type) {
       case 'CLEAN LIP': this.throwWater(0.9); this.rig.punch(8); break;
-      case 'BARREL EXIT': this.throwWater(1.5); this.rig.punch(15); this.rig.bump(0.45); break;
+      case 'BARREL EXIT': this.throwWater(2.4); this.rig.punch(15); this.rig.bump(0.45); break;
       case 'LATE DROP': this.throwWater(0.7); this.rig.punch(10); this.rig.bump(0.35); break;
       case 'SNAP': case 'CUTBACK': this.throwWater(0.8 * more); this.rig.punch(4 * more); this.rig.lean(side * 0.075 * more); break;
       case 'CARVE': this.throwWater(0.3 * more); this.rig.lean(side * 0.03 * more); break;
       case 'CLOSE CALL': case 'FLOATER': this.rig.punch(6); this.rig.lean(side * 0.04); break;
       case 'IN THE POCKET': this.rig.punch(9); break;
+      case 'BARREL': this.rig.punch(12); break;
       default: break;
     }
   }
+  /** How loud the beach is, 0..1, for the sound. */
+  get cheer(): number { return this.env.cheer.value; }
   /** Spray off the board, less of it where there are fewer particles to go round. */
   private throwWater(power: number): void {
     const c = this.cur;
@@ -106,16 +125,14 @@ export class World {
     this.rig.rush = s.score.pocketTimer > 0 ? 1 : 0;
     this.rig.update(this.camera, c, w, state, this.surfer.head, t, dt, reduced, this.size.x / Math.max(1, this.size.y));
 
-    // First person: hide the rider's body once the camera reaches the head.
-    const fp = this.rig.tube > 0.55;
-    this.surfer.group.visible = !fp && this.showRider;
+    this.surfer.group.visible = this.showRider;
     this.point.set(c.x, c.y + 0.9, c.z).project(this.camera);
     this.rider.x = this.point.x * 0.5 + 0.5; this.rider.y = 0.5 - this.point.y * 0.5; this.rider.tube = this.rig.tube > 0.3;
     this.point.set(c.x, c.y + 1.9, c.z).project(this.camera); this.rider.top = 0.5 - this.point.y * 0.5;
     this.point.set(c.x, c.y - 0.1, c.z).project(this.camera); this.rider.bottom = 0.5 - this.point.y * 0.5;
     const airborne = state === 'AIR' || state === 'WIPEOUT';
     const ground = waveHeight(c.x, c.z, t, w);
-    this.u.uSurfer.value.set(c.x, ground, c.z, fp ? 0 : 0.62 * clamp(1 - (c.y - ground) * 0.5, 0, 1));
+    this.u.uSurfer.value.set(c.x, ground, c.z, 0.62 * clamp(1 - (c.y - ground) * 0.5, 0, 1));
     this.u.uTubeCam.value = this.rig.tube;
 
     if (state !== this.lastState) {
@@ -134,6 +151,9 @@ export class World {
     this.foam.setPixelScale(this.size.y, this.camera.fov);
     this.ocean.update(this.camera.position);
     this.hero.update(t);
+    this.roar = Math.max(0, this.roar - dt);
+    const loud = state === 'AIR' || state === 'BARREL' || this.roar > 0 ? 1 : state === 'TITLE' || state === 'RESULTS' ? 0.6 : 0.12;
+    this.env.cheer.value = damp(this.env.cheer.value, loud, loud > this.env.cheer.value ? 7 : 1.6, dt);
     this.env.update(w, t);
     this.sky.update(t);
   }
@@ -170,7 +190,7 @@ export class World {
   textureMB(antialias: boolean): number {
     const px = this.size.x * this.size.y;
     let n = this.noise.image.width * this.noise.image.height * 4 * 1.34;
-    n += this.sky.textureBytes + 4096;
+    n += this.sky.textureBytes + this.env.textureBytes + 4096;
     n += this.post ? this.post.textureBytes + px * 8 : px * (antialias ? 4 * 8 + 4 : 8);
     return n / (1024 * 1024);
   }

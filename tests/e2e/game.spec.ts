@@ -219,6 +219,23 @@ test('pauses when hidden, resumes cleanly, and unlocks audio on the first key', 
   expect((await info(page)).time - a.time).toBeLessThan(0.7);
 });
 
+test('goes on to the next beach from the title, and dresses the page in its colours', async ({ page }) => {
+  await skipIntro(page);
+  await page.goto('?quality=potato&seed=1&place=flamingo');
+  await ready(page);
+  const name = page.locator('.place-chip b'), accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  await expect(name).toHaveText('Flamingo Beach');
+  const before = await accent();
+  await page.keyboard.press('KeyN'); await expect(name).not.toHaveText('Flamingo Beach');
+  expect(await accent()).not.toBe(before);
+  const second = await name.textContent();
+  await page.getByRole('button', { name: 'Next beach' }).click(); await expect(name).not.toHaveText(second!);
+  // Enter still starts the ride there, and the first seconds say where that is.
+  const third = await name.textContent();
+  await page.getByRole('button', { name: 'Paddle out' }).click();
+  await expect(page.locator('.postcard b')).toHaveText(third!);
+});
+
 test('is silent until asked, and pauses when the window loses focus', async ({ page }) => {
   await skipIntro(page);
   await page.goto('?quality=potato&seed=1');

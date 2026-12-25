@@ -1,8 +1,20 @@
-# BOMBORA v1.1.0
+# BOMBORA v1.2.0
 
 Updated 2026-12-24, branch `bombora-v1`. Live at https://zenif74.github.io/bombora/, deployed from this source on every push, see the [README](README.md#update-the-live-site).
 
-A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and first-person barrels, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over eight rounds, all played by Claude and by bots. No person and no real iPad has tried it.
+A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and barrels on five beaches, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over nine rounds, all played by Claude and by bots. No person and no real iPad has tried it.
+
+## New in round 9
+
+After the first comments of a real player, on an iPad.
+
+- **Five beaches in a random order,** each laid out anew every time: Flamingo Beach, Neon Strip, Volcano Cove, Carnival Pier, Penguin Point.
+- **A crowd.** Fans, lifeguards, dancers and penguins watch from the sand, the pier and the water, and go wild for an air or a barrel.
+- **Launching is easy.** One key from anywhere on the face while climbing. Speed decides how high.
+- **A barrel on every wave.** Hold Tuck when it is called. The rider crouches under the lip in full view, with seconds, points and depth on a large plate.
+- **A new look.** Drawn letters, a logo that rides a swell, surfboard buttons, stickers for big moves, a mascot, and colours that change with the beach.
+
+Wave codes give different waves than before, and grades were set again for the new physics.
 
 ## New in round 8
 
@@ -26,7 +38,7 @@ Physics, scoring, bests and grades are unchanged: `npm run pacing` prints the sa
 - **One command publishes,** and another fails when the live site is not this source.
 - **Device report,** two taps from the title, to find out how it runs on a real iPad.
 
-The details are in [docs/PLAYTEST.md](docs/PLAYTEST.md), rounds 5 to 8.
+The details are in [docs/PLAYTEST.md](docs/PLAYTEST.md), rounds 5 to 9.
 
 **Changed since v1.0.0:** friend codes give different waves, and best scores saved before 2026-12-23 were earned under easier scoring.
 

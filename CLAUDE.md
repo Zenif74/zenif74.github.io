@@ -8,6 +8,8 @@ Browser surfing game for a keyboard or an iPad touch screen. Vite 8, TypeScript 
 - `npm run verify`: everything below, with a summary table. Run it before every commit that changes behaviour
 - `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run perf:headless`
 - `npm run playtest -- --round N [--mode class]`: autopilot, scripted keys, no input and beginner bot, into `artifacts/playtest/`. Findings go in `docs/PLAYTEST.md`
+- `npx tsx tools/air-check.ts`: how often a launch flies, by speed and place on the face
+- `npx tsx tools/font.ts`, `tools/art.ts`, `tools/icons.ts`: draw the typeface, the crowd sheet and the Home Screen icons again after a change
 - `npm run pacing`: 60 seeds with stand-in players, no browser. Run it after any change to waves, physics or scoring
 - `npm run hud:audit`: how often the HUD covers the rider or itself, and how far the rider stands out, per screen size and tier. Part of verify
 - `npm run screenshots`: regenerate, then look at the images
@@ -38,6 +40,7 @@ JS under 1.5 MB gzipped.
 - Readouts sit on `--plate`. Nothing goes in the middle of the screen except the pump meter.
 - Every prompt exists twice, for keys and for thumbs. A changed lesson must still pass on all 12 waves in `tests/unit/lessons.test.ts`. Key names in button labels go in brackets, and touch mode hides them.
 - `src/shaders/profile.glsl` is shared by the wave sheet and its torn lip. The joints in `breakingWave.ts` repeat its numbers.
+- `?place=neon` holds one beach. A new place needs a palette, a layout and people in it on every tier, or `tests/unit/places.test.ts` fails.
 - Use `event.code`. Keys are defined in `src/config/controls.ts`.
 - No allocation per frame: use scratch vectors and pooled particles.
 - Everything made on the GPU is disposed when quality changes or the context is lost.
@@ -53,14 +56,15 @@ JS under 1.5 MB gzipped.
 ## File map
 
 - `src/main.ts`: the `Game` class. Boot, flow, frame, lifecycle, `window.__surf` test hooks
-- `src/config/`: title, controls, quality tiers, scoring constants
+- `src/config/`: title, controls, quality tiers, scoring constants, the five places with their palettes and the shuffled `Tour`
 - `src/core/`: loop, input, audio, frame pacing, save, device detection, renderer, rng, math
 - `src/game/`: session state machine, lessons (which only watch the session), wave, physics, surfer, scoring, camera, autopilot
-- `src/render/`: world, ocean, breaking wave with its torn lip, foam, sky, surfer, environment (the beach), post, noise
+- `src/render/`: world, ocean, breaking wave with its torn lip, foam, sky, surfer, environment (the beach and its crowd), post, noise. `scenery/` builds the places: `builder.ts`, `props.ts`, `layout.ts`
 - `src/shaders/`: GLSL
 - `src/sw.js`, `src/core/offline.ts`: the offline copy. `tools/build-id.ts` writes the file list and build name into it. Only listed files of `/bombora/` are ever cached
 - `public/`: manifest and icons, drawn by `tools/icons.ts`
-- `src/ui/`: HUD, menus, settings, onboarding, touch controls, styles
+- `src/assets/`: the typeface and the crowd sheet, both made by our own tools
+- `src/ui/`: `art.ts` (logo, mascot, icons), HUD, menus, settings, onboarding, touch controls, styles
 - `tests/unit`, `tests/e2e` (`base.ts` fixtures, `hand.ts` fingers, `prompts.ts` a player who does what the screen says)
 - `tools/`: verify, perf report, doctor, screenshots, playtest harness, beginner bot, ace bot, skilled bot, HUD audit, pacing, shared browser helper
 - `docs/`: status, playtest, playtest kit, iPad tuning, decisions, perf, controls, art direction, plan

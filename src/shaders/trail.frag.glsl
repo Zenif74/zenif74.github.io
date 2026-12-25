@@ -9,6 +9,6 @@ void main() {
   // The noise eats into the border, so the ribbon never shows a straight cut.
   float edge = smoothstep(0.0, 0.40, e - (1.0 - n) * 0.32) * (0.55 + 0.45 * (1.0 - smoothstep(0.35, 0.85, e)));
   float a = vAcross.y * edge * smoothstep(0.70 - 0.70 * vAcross.y, 1.0 - 0.45 * vAcross.y, n + 0.22);
-  gl_FragColor = vec4(vec3(1.05, 1.02, 0.96), a);
+  gl_FragColor = vec4(uAmbient + SUN_COLOR * 0.6, a);
 OUTPUT
 }

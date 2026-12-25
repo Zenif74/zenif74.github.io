@@ -1,6 +1,7 @@
 import type { Action } from '../config/controls.ts';
 import type { Cue, GameState } from '../game/state.ts';
-import { el } from './dom.ts';
+import { ICONS, type IconName } from './art.ts';
+import { art, el } from './dom.ts';
 
 export type TouchSetting = 'auto' | 'on' | 'off';
 export type InputMode = 'touch' | 'keys';
@@ -9,13 +10,13 @@ type Name = 'climb' | 'drop' | 'slow' | 'launch' | 'tuck' | 'pump';
 type Context = 'ride' | 'paddle' | 'air';
 
 /** What each button does and says. The label changes with what the button would do now. */
-const BUTTONS: Readonly<Record<Name, { side: 0 | 1; action: Action; air?: Action; label: Readonly<Record<Context, string>>; icon: string }>> = {
-  climb: { side: 0, action: 'right', label: { ride: 'Climb', paddle: '', air: 'Spin' }, icon: '▲' },
-  drop: { side: 0, action: 'left', label: { ride: 'Drop', paddle: '', air: 'Spin back' }, icon: '▼' },
-  slow: { side: 0, action: 'stall', label: { ride: 'Slow', paddle: '', air: '' }, icon: '' },
-  launch: { side: 1, action: 'jump', label: { ride: 'Launch', paddle: 'Stand up', air: '' }, icon: '' },
-  tuck: { side: 1, action: 'tuck', label: { ride: 'Tuck', paddle: '', air: 'Grab' }, icon: '' },
-  pump: { side: 1, action: 'pump', air: 'spinRight', label: { ride: 'Pump', paddle: 'Paddle', air: 'Flip' }, icon: '' },
+const BUTTONS: Readonly<Record<Name, { side: 0 | 1; action: Action; air?: Action; label: Readonly<Record<Context, string>>; icon: IconName }>> = {
+  climb: { side: 0, action: 'right', label: { ride: 'Climb', paddle: '', air: 'Spin' }, icon: 'up' },
+  drop: { side: 0, action: 'left', label: { ride: 'Drop', paddle: '', air: 'Unspin' }, icon: 'down' },
+  slow: { side: 0, action: 'stall', label: { ride: 'Slow', paddle: '', air: '' }, icon: 'slow' },
+  launch: { side: 1, action: 'jump', label: { ride: 'Launch', paddle: 'Stand up', air: '' }, icon: 'launch' },
+  tuck: { side: 1, action: 'tuck', label: { ride: 'Tuck', paddle: '', air: 'Grab' }, icon: 'tube' },
+  pump: { side: 1, action: 'pump', air: 'spinRight', label: { ride: 'Pump', paddle: 'Paddle', air: 'Flip' }, icon: 'pump' },
 };
 const NAMES = Object.keys(BUTTONS) as Name[];
 
@@ -69,7 +70,7 @@ export class TouchControls {
     const sides = [el('div', 'thumb left', '', this.root), el('div', 'thumb right', '', this.root)];
     for (const n of NAMES) {
       const b = BUTTONS[n], node = el('div', `tb ${n}`, '', sides[b.side]);
-      if (b.icon) el('i', '', b.icon, node);
+      art(ICONS[b.icon], 'icon', node);
       this.nodes[n] = node; this.labels[n] = el('span', '', b.label.ride, node);
       node.dataset['action'] = b.action;
     }

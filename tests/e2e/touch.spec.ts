@@ -184,7 +184,7 @@ test('refuses zoom, scroll, selection and pull to refresh', async ({ page }) => 
   expect(panel).toEqual([false, true]);
   await expect(page.locator('.keys')).toContainText('Left thumb');
   // WebKit draws its own white box around a select unless told not to, and our light text vanished on it.
-  expect(await page.locator('.row select').evaluateAll((all) => all.map((e) => { const c = getComputedStyle(e); return [c.appearance, c.backgroundColor]; }))).toEqual(Array(3).fill(['none', 'rgb(13, 48, 56)']));
+  expect(await page.locator('.row select').evaluateAll((all) => all.map((e) => { const c = getComputedStyle(e); return [c.appearance, c.backgroundColor]; }))).toEqual(Array(3).fill(['none', 'rgb(29, 10, 63)']));
   // Everything in a menu is at least as tall as Apple asks for, 44 px.
   for (const b of await page.locator('.panel button:visible, .panel .row:visible').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

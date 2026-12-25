@@ -7,7 +7,7 @@ import { launch, serve, watch } from './browser.ts';
  */
 const at = process.argv.indexOf('--seconds'), SECONDS = at > 0 ? Number(process.argv[at + 1]) : 70;
 const SIZES = [[1024, 768, true], [1080, 810, true], [844, 390, true], [1024, 768, false], [1920, 1080, false]] as const;
-const PARTS = { callouts: '.callout', meter: '.gauge.on', 'meter tag': '.gauge.on .tag', prompt: '.cue.on', speed: '.speedo, .flow-box', combo: '.combo, .earned', buttons: '.touch.on .tb', top: '.hud-tl, .hud-tr, .hud-bar, .touch.on .touch-top' };
+const PARTS = { callouts: '.callout', 'barrel plate': '.tube.on', meter: '.gauge.on', 'meter tag': '.gauge.on .tag', prompt: '.cue.on', speed: '.speedo, .flow-box', combo: '.combo, .earned', buttons: '.touch.on .tb', top: '.hud-tl, .hud-tr, .hud-bar, .touch.on .touch-top' };
 
 /** Moments where the rider differs from what is behind by less than this (OKLab distance) are hard to follow. */
 const FAINT = 0.15;

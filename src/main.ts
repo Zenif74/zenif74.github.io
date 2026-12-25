@@ -1,4 +1,5 @@
 import './ui/styles.css';
+import { placeIndex, PLACES, Tour } from './config/places.ts';
 import { applyBenchmark, DynamicResolution, heuristicTier, parseQuality, TIER, type QualitySetting, type Tier } from './config/quality.ts';
 import { AudioEngine } from './core/audio.ts';
 import { deviceInfo, deviceReport, isIOS, isRealSafari, isStandalone } from './core/device.ts';
@@ -81,6 +82,7 @@ class Game {
   private portrait = false;
   private wasPlaying = false;
   private lastCut = 0;
+  private wave = 0;
   private lastState: GameState = 'LOADING';
   private times: number[] | null = null;
   private gpuLag: GpuLag | null = null;
@@ -96,6 +98,7 @@ class Game {
       code: (seed, mode) => this.begin(mode === 'class' ? 'class' : null, seed), bestOn: (seed, mode) => this.save.bestOn(seed, mode),
       title: () => this.toTitle(), settingsChanged: () => this.applySettings(), tier: () => this.autoTier, click: () => this.audio.click(),
       touch: () => this.inputMode === 'touch', toggleSound: () => this.toggleSound(), muted: () => this.save.data.settings.muted || this.urlMute,
+      place: () => PLACES[this.place]!, nextPlace: () => this.travel(true),
       canInstall: () => isRealSafari(navigator) && !isStandalone(), noHomeCard: () => { this.save.data.noHomeCard = true; this.save.write(); }, resetLessons: () => this.save.resetLessons(),
       learn: () => this.learn(), measure: () => void this.measure(), lesson: (id) => this.startLesson(id),
       onboarded: () => { this.save.data.onboarded = true; this.save.write(); this.launch(); },
@@ -103,6 +106,12 @@ class Game {
   }
 
   private pendingSeed = 1;
+  /** Which beaches come up, in what order. `?place=neon` holds one, for pictures and tests. */
+  private tour = new Tour();
+  private ridden = false;
+  private held = placeIndex(this.params.get('place'));
+  private place = this.held >= 0 ? this.held : this.tour.next();
+  private layout = this.held >= 0 ? 7 : Math.floor(Math.random() * 1e6);
 
   boot(): void {
     const antialiasTier = this.urlQuality ?? this.savedQuality;
@@ -136,6 +145,7 @@ class Game {
       else if (a === 'class' && this.menu.screen === 'title') this.begin('class');
       else if (a === 'class' && this.menu.screen === 'code') this.menu.swapCodeMode();
       else if (a === 'code' && this.menu.screen === 'title') this.menu.code();
+      else if (a === 'beach' && this.menu.screen === 'title') this.menu.nextPlace();
       else if (a === 'learn' && this.menu.screen === 'title') this.learn();
       else if (a === 'learn' && this.menu.screen === 'onboarding') this.startLesson('pump');
       else if (a === 'class' && (this.menu.screen === 'results' || this.menu.screen === 'report')) void this.menu.copyShare();
@@ -154,6 +164,7 @@ class Game {
     const debug = this.params.get('debug') === '1';
     if (debug || this.params.get('stats') === '1') this.perf.classList.add('on');
     if (debug) console.info(`tier ${this.tier}, guess ${this.guess}, benchmark ${this.benchMs.toFixed(2)} ms, ${this.renderer.name}`);
+    this.dress();
     this.applySettings(false);
     this.resize();
     this.canvas.addEventListener('pointerdown', () => this.canvas.focus({ preventScroll: true }));
@@ -216,7 +227,7 @@ class Game {
     this.renderer.applyTier(cfg);
     this.dyn = new DynamicResolution(cfg);
     this.loop.fpsCap = cfg.fpsCap;
-    this.world = new World(this.renderer.gl, t, this.rig);
+    this.world = new World(this.renderer.gl, t, this.rig, this.place, this.layout);
     document.documentElement.dataset['tier'] = t;
     this.resize();
   }
@@ -250,6 +261,28 @@ class Game {
   /** On the title with nothing begun, so loading the page again would cost the player nothing. */
   get idle(): boolean { return this.menu.screen === 'title' && !this.measuring; }
 
+  // --- places -----------------------------------------------------------------------------------
+
+  /** Travel to the next beach. Called only behind a cut or on the title, since building one takes a moment. */
+  private travel(asked = false): void {
+    if (this.held >= 0 && !asked) return;
+    this.held = -1;
+    // The one that was held is not in the tour's memory.
+    const from = this.place;
+    do this.place = this.tour.next(); while (this.place === from);
+    this.layout = Math.floor(Math.random() * 1e6);
+    if (!this.lost) this.world?.arrive(this.renderer.gl, this.place, this.layout);
+    this.dress();
+  }
+  /** Say where we are, for the first seconds there. */
+  private greet(): void { const p = PLACES[this.place]!; this.hud.place(p.name, p.line); }
+  /** The menus and the ride display borrow the colours of the place. */
+  private dress(): void {
+    const p = PLACES[this.place]!, st = document.documentElement.style;
+    st.setProperty('--accent', p.accent); st.setProperty('--accent2', p.accent2);
+    document.documentElement.dataset['place'] = p.id;
+  }
+
   // --- flow -------------------------------------------------------------------------------------
 
   private pickSeed(): number {
@@ -276,7 +309,11 @@ class Game {
     this.menu.hide();
     this.session.reducedMotion = this.reduced;
     this.session.start(seed, mode);
+    // Somebody going again should not see the same beach again.
+    if (this.ridden) this.travel();
+    this.ridden = true; this.wave = 0;
     this.enterWater();
+    this.greet();
   }
   /** One of the waves the tests have ridden, so a lesson can always be passed. */
   startLesson(id: LessonId, seed = 1 + Math.floor(Math.random() * LESSON_SEEDS)): void {
@@ -429,6 +466,9 @@ class Game {
     if (!this.world) return;
     if (s.cuts !== this.lastCut) {
       this.lastCut = s.cuts;
+      // A new beach with every wave in Class Mode, and with every other one in the long session.
+      if (s.playing && s.waveIndex > 0 && s.waveIndex !== this.wave && !s.lesson && (s.mode === 'class' || s.waveIndex % 2 === 0)) { this.travel(); this.greet(); }
+      this.wave = s.waveIndex;
       this.dip.classList.remove('go'); void this.dip.offsetWidth; this.dip.classList.add('go');
     }
     this.world.update(s, this.acc / STEP, s.state === 'PAUSED' ? 0 : dt * s.timeScale, this.reduced);
@@ -444,7 +484,7 @@ class Game {
     if (this.times) { this.times.push(rawMs); this.gpuLag?.frame(this.renderer.gl.getContext() as WebGL2RenderingContext); }
     else if (rawMs < 1000 && this.dyn.sample(rawMs)) this.resize();
     this.statT += rawMs; this.audioT += rawMs;
-    if (this.audioT > 80) { this.audioT = 0; this.audio.update(this.session); }
+    if (this.audioT > 80) { this.audioT = 0; this.audio.update(this.session, this.world?.cheer ?? 0); }
     if (this.statT > 500) { this.statT = 0; if (this.perf.classList.contains('on')) this.updatePerf(); }
   }
 
@@ -567,6 +607,8 @@ class Game {
           return { state: s.state, wave: s.waveIndex, t: s.wave.t, p: s.wave.p, r: p.r, face: p.face, speed: p.speed, heading: p.heading, time: s.time, clock: s.clock, audio: game.audio.state, running: game.loop.running, takeoffOpen: s.takeoffOpen, cue: s.cue, rider: { ...game.world!.rider } };
         },
         report: () => game.report([]),
+        place: (id, seed = 7) => { game.held = game.place = Math.max(0, placeIndex(id)); game.layout = seed; const t0 = performance.now(); game.world?.arrive(game.renderer.gl, game.place, seed); game.dress(); return performance.now() - t0; },
+        where: () => PLACES[game.place]!.id,
       },
     };
   }
@@ -585,6 +627,7 @@ declare global {
         loseContext(): void; restoreContext(): void; bench(seconds?: number): Promise<BenchReport>;
         freeze(on: boolean): void; advance(seconds: number, until?: GameState): GameState; render(): void;
         autoplay(on: boolean): void; rider(on: boolean): void; onStep(fn: ((s: Session) => void) | null): void; report(): BenchReport;
+        place(id: string, seed?: number): number; where(): string;
         info(): { state: GameState; wave: number; t: number; p: number; r: number; face: number; speed: number; heading: number; time: number; clock: number; audio: string; running: boolean; takeoffOpen: boolean; cue: Cue | null; rider: { x: number; y: number; top: number; bottom: number; tube: boolean } };
       };
     };
