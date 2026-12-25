@@ -51,5 +51,5 @@ export const SCORING = {
  * usually a B. Doing what the prompts say earns an A. An S takes what no prompt teaches: late drops, clean lips,
  * spins, and sitting deep in the barrel, as tools/ace.ts does.
  */
-export const SESSION_GRADES: ReadonlyArray<readonly [string, number]> = [['S', 135000], ['A', 75000], ['B', 18000], ['C', 0]];
-export const CLASS_GRADES: ReadonlyArray<readonly [string, number]> = [['S', 100000], ['A', 40000], ['B', 8000], ['C', 0]];
+export const SESSION_GRADES: ReadonlyArray<readonly [string, number]> = [['S', 150000], ['A', 72000], ['B', 18000], ['C', 0]];
+export const CLASS_GRADES: ReadonlyArray<readonly [string, number]> = [['S', 120000], ['A', 55000], ['B', 8000], ['C', 0]];

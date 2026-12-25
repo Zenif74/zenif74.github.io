@@ -21,7 +21,7 @@ export const PHYS = {
   railDrag: 0.22,
   /** Extra push, m/s², for a rider the break is about to catch. */
   catchUp: 8,
-  pumpGain: 2.1,
+  pumpGain: 2.5,
   pumpWindow: 0.25,
   pumpCooldown: 0.55,
   pumpZone: [0.6, 1.12],
@@ -31,10 +31,22 @@ export const PHYS = {
   /** From here on the game asks the player to leave, so holding the climb key at the lip always does it. */
   exitFrom: 0.78,
   stall: 5.5,
+  /** Holding the tuck while the barrel is called drops the rider back to this far ahead of the break, m, where the tube forms. */
+  tuckSpot: 7.5,
+  /** Inside, a rider who only holds on keeps pace with the tube at its mouth. Deep down, or pumping, the wave pushes them out. */
+  tubeTrim: 0.91,
+  tubePush: 0.98,
+  tubeRound: 1.5,
   airGravity: 8.2,
-  airMinSpeed: 6,
-  /** Space held on the way up still launches at the lip this long after the press, s. */
-  jumpHold: 0.9,
+  /** Slow enough that anybody who climbs and presses Launch flies. Speed decides how high, not whether. */
+  airMinSpeed: 4.6,
+  /** Launch held on the way up still counts at the lip this long after the press, and a tap this long, s. */
+  jumpHold: 2.2,
+  jumpTap: 0.65,
+  /** The wave lifts a rider who has asked for a launch: extra drive, m/s², up to this speed, m/s, and the climb it steers to, rad. */
+  lift: 11,
+  liftSpeed: 7.4,
+  liftHeading: 0.95,
   /** A press this fresh, s, on a board that has not sat on the lip for longer than that, is a clean lip. */
   cleanLip: 0.1,
   cleanFloat: 0.2,
@@ -108,10 +120,10 @@ export function stepRide(
   const grip = smoothstep(1, 5, s.speed);
   const rate = PHYS.turnRate * grip * (inBarrel ? 0.45 : input.tuck ? 0.75 : 1);
   s.heading += s.rail * rate * holdLimit(s.heading, s.rail, s.face) * dt;
-  if (want === 0 && !inBarrel && jumpLive(m) && s.heading > 0.05 && s.face < 0.6) {
-    // Holding Space on the way up points the board at the lip, so one key is enough to finish the launch.
-    s.heading = Math.max(s.heading, damp(s.heading, 0.8, 5, dt));
-  } else if (want === 0) {
+  // One key is a whole launch: from anywhere on the face it points the board at the lip. A player who steers down means down.
+  const going = !inBarrel && want >= 0 && jumpLive(m) && s.face < 1.15;
+  if (going) s.heading = Math.max(s.heading, damp(s.heading, PHYS.liftHeading, 7, dt));
+  else if (want === 0) {
     // Hands off, the board settles into trim around mid-face.
     const target = clamp((s.face - 0.56) * 1.3, -0.45, 0.6);
     s.heading += wrapAngle(target - s.heading) * (1 - Math.exp(-(inBarrel ? 1.2 : 2.1) * dt));
@@ -144,15 +156,16 @@ export function stepRide(
   // Speed along the heading.
   const band = 1 - smoothstep(1.0, 1.6, s.face);
   const drive = powerAt(s.r) * band * (0.55 + 0.45 * steepAt(s.r)) * (input.pump ? 1.08 : 1);
-  const vt = peel * PHYS.trim * (inBarrel ? 0.97 : 1);
+  const vt = peel * PHYS.trim * (inBarrel ? input.pump ? PHYS.tubePush : lerp(PHYS.tubePush, PHYS.tubeTrim, smoothstep(3, 7, s.r)) : 1);
   let a = PHYS.drag * vt * vt * drive * Math.max(0, 0.35 + 0.65 * ch);
   a -= PHYS.drag * s.speed * s.speed;
   a -= PHYS.gravity * PHYS.slope * (sz * sh + sx * ch);
   a -= Math.abs(s.rail) * PHYS.railDrag * s.speed * (0.35 + 0.65 * Math.abs(sh));
   if (input.stall) a -= PHYS.stall * smoothstep(2.4, 6, s.speed);
-  if (input.tuck && !inBarrel) a += 0.35;
+  else if (input.tuck && !inBarrel) a += w.calling ? -PHYS.stall * smoothstep(PHYS.tuckSpot, PHYS.tuckSpot + 2.5, s.r) * smoothstep(2.8, 4.5, s.speed) : 0.35;
   // The wave shoves a rider who falls back, up to a little over trim speed. Stalling still gives it up.
   if (!inBarrel && !input.stall) a += PHYS.catchUp * (1 - smoothstep(-1, 5, s.r)) * (1 - smoothstep(vt, vt * 1.25, s.speed));
+  if (going) a += PHYS.lift * (1 - smoothstep(PHYS.liftSpeed - 1.5, PHYS.liftSpeed, s.speed));
   s.speed = clamp(s.speed + a * dt, 0, PHYS.maxSpeed);
 
   // Move. Distance up the face is measured along the surface, so a steep wall takes longer to climb.
@@ -164,6 +177,8 @@ export function stepRide(
   if (inBarrel) {
     const wobble = Math.sin(t * 2.3) * 0.55 + Math.sin(t * 3.9 + 1.3) * 0.35;
     s.vz += wobble * 0.75;
+    // The tube is round: near the ceiling and near the floor it turns the board back toward the middle.
+    s.vz += PHYS.tubeRound * (smoothstep(0.95, 1.25, s.face) - (1 - smoothstep(0.2, 0.42, s.face)));
   }
   s.x += s.vx * dt;
   s.z += s.vz * dt;
@@ -190,7 +205,7 @@ export function stepRide(
 }
 
 /** True while a press of Space can still become an air: a tap for a moment, a hold for longer. */
-export const jumpLive = (m: RideMemory): boolean => m.jumpBuffer < (m.jumpHeld ? PHYS.jumpHold : 0.22);
+export const jumpLive = (m: RideMemory): boolean => m.jumpBuffer < (m.jumpHeld ? PHYS.jumpHold : PHYS.jumpTap);
 
 /** Speed the rider will have at the lip if they climb there from here. A climb costs about 3 m/s per face height. */
 export const lipSpeed = (s: SurferState): number => s.speed - 3 * Math.max(0, s.face - 0.05);
@@ -205,7 +220,7 @@ export const isCleanLip = (m: RideMemory): boolean => m.jumpBuffer <= PHYS.clean
 
 export function launch(s: SurferState, clean = false): void {
   const up = Math.max(Math.sin(s.heading), 0.35);
-  s.vy = clamp(2.6 + s.speed * up * 0.6 + (clean ? 0.7 : 0), 3.8, 8.6);
+  s.vy = clamp(2.1 + s.speed * up * 0.74 + (clean ? 0.8 : 0), 4.4, 9.8);
   s.vx = Math.max(s.speed * Math.cos(s.heading), s.speed * 0.72);
   s.vz = -0.55;
   s.airYaw = s.heading; s.airRoll = 0;

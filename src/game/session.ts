@@ -23,18 +23,18 @@ const PADDLE_START = -1.7;
 /** Seconds between a clean finish and the next wave. */
 const EXIT_TIME = 0.7;
 const TAKEOFF_TIME = 0.7;
-/** Distance ahead of the break where the tube will form over the rider. */
-const BARREL_SPOT = 9.5;
+/** Further ahead of the break than this, m, the tuck alone does not get the rider back in time. */
+const FAR_AHEAD = 19;
 /** Extra speed on the first drop, m/s, so that the first climb can already end in an air. */
 const OPENER_PUSH = 1.2;
 /** Speed the barrel spits a rider out with, m/s. */
-const SPIT = 1.8;
+const SPIT = 2.4;
 /** Extra drive while Flow is full. */
 const FLOW_DRIVE = 1.08;
 /** Seconds under the lip without tucking (longer on the first wave), against a barrel wall, and after letting go of the tuck. */
-const LIP_GRACE = 1.8, WALL_GRACE = 0.6, TUCK_GRACE = 0.6, CAUGHT_GRACE = 0.85;
+const LIP_GRACE = 1.8, WALL_GRACE = 0.9, TUCK_GRACE = 0.6, CAUGHT_GRACE = 0.85;
 /** The same on the first wave, for a player who is still finding the keys. The skill the wave asks for does not change. */
-const FIRST_LIP_GRACE = 4, FIRST_WALL_GRACE = 1.5, FIRST_CAUGHT_GRACE = 1.4;
+const FIRST_LIP_GRACE = 4, FIRST_WALL_GRACE = 1.6, FIRST_CAUGHT_GRACE = 1.4;
 export const WIPEOUT_TIME = 1;
 const WIPEOUT_SPEED = 0.75;
 
@@ -157,10 +157,11 @@ export class Session {
     if (this.state === 'BARREL') return !i.tuck ? 'tuck' : s.face > 1 ? 'barrelUp' : s.face < 0.4 ? 'barrelDown' : null;
     if (this.state !== 'RIDE' || this.ending >= 0) return null;
     if (w.p > PHYS.exitFrom) return 'exit';
-    // The tube opens behind a rider in trim, so the way in is to slow down first, then crouch.
-    if (w.hollow > 0.3 && w.p > this.spec.open && w.p < this.spec.open + 0.22) {
-      if (w.hollow > 0.6 && curlAt(s.r, w) > 0.62) return i.tuck ? null : 'tuck';
-      if (s.r > BARREL_SPOT && s.r < 22) return 'slow';
+    // The tube opens behind a rider in trim. Holding the tuck drops back into it, so that is the one thing to say,
+    // for as long as it takes. Only somebody far out on the shoulder has to slow down first.
+    if (w.calling && this.threat < 0.45) {
+      if (s.r > FAR_AHEAD && s.r < 30) return 'slow';
+      if (s.r < 30) return 'tuck';
     }
     if (this.launching) return 'launch';
     if (this.threat > 0.45) return 'run';
@@ -196,6 +197,9 @@ export class Session {
 
   /** How deep in the barrel, 0 at the mouth to 1 beside the foam. */
   get depth(): number { return clamp((this.wave.lead - 1 - this.surfer.r) / 11, 0, 1); }
+
+  /** Seconds inside the barrel being ridden now. */
+  get inside(): number { return this.state === 'BARREL' ? this.barrelRun : 0; }
 
   /** Give up this wave and go to the next. The score so far counts. */
   skipWave(): void { if (this.playing) this.finishWave(); }
@@ -415,6 +419,7 @@ export class Session {
       if (tube && i.tuck && s.face > 0.2 && s.face < 1.2) {
         this.barrelRun = 0; this.wallTimer = 0; this.tuckLost = 0; this.lipTimer = 0;
         this.emit('BARREL');
+        if (!this.reducedMotion) this.slowmo = 0.45;
         this.set('BARREL');
         return;
       }
@@ -524,12 +529,12 @@ export class Session {
     this.ride.jumpHeld = this.input.jump; this.ride.jumpBuffer = 9; this.ride.pumpHeld = this.input.pump;
     this.ride.floatTime = 0;
     if (res === 'bad') { this.wipeout('landing'); return; }
-    const yaw = a.yawInput / DEG, roll = a.rollInput / DEG, grab = a.grabTime > 0.2, tricks: string[] = [];
+    const yaw = a.yawInput / DEG, roll = a.rollInput / DEG, grab = a.grabTime > 0.2, tricks = [`${a.apex.toFixed(1)} m up`];
     if (a.clean) tricks.push('Clean lip');
     if (halfTurns(yaw) > 0) tricks.push(String(halfTurns(yaw) * 180));
     if (flips(roll) > 0) tricks.push('Flip');
     if (grab) tricks.push('Grab');
-    this.emit('AIR', this.score.maneuver('air', airPoints(yaw, grab, roll, a.clean)), tricks.join(' + ') || undefined);
+    this.emit('AIR', this.score.maneuver('air', airPoints(yaw, grab, roll, a.clean)), tricks.join(' + '));
     this.upTime = 9;
     this.set('RIDE');
   }

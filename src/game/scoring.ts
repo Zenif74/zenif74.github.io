@@ -135,6 +135,8 @@ export class ScoreKeeper {
     this.kinds.add('barrel');
   }
 
+  /** Points the barrel being ridden has made so far. */
+  get barrelPoints(): number { return this.inBarrel; }
   /** Out of the tube. What it paid is safe. */
   keepBarrel(): void { this.inBarrel = 0; }
   /** Fell inside the tube. Returns the points that went with it. */

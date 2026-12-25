@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sessionLine } from '../../src/ui/menu.ts';
 import { Autopilot } from '../../src/game/autopilot.ts';
-import { canLaunch, landingErrors, newRideMemory, PHYS } from '../../src/game/physics.ts';
+import { canLaunch, landingErrors, launch, newRideMemory, PHYS } from '../../src/game/physics.ts';
 import { playBeginner } from '../../tools/beginner.ts';
 import { sessionGrade } from '../../src/game/scoring.ts';
 import { Session, SESSION_SECONDS } from '../../src/game/session.ts';
@@ -10,6 +10,7 @@ import { newSurfer } from '../../src/game/surfer.ts';
 import { crestZ, faceWidth, newWaveState } from '../../src/game/wave.ts';
 import { playPrompts, PromptFollower } from '../../tools/beginner.ts';
 import { Ace } from '../../tools/ace.ts';
+import { airs } from '../../tools/air-check.ts';
 
 function play(seed: number) {
   const s = new Session(), a = new Autopilot(), seen = new Set<GameState>(), calls = new Set<string>();
@@ -183,19 +184,32 @@ describe('airs', () => {
     });
   }
   it('say what went wrong when Space does not launch', () => {
-    const reason = (face: number, speed: number, heading: number): string | undefined => {
+    const reason = (face: number, speed: number, heading: number, down = false): string | undefined => {
       const s = new Session(); s.start(1);
       while (s.state !== 'RIDE') s.step();
       const p = s.surfer, k = s.input;
       Object.assign(p, { z: crestZ(p.r, s.wave) - face * faceWidth(p.r, s.wave), speed, heading });
-      k.jump = true; s.step(); k.jump = false;
+      k.left = down; k.jump = true; s.step(); k.jump = false;
       s.events.length = 0;
-      for (let n = 0; n < 30; n++) s.step();
-      return s.events.map((e) => e.type).find((t) => t === 'TOO SLOW' || t === 'NOT AT THE LIP' || t === 'WRONG ANGLE');
+      for (let n = 0; n < 60; n++) s.step();
+      return s.events.map((e) => e.type).find((t) => t === 'TOO SLOW' || t === 'NOT AT THE LIP' || t === 'WRONG ANGLE' || t === 'AIR') ?? s.state;
     };
     expect(reason(0.9, 7, 0)).toBe('NOT AT THE LIP');
-    expect(reason(0.12, 4, 0.8)).toBe('TOO SLOW');
-    expect(reason(0.15, 8, 0)).toBe('WRONG ANGLE');
+    // Steering down while asking for a launch.
+    expect(reason(0.15, 8, 0, true)).toBe('WRONG ANGLE');
+    // A slow board, or one that points along the wave, is lifted into the air all the same.
+    expect(reason(0.12, 4, 0.8)).toBe('AIR'); expect(reason(0.15, 8, 0)).toBe('AIR');
+  });
+  // A player on an iPad: "I don't have enough speed for it". Before round 9 these were 20, 0, 22 and 0 in a hundred.
+  it('come to anybody who climbs and presses Launch, without a pump, as a tap or a hold', () => {
+    for (const pump of [true, false]) for (const hold of [true, false]) for (const climb of hold ? [true, false] : [true]) {
+      const a = airs(pump, hold, climb, 60);
+      expect(a.tries).toBeGreaterThan(50); expect(a.landed / a.tries, `pump ${pump}, hold ${hold}, climb ${climb}`).toBeGreaterThan(0.95);
+    }
+  });
+  it('go higher with more speed', () => {
+    const up = (speed: number): number => { const s = newSurfer(); Object.assign(s, { speed, heading: 0.9 }); launch(s); return s.vy; };
+    expect(up(9)).toBeGreaterThan(up(6) * 1.2);
   });
 });
 
@@ -302,7 +316,8 @@ describe('air rules', () => {
     const s = newSurfer(), m = newRideMemory(), w = newWaveState();
     Object.assign(s, { speed: 8, face: 0.1, heading: 0.9, r: 9 }); m.jumpBuffer = 0;
     expect(canLaunch(s, m, w)).toBe(true);
-    expect(canLaunch({ ...s, speed: 5.9 }, m, w)).toBe(false);
+    expect(canLaunch({ ...s, speed: 5 }, m, w)).toBe(true);
+    expect(canLaunch({ ...s, speed: PHYS.airMinSpeed - 0.1 }, m, w)).toBe(false);
     expect(canLaunch({ ...s, face: 0.6 }, m, w)).toBe(false);
     expect(canLaunch({ ...s, heading: 0 }, m, w)).toBe(false);
   });

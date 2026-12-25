@@ -50,8 +50,8 @@ export const LESSONS: readonly Lesson[] = [
     wave: { height: 2.6, peel: 5, duration: 26, barrel: 0, open: 0.3 }, pass: 'Every pump adds speed.', miss: 'Pump only when the meter lights up, low on the wave.' },
   { id: 'carve', name: 'Carve', goal: 'Hold a turn for one second', limit: 20, need: 1, unit: 'seconds',
     wave: { height: 1.9, peel: 5.8, duration: 26, barrel: 0, open: 0.3 }, pass: 'Longer turns score more.', miss: 'Hold the turn. Do not tap it.' },
-  { id: 'pocket', name: 'Pocket', goal: 'Three seconds in the pocket', limit: 20, need: 3, unit: 'seconds', start: 14, aim: 'Pocket',
-    wave: { height: 1.9, peel: 5.8, duration: 26, barrel: 0, open: 0.3 }, pass: 'The wave pushes hardest here.', miss: 'Slow down until the arrow at the top is under Pocket.' },
+  { id: 'pocket', name: 'Pocket', goal: 'Three seconds in the pocket', limit: 25, need: 3, unit: 'seconds', start: 14, aim: 'Pocket',
+    wave: { height: 1.9, peel: 6, duration: 26, barrel: 0, open: 0.3 }, pass: 'The wave pushes hardest here.', miss: 'Slow down until the arrow at the top is under Pocket.' },
   { id: 'launch', name: 'Launch', goal: 'Land one air', limit: 20, need: 1, unit: 'times',
     wave: { height: 1.9, peel: 5.8, duration: 26, barrel: 0, open: 0.3 }, pass: 'Spin or grab next time for more points.', miss: 'Pump, climb, then launch at the top.' },
   { id: 'barrel', name: 'Barrel', goal: 'Get in the barrel and out again', limit: 25, need: 1, unit: 'times', aim: 'Barrel',
@@ -102,7 +102,8 @@ export class LessonRun {
         this.turn = side;
         break;
       }
-      case 'pocket': this.done = riding && inPocket(s.surfer.r, s.wave) ? this.done + dt : 0; break;
+      // An air out of the pocket is no reason to start counting again.
+      case 'pocket': if (s.state !== 'AIR') this.done = riding && inPocket(s.surfer.r, s.wave) ? this.done + dt : 0; break;
       case 'launch': if (happened('AIR')) this.done = 1; break;
       case 'barrel': if (happened('BARREL EXIT')) this.done = 1; break;
       case 'exit': if (happened('CLEAN EXIT')) this.done = 1; break;

@@ -23,9 +23,12 @@ export interface WaveSpec {
 }
 
 /** Where the barrel opens on most waves, and on the first, which leaves room for an air before it. */
-const OPEN = 0.3, OPEN_FIRST = 0.46;
-/** How long the barrel section lasts, as a share of the wave. */
-export const BARREL_SPAN = 0.3;
+const OPEN = 0.3, OPEN_FIRST = 0.44;
+/** How long the barrel section lasts, as a share of the wave, and when in it the tube begins to close. */
+export const BARREL_SPAN = 0.34;
+const BARREL_HOLD = 0.27;
+/** The game calls the barrel this much of a wave before it opens. */
+const CALL_AHEAD = 0.05;
 
 export const FACE_SCALE = 1.35;
 export const WAVE_COUNT = 8;
@@ -62,9 +65,8 @@ export function makeWaves(seed: number, mode: Mode = 'full'): WaveSpec[] {
     // Big enough from the first wave for an air and a barrel. A small slow opener left nothing to do for half a minute.
     const height = last ? 3.5 : clamp(1.75 + 1.45 * p + rng.range(-0.1, 0.2), 1.65, 3.3);
     const peel = clamp(5.6 + 2.2 * p + rng.range(-0.2, 0.35), 5.4, 9);
-    const roll = rng.next();
-    const chance = clamp(0.35 + (height - 1.2) * 0.4, 0, 1);
-    const barrel = last ? 1 : i === 0 || roll < chance ? clamp(0.65 + (height - 1.5) * 0.25, 0, 1) : 0;
+    // Every wave has a barrel: it is what a ride builds up to.
+    const barrel = last ? 1 : clamp(0.65 + (height - 1.5) * 0.25, 0, 1);
     out.push({ index: i, height, peel, duration: last ? 25 : i === 0 ? 19.5 : rng.range(16.5, 19), barrel, open: i === 0 ? OPEN_FIRST : OPEN, last });
   }
   return out;
@@ -80,6 +82,8 @@ export interface WaveState {
   lead: number;
   /** 0..1 hollowness now. */
   hollow: number;
+  /** The barrel is about to open or opening, so a tuck now drops back into it. */
+  calling: boolean;
   /** z of the crest at the breaking point. Positive while the wave is still approaching. */
   z0: number;
   /** Seconds since takeoff opened (negative while approaching). */
@@ -92,7 +96,7 @@ export interface WaveState {
   flow: number;
 }
 
-export const newWaveState = (): WaveState => ({ h: 1.6, sb: -9, lead: 0, hollow: 0, z0: 40, t: -9, p: 0, x0: 0, flow: 0 });
+export const newWaveState = (): WaveState => ({ h: 1.6, sb: -9, lead: 0, hollow: 0, calling: false, z0: 40, t: -9, p: 0, x0: 0, flow: 0 });
 
 export const TAKEOFF_LEAD = 9;
 
@@ -111,7 +115,8 @@ export function evalWave(w: WaveSpec, t: number, approachSpeed: number, out: Wav
   out.p = p;
   out.h = w.height * FACE_SCALE * lerp(0.55, 1, grow) * fade;
   out.sb = out.x0 + breakPoint(w, t);
-  const inBarrel = smoothstep(w.open, w.open + 0.1, p) * (1 - smoothstep(w.open + 0.23, w.open + BARREL_SPAN, p));
+  const inBarrel = smoothstep(w.open, w.open + 0.1, p) * (1 - smoothstep(w.open + BARREL_HOLD, w.open + BARREL_SPAN, p));
+  out.calling = w.barrel > 0 && p > w.open - CALL_AHEAD && p < w.open + BARREL_HOLD - 0.05;
   out.hollow = clamp(0.25 + 0.75 * w.barrel * inBarrel, 0, 1);
   out.lead = 10 * inBarrel * (w.barrel > 0 ? 1 : 0);
   out.z0 = t < 0 ? -t * approachSpeed : 0;
