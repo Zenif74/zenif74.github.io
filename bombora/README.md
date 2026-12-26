@@ -1,6 +1,6 @@
 # BOMBORA: A Surfing Simulator
 
-A 3D surfing game for the browser, played on a keyboard or with two thumbs on an iPad. One sunny Miami-style beach, one board, eight waves in three minutes, best three count. It looks its best on a desktop GPU and steps down to a 30 fps tier for an iPad 9.
+A 3D surfing game for the browser, played on a keyboard or with two thumbs on an iPad. Five beaches full of people, one board, eight waves in three minutes, best three count. It looks its best on a desktop GPU and steps down to a 30 fps tier for an iPad 9.
 
 ![Riding](docs/screenshots/high-1280x800-ride.jpg)
 

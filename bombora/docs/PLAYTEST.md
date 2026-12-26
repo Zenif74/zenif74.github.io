@@ -777,3 +777,35 @@ BOMBORA session: Class, waves 3, grade B, falls 2, first air 14 s, first barrel 
 ## A test that lifted the wrong finger
 
 The Barrel lesson failed once in the browser with two thumbs: "You stood up inside", although the test player held Tuck. The game was right. When one of two fingers lifts, Chromium wants the list of fingers that lift, and the test passed the ones that stay. So letting go of Drop let go of Tuck. It had gone unseen because it takes a wave that needs steering inside the barrel. With the fix, the lesson passes on all 12 waves with thumbs.
+
+# Round 9: the first real player
+
+The first comments of a real person, after playing on an iPad. In short: it plays well, and the lessons are useful. Launching off the top is really hard, "like I don't have enough speed". Going under the wave should be emphasised more. The beach was meant to be big, crowded and loud, with people who see you. There should be several maps that rotate at random. The interface feels basic.
+
+## What was wrong
+
+| Comment | Cause | Change |
+|---|---|---|
+| Not enough speed to launch | A launch needed a speed and a place at the lip that a new player seldom had together | Launch works anywhere on the face while climbing. The board is carried to the lip, and speed decides the height |
+| Tuck is not special | Most waves had no barrel, the camera left the rider out of the picture, and the display stayed the same | A barrel on every wave, a call before it, Tuck brings the rider in, the camera sits close behind, and a large plate counts |
+| Mostly just ocean | The beach was 150 to 88 m away and nearly empty | 90 to 52 m away, the camera turned toward it, and 16 kinds of fans in five places |
+| One map | There was one | Five, in a shuffled order, laid out anew each time |
+| Basic interface | System font, grey plates, flat buttons | Drawn letters, logo, mascot, surfboard buttons, stickers, colours per beach |
+
+## Launching, measured
+
+`npx tsx tools/air-check.ts`: 400 tries each for six ways to try it, with and without a pump first, tapped or held, climbing or only pressing Launch. All 2,400 flew and landed.
+
+## Pacing, 60 seeds
+
+First air: 4 to 7 s in the median for every stand-in player who steers. First barrel: about 10 s for those who follow the prompts, 19 to 25 s for the clumsy one. In Class Mode more than one clumsy run in ten still sees no barrel. Doing nothing still earns a C.
+
+## Seen in pictures
+
+- The rider vanished behind the lip going in and coming out. The camera now goes in just before the lip closes, and does not go back in for 1.2 s after leaving.
+- Coral text on the new violet plates was at 4.2:1. The plates are darker now, and the test checks that colour too.
+- "Next beach" could show the same beach again when the address held one.
+
+## Not tested
+
+Nobody has played this round yet. Whether the crowd distracts from the prompts, and how five beaches run on a school iPad, need a real one.

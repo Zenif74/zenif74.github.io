@@ -4,6 +4,32 @@ What to change after a report from a real iPad is in [IPAD_TUNING.md](IPAD_TUNIN
 
 Measured again on 2026-12-23, after round 6, with `npm run perf:headless` and `npm run perf:gpu`, seed 1, autopilot riding, on a quiet computer. Calls, triangles and texture memory are the peak over a whole session, including barrels, airs and wipeouts. Texture memory is calculated from sizes and formats, and includes render targets and the canvas.
 
+## Round 9, five beaches
+
+`npm run perf:headless`, peak over a session that travels between beaches. `tests/unit/places.test.ts` lays out all five on every tier with three seeds, and fails if a beach alone takes half of the triangles.
+
+| Tier | Calls | Triangles | Texture MB |
+|---|---|---|---|
+| High | 20 / 150 | 212.1k / 400k | 27.3 / 256 |
+| Mid | 15 / 100 | 91.1k / 200k | 22.7 / 128 |
+| Low | 14 / 60 | 46.8k / 80k | 18.4 / 48 |
+| Potato | 14 / 40 | 30.2k / 40k | 12.4 / 32 |
+
+The peak depends on which beaches came up. Over 60 layouts of each, the fullest beach has at most 2.8k triangles more than the emptiest on potato, 4.3k on low, 6k on mid and 7.3k on high, so every session stays inside the budget.
+
+Real GPU, low at 1080×810 and 2x with thumb buttons, processor ms per frame of the 33.3 there are, one run:
+
+| Scene | Round 6 | Round 9 |
+|---|---|---|
+| Title | 3.1 | 5.7 |
+| Ride | 3.8 | 3.7 |
+| Barrel | 3.0 | 3.6 |
+| Air | 2.6 | 3.3 |
+| Wipeout | 2.5 | 3.3 |
+| Results | 2.6 | 4.7 |
+
+Riding costs what it did. The title and the results cost more because their logo, mascot and bars move. If a school iPad stutters there, stop the logo on low as it already is on potato, at the end of `styles.css`. JavaScript is 212 kB gzipped.
+
 ## Round 6, with thumb buttons showing
 
 `npm run perf:headless` now opens low, mid and potato as a touch screen and fails unless all six buttons are visible.

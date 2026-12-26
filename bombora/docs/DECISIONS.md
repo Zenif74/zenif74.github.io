@@ -124,6 +124,20 @@ In the order they were made. Those up to the row about the live site are from 20
 | The assist and the autopilot leave no session line | Mark them | The kit is about people |
 | `npm run doctor` prints what to type and changes nothing (round 8) | Install the missing libraries itself | It would write into Playwright's folder or ask for administrator rights, and both are for a person to decide |
 | The device report is in the settings from the title, and not from a paused ride | Everywhere | It starts a ride of its own and would throw the paused one away |
+| Launching needs one key and any upward line (round 9) | Teach the old timing better | A real player called it really hard to do. Speed and height now decide how high it goes, not whether it goes |
+| A barrel on every wave, and Tuck brings the rider to it | Barrels on hollow waves only | The same player wanted this move emphasised more. It cannot be, on waves that have none |
+| Inside the barrel the camera sits close behind the rider | First person, as before | The player should see themselves under the wave. The old view showed an empty tube |
+| Five invented places with their own light, water, crowd and skyline, in one mesh and one instanced sheet of cards | Five scenes with their own materials | Two draw calls everywhere, and nothing to load on arrival. A place takes 5 to 35 ms to build, hidden behind the cut between waves |
+| Places come from a shuffled bag | A random pick each time | A random pick repeats itself. The bag shows all five before any comes back |
+| The order is random even with a wave code | Tie it to the code | The code decides the waves and so the score. The beach is only a backdrop |
+| The wave stays the same in all places | Different physics per beach | Lessons, grades and friends' codes keep their meaning |
+| The beach is 90 to 52 m away, before 150 to 88 m | Bigger props far away | Faces and waving arms have to be seen |
+| The camera looks a little toward the shore, and more in the air | Straight down the line | The crowd is the backdrop of the trick |
+| Crowd noise follows the same number as the jumping | Separate cues | One value, `env.cheer`, cannot disagree with itself |
+| A drawn typeface of 79 letters, 7.4 kB, for names, numbers and buttons | A free font | No download and no license, and it matches the logo. Sentences stay in the rounded face of the device, which reads better when small |
+| Buttons are surfboards, callouts are stickers, and two colours change per beach | One neutral style | It was called basic, and rightly |
+| Movement in the interface uses transform and opacity only. On potato the logo and mascot stand still | Animate everything | Those two properties do not lay out the page again |
+| Violet plates at 87% | The old teal-black | They go with all five beaches, and coral text stays at 4.5:1 over white foam |
 
 ## Cut
 

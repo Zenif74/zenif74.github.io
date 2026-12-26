@@ -6,4 +6,6 @@ Runtime library: [three.js](https://threejs.org), MIT license, bundled in the bu
 
 Development tools, not shipped: Vite, TypeScript, Vitest, Playwright, tsx.
 
-Bombora Beach is a fictional place.
+The typeface, logo, mascot, icons, fans, banners and signs were drawn for this game: `tools/font.ts`, `tools/art.ts`, `tools/icons.ts` and `src/ui/art.ts` make them.
+
+Bombora Beach, Flamingo Beach, Neon Strip, Volcano Cove, Carnival Pier and Penguin Point are fictional places.

@@ -1,11 +1,16 @@
 # Status
 
-**v1.1.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy and a kit for the first real players (round 8).** Updated 2026-12-24. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
+**v1.2.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy, a kit for the first real players (round 8), and five beaches, an easier launch, a barrel on every wave and a new look (round 9).** Updated 2026-12-24. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
 
 The live copy at https://zenif74.github.io/bombora/ is built from this source on every push to `bombora-v1`, and the push fails if the live files differ. `npm run check:live` says the same from here.
 
 ## Works
 
+- Five beaches that take turns in a random order: Flamingo Beach, Neon Strip, Volcano Cove, Carnival Pier and Penguin Point. Each is laid out anew on every visit. A new one comes with every wave in Class Mode, with every second wave in the long session, and on every restart. N or "Next beach" on the title changes it by hand
+- A crowd that sees the rider: fans, lifeguards, dancers and penguins stand idle while nothing happens, and jump and shout for an air, a clean lip or a barrel
+- One key launches from anywhere on the face, and a harder climb goes higher
+- Every wave has a barrel. "Hold! Barrel opening" calls it, holding Tuck gets the rider in, and inside a large plate counts seconds, points and depth
+- A look of its own: a drawn alphabet, logo, mascot, icons and buttons, all made by code in this repository
 - Playable on a touch screen alone: thumb buttons, touch prompts, a number pad for codes, pause and sound buttons, and no accidental zoom or scroll
 - Full keyboard run: title, drop in, carve, pump, air, barrel, clean exit or wipeout, results, restart
 - Three minutes and eight waves with Enter, or Class Mode with C: three waves in about 60 seconds
@@ -13,7 +18,7 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - A device report, two taps from the title: a measured ten-second ride and one line to copy, with a verdict on how even the frames were. Nothing is sent
 - One key to start and one to restart. The first visit shows one extra screen of 13 words
 - Playable with the sound off, which is how a new save starts
-- First air after about 4 s and first barrel after about 13 s for a player who follows the prompts
+- First air after about 4 s and first barrel after about 10 s for a player who follows the prompts
 - A clear middle of the screen: on iPad sizes the HUD covers the rider in under 1% of moments, and no readout covers another (`npm run hud:audit`)
 - Points for risk, and a cost for falling in the barrel: clean lips, late drops, depth in the barrel, barrel exits, close calls, and mixing moves
 - One prompt at a time, pump timing beside the rider, a reason for every wipeout and every failed launch
@@ -30,20 +35,20 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - **Frame rate on a real iPad, and Safari at all.** The browser suite passes in Playwright's WebKit, which is Safari's engine and not Safari. Budgets pass in software rendering, and on a desktop low does about the same work per frame as v1. Checklist in the README.
 - **Touch on real glass.** Tested with emulated fingers in Chromium and WebKit. Thumb reach, button size, edge swipes and how Safari handles the gestures need a real iPad.
 - **Offline from a real Home Screen.** It works in Safari's engine on a desktop, updates and damaged copies included. The icon, full screen, a start with Wi-Fi off and how long iPadOS keeps the copy need a real iPad. Five steps in the [README](../README.md#ipad-home-screen-checklist).
-- **The sound mix.** Tests check starting, pausing and errors. Nobody has listened to it.
+- **The sound mix.** Tests check starting, pausing and errors. Nobody has listened to it, the new crowd included.
 - **How a real teenager reacts.** Difficulty, grades, lessons and prompts were tuned with an autopilot, a beginner bot, a bot that follows the prompts and a bot that takes risks. None of them gets bored, distracted or annoyed.
 - **How the controls feel.** Software rendering cannot show input delay.
 - **How the motion looks.** Landing punch, score pops and prompts were judged from still frames and code.
 
 ## Known issues
 
-- Wave codes from before 2026-12-23 give different waves now. Bests saved in a browser before then were earned under the old scoring.
+- Wave codes from before 2026-12-25 give different waves now, because every wave has a barrel. Bests saved before then were earned under the old scoring.
 - Pumping while tucked takes a second finger, or a quick hop off Tuck. The game allows 0.6 s without it, and now says so.
 - A slow reader, 0.6 s, gets the first air at about 12 s, not 4 s.
 - The clumsy bot that reads nothing still passes Barrel first time on 7 of 12 waves, because it never tucks on the other five. One that heeds the coach passes all 12.
 - Eight waves without a fall take about two and a half minutes, so a clean session ends before its clock does. The results now say how many seconds were left.
 - On a phone-sized screen the results are taller than the screen, so Go again is below the fold until the player scrolls.
-- The rider is hard to see behind the lip, where only a dark shape shows. That is about 3% of measured moments on high and mid.
+- On the way into and out of the barrel the lip crosses the lens for about a fifth of a second, and only a dark shape of the rider shows.
 - `?webgpu=1` does nothing. See Decisions.
 
 ## Next
