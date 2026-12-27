@@ -1,5 +1,6 @@
 # Puts this branch online: the hub, and every game that is a folder here. It runs on each push to master, and BOMBORA's own
 # workflow (.github/workflows/publish.yml on the branch bombora-v1) starts it after it has put a new build in bombora/.
+# Rookify is the one game that is built here: its source is in apps/rookify/, and its pages exist only in the finished site.
 # Port Valor is not part of it. It has its own repository, its own Pages site and its own address.
 name: Pages
 
@@ -34,10 +35,22 @@ jobs:
             test -s "$f" || { echo "::error::$f is missing"; exit 1; }
           done
           test ! -e port-valor || { echo "::error::port-valor/ belongs to its own repository"; exit 1; }
+          test ! -e rookify || { echo "::error::rookify/ is built from apps/rookify/, so it must not be a folder here"; exit 1; }
+      - name: Build Rookify for its address, /rookify/
+        working-directory: apps/rookify
+        env:
+          BASE_PATH: /rookify/
+        run: npm ci && npm run typecheck && npm test && npm run build
+      - name: Put the site together
+        run: |
+          mkdir "$RUNNER_TEMP/site" && git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/apps"
+          cp -R apps/rookify/dist "$RUNNER_TEMP/site/rookify"
+          git rev-parse HEAD > "$RUNNER_TEMP/site/rookify/VERSION"
+          for f in js wasm; do test -s "$RUNNER_TEMP/site/rookify/engine/stockfish-19-lite-single.$f" || { echo "::error::Rookify's engine is missing"; exit 1; }; done
       - name: Every link and file reference leads somewhere, Port Valor's too
-        run: node tools/check-site.mjs --self-test
+        run: node tools/check-site.mjs --self-test --root "$RUNNER_TEMP/site"
       - uses: actions/configure-pages@v6
-      - run: mkdir "$RUNNER_TEMP/site" && git archive HEAD | tar -x -C "$RUNNER_TEMP/site" && rm -rf "$RUNNER_TEMP/site/.github"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
@@ -65,7 +78,7 @@ jobs:
         with:
           ref: master
           persist-credentials: false
-      - name: The live hub and BOMBORA are these files, and Port Valor still answers
+      - name: The live hub and its games are these files, and Port Valor still answers
         run: |
           live=https://zenif74.github.io
           for try in $(seq 1 30); do
@@ -73,6 +86,7 @@ jobs:
             for f in index.html app.js games.js styles.css bombora/VERSION bombora/index.html bombora/sw.js offday/index.html offday/VERSION; do
               curl -fsS "$live/$f?check=$RANDOM$try" -o /tmp/got && cmp -s /tmp/got "$f" || bad="$bad $f"
             done
+            test "$(curl -fsS "$live/rookify/VERSION?check=$RANDOM$try")" = "$(git rev-parse HEAD)" || bad="$bad rookify/VERSION"
             curl -fsS -o /dev/null "$live/port-valor/?check=$RANDOM$try" || bad="$bad port-valor/"
             test -z "$bad" && { echo "Live: $(cat bombora/VERSION)"; exit 0; }
             echo "Not yet:$bad"; sleep 15

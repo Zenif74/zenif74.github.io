@@ -1,0 +1,36 @@
+# Checks a pull request that touches Rookify. Nothing is put online here: pages.yml does that after the merge.
+name: Rookify
+
+on:
+  pull_request:
+    paths: ['apps/rookify/**', '.github/workflows/rookify.yml', '.github/workflows/pages.yml', 'games.js']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rookify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Types, unit tests and the build
+        working-directory: apps/rookify
+        run: npm ci && npm run typecheck && npm test && npm run build
+      - name: The site with Rookify in it has no dead links
+        run: |
+          mkdir "$RUNNER_TEMP/site" && git archive HEAD | tar -x -C "$RUNNER_TEMP/site" && rm -rf "$RUNNER_TEMP/site/.github" "$RUNNER_TEMP/site/apps"
+          cp -R apps/rookify/dist "$RUNNER_TEMP/site/rookify"
+          node tools/check-site.mjs --root "$RUNNER_TEMP/site"
+      - name: Real games in a browser
+        working-directory: apps/rookify
+        run: npx playwright install --with-deps chromium && npm run e2e
