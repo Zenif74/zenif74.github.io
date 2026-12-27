@@ -12,4 +12,4 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: npm ci && npm run build && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: ${{ matrix.browser == 'webkit' && 'WK=1' || '' }} LIVE=1 npx playwright test e2e/live.spec.ts --browser=${{ matrix.browser }} --trace off
+      - run: ${{ matrix.browser == 'webkit' && 'WK=1' || '' }} SITE=https://zenif74.github.io/rookify/ LIVE=1 npx playwright test e2e/live.spec.ts --browser=${{ matrix.browser }} --trace off
