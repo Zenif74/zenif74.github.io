@@ -1,0 +1,18 @@
+name: Relay probe
+on:
+  push:
+    branches: [claude/rookify-relay-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: cd apps/rookify && npm ci && node scripts/probe-relays.mjs wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://relay.nostr.net wss://nostr.data.haus wss://relay.snort.social wss://relay.ditto.pub wss://nostr-pub.wellorder.net wss://bucket.coracle.social wss://nostr.sathoarder.com wss://relay.mostro.network wss://yabu.me wss://nostr.chaima.info wss://relay.minibolt.info wss://nostr.azzamo.net wss://relay.angor.io wss://nostrelay.circum.space wss://relay.fundstr.me wss://fanfares.nostr1.com wss://nostr.hifish.org
