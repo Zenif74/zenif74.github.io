@@ -80,9 +80,10 @@ The target is an older iPad in Safari with Low Power Mode on.
 | **Stockfish 19 lite, single-threaded** | The threaded builds need `SharedArrayBuffer`, which needs headers that GitHub Pages cannot send. This build needs none, and runs on iOS 16 and later. |
 | **The engine is in a Web Worker** | The page stays responsive while the engine thinks. A test measures it: no gap on the main thread may reach 150 ms during a reply. |
 | **Short searches** | At most 0.9 seconds for a move and 0.26 seconds for a position in a review, so the processor can rest. |
-| **Lazy loading** | The first screen needs about 87 kB of script (32 kB gzipped). The engine (1.8 MB) is fetched on the Computer page or for a review, PeerJS on the Friend page, the coach with the review. The build fails above 200 kB. |
+| **Lazy loading** | The first screen needs about 89 kB of script (33 kB gzipped). The engine (1.8 MB) is fetched on the Computer page or for a review, PeerJS on the Friend page, the coach with the review. The build fails above 200 kB. |
 | **Preact in place of React** | The same components for a fraction of the script to download and parse. |
 | **Reduced motion** | On iOS, Low Power Mode can also ask for reduced motion. Pieces then appear on their squares at once. Nothing in the game waits for an animation to end, so it plays the same when Safari skips one. |
+| **Dark by default** | A dark page is easier on the eyes at night. The theme is a set of CSS variables, applied before the first paint, so nothing flashes and nothing is downloaded twice. The sun and moon button switches it, and Settings can follow the device. |
 | **Few GPU layers** | No blur, no filters and no `will-change` in our styles. Lightsquare gives a layer to the squares and to the piece being dragged. |
 | **A sleeping page** | iOS can stop a worker or a connection in the background. The engine has a watchdog and starts again, and a room reconnects when the page is shown. |
 | **Safe storage** | If Safari refuses to save, for example with a full disk, the game goes on without saving. |

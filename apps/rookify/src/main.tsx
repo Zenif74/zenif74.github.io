@@ -1,6 +1,8 @@
 import { Component, render, type ComponentChildren, type ComponentType } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { RookyFace } from "./ui/Rooky.tsx";
+import { Icon } from "./ui/Icon.tsx";
+import { setTheme, useTheme } from "./ui/theme.ts";
 import { useRoute } from "./ui/router.ts";
 import { Home } from "./pages/Home.tsx";
 import "./style.css";
@@ -28,13 +30,15 @@ class Safe extends Component<{ children: ComponentChildren }, { broken: boolean 
 }
 
 function App() {
-  const [name, arg] = useRoute(), known = name && Object.hasOwn(pages, name) ? (name as Name) : null, key = `${known} ${arg}`;
+  const [name, arg] = useRoute(), known = name && Object.hasOwn(pages, name) ? (name as Name) : null, key = `${known} ${arg}`, { now } = useTheme();
   return (
     <>
       <header class="top">
         <a class="logo" href="#/" aria-label="Rookify, home"><RookyFace size={34} />Rookify</a>
+        <button type="button" class="theme" onClick={() => setTheme(now === "dark" ? "light" : "dark")} aria-label={now === "dark" ? "Switch to light mode" : "Switch to dark mode"}><Icon name={now === "dark" ? "sun" : "moon"} size={22} /></button>
         <nav aria-label="Main">
-          {([["computer", "Computer"], ["friend", "Friend"], ["practice", "Practice"], ["settings", "Settings"]] as const).map(([n, label]) => <a key={n} href={`#/${n}`} aria-current={known === n ? "page" : undefined}>{label}</a>)}
+          <a class="only-phone" href="#/" aria-current={known ? undefined : "page"}><Icon name="home" />Home</a>
+          {([["computer", "Computer"], ["friend", "Friend"], ["practice", "Practice"], ["settings", "Settings"]] as const).map(([n, label]) => <a key={n} href={`#/${n}`} aria-current={known === n ? "page" : undefined}><Icon name={n} />{label}</a>)}
         </nav>
       </header>
       <Safe key={key}>{known ? <Page key={key} name={known} arg={arg} /> : <Home />}</Safe>

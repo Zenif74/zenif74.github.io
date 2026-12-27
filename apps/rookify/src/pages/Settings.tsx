@@ -1,10 +1,11 @@
 import { useState } from "preact/hooks";
 import { isRelayUrl, savedRelay, saveRelay, type Relay } from "../net/config.ts";
+import { setTheme, useTheme } from "../ui/theme.ts";
 import { eraseAll } from "../core/store.ts";
 import { Confirm } from "../ui/Confirm.tsx";
 
 export default function Settings() {
-  const [r, setR] = useState(() => savedRelay() ?? ({ urls: "", username: "", credential: "" } as Relay)), [note, setNote] = useState(""), [erased, setErased] = useState(false);
+  const [r, setR] = useState(() => savedRelay() ?? ({ urls: "", username: "", credential: "" } as Relay)), [note, setNote] = useState(""), [erased, setErased] = useState(false), theme = useTheme();
   const props = (key: keyof Relay, hint = "") => ({ value: r[key], placeholder: hint, autocomplete: "off", autocapitalize: "off" as const, spellcheck: false, onInput: (e: { currentTarget: HTMLInputElement }) => { setR({ ...r, [key]: e.currentTarget.value.trim() }); setNote(""); } });
   const store = () => {
     if (!r.urls) { saveRelay(null); setNote("Relay removed."); }
@@ -14,6 +15,10 @@ export default function Settings() {
   return (
     <main class="setup">
       <h1>Settings</h1>
+      <fieldset class="colors">
+        <legend>Appearance</legend>
+        {([["dark", "Dark"], ["light", "Light"], ["auto", "Match my device"]] as const).map(([v, name]) => <label key={v}><input type="radio" name="theme" checked={theme.choice === v} onChange={() => setTheme(v)} /><span>{name}</span></label>)}
+      </fieldset>
       <h2>Relay for strict networks</h2>
       <p>Friend games run directly between two browsers. If a school or office network blocks that, a relay (TURN server) can pass the moves along. It is enough when one of you adds it. Some providers have a free plan, for example Metered.</p>
       <form onSubmit={(e) => { e.preventDefault(); store(); }}>

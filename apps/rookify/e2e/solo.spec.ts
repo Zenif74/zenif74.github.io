@@ -93,3 +93,17 @@ test("practice opens with the player's own mistakes", async ({ page }) => {
   await page.getByRole("button", { name: "Next puzzle" }).click();
   await expect(page.locator(".steps .done")).toHaveCount(1);
 });
+
+test("dark by default, and the choice of light survives a reload", async ({ page }) => {
+  await page.goto("./");
+  const html = page.locator("html"), background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  const dark = await background();
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  expect(await background()).not.toBe(dark);
+  await page.reload(); await expect(html).toHaveAttribute("data-theme", "light");
+  await page.goto("./#/settings"); await page.getByText("Match my device").click();
+  await page.emulateMedia({ colorScheme: "dark" }); await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" }); await expect(html).toHaveAttribute("data-theme", "light");
+});
