@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BEELINE</title>
+<meta name="description" content="Fly a bee from flower to flower before the petals fall. One tap, one round, three minutes.">
+<meta name="theme-color" content="#79c267">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2379c267'/%3E%3Cellipse cx='16' cy='17' rx='11' ry='8' fill='%23ffc61a'/%3E%3Cpath d='M13 10v14M19 10v14' stroke='%2327183f' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+<canvas id="game" aria-label="Beeline game. Tap to fly to the next flower."></canvas>
+
+<div id="hud">
+  <div class="pill" id="score" aria-label="Score">0</div>
+  <div class="pill" id="bees" role="img" aria-label="3 bees left"><i></i><i></i><i></i></div>
+  <div id="day" aria-hidden="true"><div id="sun"></div></div>
+  <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button type="button" id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div>
+
+<div id="start" class="over">
+  <h1><svg viewBox="-14 -14 582 128" role="img" aria-label="BEELINE"><path d="M0 0V100H30a26 26 0 0 0 0-52H0M30 48a24 24 0 0 0 0-48H0M146 0H98V100H146M98 50H138M236 0H188V100H236M188 50H228M278 0V100H324M362 0V100M406 100V0L462 100V0M554 0H506V100H554M506 50H546"/></svg></h1>
+  <p class="say">Tap to start, then tap to fly to the next flower</p>
+  <a class="hub" href="../">All games</a>
+</div>
+
+<div id="paused" class="over">
+  <p class="say">Paused. Tap to keep flying</p>
+  <a class="hub" href="../">All games</a>
+</div>
+
+<div id="end" class="over" role="dialog" aria-labelledby="why">
+  <div class="card">
+    <h2 id="why"></h2>
+    <p id="final"></p>
+    <p id="best"></p>
+    <button type="button" id="again">Play again</button>
+    <a class="hub" href="../">All games</a>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
