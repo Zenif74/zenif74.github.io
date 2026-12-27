@@ -30,7 +30,7 @@ jobs:
           node-version: 22
       - name: The whole site is here, and nothing covers Port Valor's address
         run: |
-          for f in index.html app.js games.js styles.css bombora/index.html bombora/VERSION bombora/sw.js bombora/cover.jpg; do
+          for f in index.html app.js games.js styles.css bombora/index.html bombora/VERSION bombora/sw.js bombora/cover.jpg offday/index.html offday/cover.jpg offday/VERSION; do
             test -s "$f" || { echo "::error::$f is missing"; exit 1; }
           done
           test ! -e port-valor || { echo "::error::port-valor/ belongs to its own repository"; exit 1; }
@@ -70,7 +70,7 @@ jobs:
           live=https://zenif74.github.io
           for try in $(seq 1 30); do
             bad=
-            for f in index.html app.js games.js styles.css bombora/VERSION bombora/index.html bombora/sw.js; do
+            for f in index.html app.js games.js styles.css bombora/VERSION bombora/index.html bombora/sw.js offday/index.html offday/VERSION; do
               curl -fsS "$live/$f?check=$RANDOM$try" -o /tmp/got && cmp -s /tmp/got "$f" || bad="$bad $f"
             done
             curl -fsS -o /dev/null "$live/port-valor/?check=$RANDOM$try" || bad="$bad port-valor/"

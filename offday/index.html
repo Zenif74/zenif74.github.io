@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a78ea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="offday">
+  <meta name="description" content="An arcade skate park for a day off school. Keyboard or touch.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/bagel-fat-one-kWt3xej3.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/familjen-grotesk-DnQxSd1e.woff2">
+  <title>offday</title>
+  <script type="module" crossorigin src="./assets/index-BTk5oCia.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DcGvUNJ4.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="view" aria-label="The skate park"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="pad"><div id="stick" hidden><i></i></div><div id="flick" hidden></div></div>
+
+    <p id="say" class="unseen" role="status"></p>
+
+    <section id="hud" hidden aria-label="Game">
+      <div id="scores">
+        <p id="best">Best <b>0</b></p>
+        <p id="jam" hidden><b id="clock">1:15</b><span id="leader"></span></p>
+      </div>
+      <nav id="tools" aria-label="Game controls">
+        <button id="b-jam" class="btn go" hidden>Start Trick Jam</button>
+        <button id="b-emote" class="tool" aria-label="Emotes" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button>
+        <button id="b-mark" class="tool" aria-label="Set session marker"><svg viewBox="0 0 24 24"><path d="M6 21V4l12 4-12 5"/></svg></button>
+        <button id="b-back" class="tool" aria-label="Go back to marker"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button id="b-menu" class="tool" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </nav>
+      <ol id="feed" aria-label="Trick feed"></ol>
+      <div id="wheel" hidden role="group" aria-label="Emotes"></div>
+      <div id="combo" hidden><p id="tricks"></p><p id="sum"><b id="pts"></b><span id="mult"></span></p></div>
+      <p id="call" aria-hidden="true"></p>
+      <div id="balance" hidden aria-hidden="true"><i></i></div>
+      <div id="legend"></div>
+      <aside id="coach" hidden aria-label="Lesson">
+        <p id="coach-text" aria-live="polite"></p>
+        <div><span id="coach-dots" aria-hidden="true"></span><button id="coach-again" class="link" hidden>Back to the rail</button><button id="coach-skip" class="link">Skip lesson</button></div>
+      </aside>
+      <p id="count" aria-live="assertive" hidden></p>
+      <p id="net" role="status" hidden></p>
+    </section>
+
+    <div id="earned" role="status" hidden><p id="earned-text"></p><button id="earned-wear" class="btn">Wear it</button></div>
+
+    <section id="menu" aria-label="Start">
+      <h1>offday</h1>
+      <form id="pass" autocomplete="off">
+        <h2>Hall pass</h2>
+        <label class="line">Name <input id="name" maxlength="12" spellcheck="false" autocapitalize="words" enterkeyhint="done"></label>
+        <fieldset id="looks"><legend>Outfit</legend></fieldset>
+        <div class="acts">
+          <button type="button" id="m-solo" class="btn go" disabled>Skate solo</button>
+          <button type="button" id="m-make" class="btn" disabled>Make a room</button>
+          <button type="button" id="m-locker" class="btn plain">Locker</button>
+        </div>
+        <div class="join" id="m-rooms">
+          <label for="code">Room code</label>
+          <input id="code" placeholder="Room code" maxlength="6" spellcheck="false" autocapitalize="characters" autocorrect="off" enterkeyhint="go">
+          <button id="m-join" class="btn" disabled>Join</button>
+        </div>
+        <p id="m-solo-only" hidden>Rooms with friends aren’t open on this site yet.</p>
+        <p id="m-error" role="alert"></p>
+      </form>
+    </section>
+
+    <dialog id="pause" aria-labelledby="pause-title">
+      <h2 id="pause-title">Taking a break</h2>
+      <div id="room-card" hidden>
+        <p>Room <b id="room-code"></b><span id="room-count"></span></p>
+        <button id="p-copy" class="btn">Copy invite link</button>
+      </div>
+      <div class="acts">
+        <button id="p-resume" class="btn go">Keep skating</button>
+        <button id="p-locker" class="btn">Locker</button>
+        <button id="p-lesson" class="btn">Replay lesson</button>
+        <button id="p-leave" class="btn">Leave</button>
+      </div>
+      <div class="opts">
+        <button id="p-sound" aria-pressed="true">Sound</button>
+        <button id="p-music" aria-pressed="true">Music</button>
+        <button id="p-quality">Graphics: Low</button>
+      </div>
+      <h3>Tricks</h3>
+      <table id="book"><tbody></tbody></table>
+    </dialog>
+
+    <dialog id="locker" aria-labelledby="locker-title">
+      <header><h2 id="locker-title">Locker</h2><p id="locker-count"></p><button id="l-close" class="btn go">Done</button></header>
+      <p id="locker-about">Earn these by skating. Everyone in your room sees what you wear.</p>
+      <div id="locker-slots"></div>
+    </dialog>
+
+    <section id="report" hidden aria-label="Trick Jam results">
+      <h2 id="report-title" tabindex="-1">Report card</h2>
+      <p id="replay-line"></p>
+      <ol id="rows"></ol>
+      <div class="acts"><button id="r-again" class="btn go" hidden>Start another jam</button><button id="r-close" class="btn">Keep skating</button></div>
+    </section>
+  </main>
+</body>
+</html>
