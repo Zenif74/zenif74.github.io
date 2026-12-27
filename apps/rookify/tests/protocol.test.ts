@@ -37,9 +37,9 @@ describe("the host's rules", () => {
 
 describe("messages from the other browser", () => {
   it("are thrown away unless they have the right shape", () => {
-    for (const x of [null, 1, "hello", [], {}, { t: "hello", seat: "x" }, { t: "do", action: { t: "move", game: 1, ply: 0, uci: "e2e4; drop" } }, { t: "do", action: { t: "resign", game: -1 } }]) expect(readToHost(x)).toBeNull();
-    expect(readToHost({ t: "do", action: { t: "move", game: 1, ply: 0, uci: "e2e4", extra: 1 } })).toEqual({ t: "do", action: { t: "move", game: 1, ply: 0, uci: "e2e4" } });
-    expect(readToGuest({ t: "state", state: { ...newRoom("ABC234", "w"), moves: ["e2e5"] } })).toBeNull();
+    for (const x of [null, 1, "hello", [], {}, { t: "hello", seat: "x" }, { t: "do", n: 1, action: { t: "move", game: 1, ply: 0, uci: "e2e4; drop" } }, { t: "do", n: 1, action: { t: "resign", game: -1 } }, { t: "do", action: { t: "resign", game: 1 } }, { t: "ping" }]) expect(readToHost(x)).toBeNull();
+    expect(readToHost({ t: "do", n: 4, action: { t: "move", game: 1, ply: 0, uci: "e2e4", extra: 1 } })).toEqual({ t: "do", n: 4, action: { t: "move", game: 1, ply: 0, uci: "e2e4" } });
+    expect(readToGuest({ t: "state", seq: 1, ack: 0, state: { ...newRoom("ABC234", "w"), moves: ["e2e5"] } })).toBeNull();
     const good = run(newRoom("ABC234", "b"), ["e2e4", "c7c5"]);
     expect(readState(JSON.parse(JSON.stringify(good)))).toEqual(good);
   });

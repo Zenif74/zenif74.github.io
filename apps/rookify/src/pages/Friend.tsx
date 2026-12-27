@@ -126,15 +126,15 @@ function LinkNote({ link, role, code, retry }: { link: Link; role: "host" | "gue
     case "joining": return wait(`Calling room ${code}`);
     case "away": return <div class="notice" role="status"><p>{role === "host" ? "Your friend lost the connection. The game is saved, and they can come back with the same link." : "The connection dropped. The game is saved and we keep trying to reach your friend. Their page has to be open."}</p>{again}</div>;
     case "missing": return <div class="notice" role="status"><p>Nobody has room {code} open right now. Ask your friend to open their Rookify page and leave it on screen. We keep trying.</p>{again}</div>;
-    case "offline": return <div class="notice" role="alert"><p>We cannot reach the service that connects players. Check your internet connection. Some school and office networks block it, and a phone hotspot usually works.</p>{again}</div>;
+    case "offline": return <div class="notice" role="alert"><p>We cannot reach any of the services that connect players. Check your internet connection. If other websites work, this network blocks them, and a phone hotspot usually helps.</p>{again}</div>;
     case "full": return <div class="notice" role="alert"><p>Someone else already has the second seat in this room. Ask your friend for a new link.</p></div>;
     case "invalid": return <div class="notice" role="alert"><p>Your friend's page sent a game that breaks the rules, so we stopped. Reload both pages, or open a new room.</p></div>;
-    case "unsupported": return <div class="notice" role="alert"><p>This browser cannot connect directly to another player. Update it, or open the link in Safari or Chrome.</p></div>;
+    case "unsupported": return <div class="notice" role="alert"><p>This browser cannot connect directly to another player, and our backup connection is out of reach. Check your internet connection, or open the link in Safari or Chrome.</p></div>;
     case "blocked": return (
       <div class="notice" role="alert">
-        <h2>This network blocks direct games</h2>
-        <p>You and your friend found each other, but one of your networks does not allow a direct connection. School and office Wi-Fi often does this.</p>
-        <ul><li>Switch one of you to a phone hotspot or home Wi-Fi.</li><li>Turn off a VPN if you use one.</li><li>Or <a href="#/settings">add a relay server</a>, which passes the moves along.</li></ul>
+        <h2>This network blocks friend games</h2>
+        <p>You and your friend found each other, but one of your networks does not allow a direct connection, and our backup connection is out of reach too.</p>
+        <ul><li>Switch one of you to a phone hotspot or home Wi-Fi.</li><li>Turn off a VPN if you use one.</li><li>Or <a href="#/settings">add a relay server</a> of your own.</li></ul>
         {again} <a class="button plain" href="#/computer">Play the computer</a>
       </div>
     );

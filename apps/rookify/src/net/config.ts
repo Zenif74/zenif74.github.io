@@ -4,7 +4,7 @@ import { load, save } from "../core/store.ts";
  * How friends find each other. `public/config.json` sets it for everyone who opens the site; the Settings page can add a
  * relay (TURN) for one device. A password in config.json is public, so only put one there that you can throw away.
  */
-export interface NetConfig { peerServer: { host: string; port?: number; path?: string; secure?: boolean } | null; iceServers: RTCIceServer[] }
+export interface NetConfig { peerServer: { host: string; port?: number; path?: string; secure?: boolean } | null; iceServers: RTCIceServer[]; relays: string[] | null }
 export interface Relay { urls: string; username: string; credential: string }
 
 export const savedRelay = () => load<Relay | null>("relay", null);
@@ -18,5 +18,6 @@ export async function netConfig(): Promise<NetConfig> {
     if (r.ok) site = (await r.json()) as Partial<NetConfig>;
   } catch { /* The defaults work without it. */ }
   const mine = savedRelay();
-  return { peerServer: site.peerServer ?? null, iceServers: [...(Array.isArray(site.iceServers) ? site.iceServers : []), ...(mine ? [mine] : [])] };
+  const relays = Array.isArray(site.relays) ? site.relays.filter((u) => typeof u === "string" && /^wss?:\/\//.test(u)) : null;
+  return { relays, peerServer: site.peerServer ?? null, iceServers: [...(Array.isArray(site.iceServers) ? site.iceServers : []), ...(mine ? [mine] : [])] };
 }

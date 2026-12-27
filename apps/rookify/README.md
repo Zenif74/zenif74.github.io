@@ -38,7 +38,7 @@ To move Rookify to a repository of its own named `rookify`, copy this folder to 
 | --- | --- |
 | `src/core` | Rules (chess.js), the Stockfish worker, levels, puzzles, storage |
 | `src/coach` | The review, the motifs it can name, mistake patterns, Rooky's voice |
-| `src/net` | Rooms: `protocol.ts` has the rules and no network, `room.ts` has PeerJS |
+| `src/net` | Rooms: `protocol.ts` has the rules and no network, `room.ts` keeps two players together over PeerJS and `relay.ts` |
 | `src/ui`, `src/pages` | Preact components, with the Lightsquare board in `ui/Board.tsx` |
 | `scripts` | Copies the engine, checks the size, mines puzzles |
 
@@ -54,20 +54,22 @@ To move Rookify to a repository of its own named `rookify`, copy this folder to 
 
 The player who opens the room is the host. The host's browser keeps the only true state and checks every request with chess.js: illegal moves, moves out of turn and repeated messages are refused. The guest checks what it receives as well.
 
-- **Finding each other.** PeerJS Cloud introduces the two browsers. After that the moves go over a direct WebRTC channel.
+- **Direct connection.** PeerJS Cloud introduces the two browsers. After that the moves go over a direct WebRTC channel.
+- **Backup connection.** Many school, office and hotel networks block that. So the same room is also open on six public Nostr relays, reached as ordinary encrypted web traffic (WebSocket on port 443). If the direct connection fails or drops, the game goes on there without anyone doing anything, and the room code stays the same. Every message goes to all six, so one working relay is enough. The messages are of a kind that relays pass on and do not store.
+- **Privacy.** The relays see an address made from the room code and encrypted content, not the code or the moves. They do see the players' network addresses, as any website does.
 - **Seats.** Each side keeps its seat in its own browser, so a refresh, a sleeping iPad or lost Wi-Fi leads back to the same game. A third visitor is told that the room is full. The host's page has to be open for the game to go on.
 - **Limits of trust.** This is for friends. A host who rewrites the page's code can cheat, because there is no referee outside the two browsers.
 
-**Strict networks.** PeerJS Cloud includes no relay to rely on, so a direct connection can fail on school or office Wi-Fi. Rookify notices, says so, and suggests a hotspot. To get around such a network, add a TURN relay:
+**Networks that block the relays too.** Rookify says so and suggests a hotspot. You can also add a TURN relay of your own:
 
 - for one device, on the Settings page;
 - for everyone, in `public/config.json`:
 
 ```json
-{ "peerServer": null, "iceServers": [{ "urls": "turn:relay.example.com:443?transport=tcp", "username": "name", "credential": "password" }] }
+{ "peerServer": null, "relays": null, "iceServers": [{ "urls": "turn:relay.example.com:443?transport=tcp", "username": "name", "credential": "password" }] }
 ```
 
-That file is public, and so is any password in it. Use one that you can replace. `peerServer` takes `{ "host", "port", "path", "secure" }` for a PeerJS server of your own.
+That file is public, and so is any password in it. Use one that you can replace. `peerServer` takes `{ "host", "port", "path", "secure" }` for a PeerJS server of your own. `relays` takes a list of `wss://` addresses to use instead of the built-in one (`src/net/relay.ts`), and `[]` turns the backup off. The relays are run by volunteers and can disappear; `node scripts/probe-relays.mjs` shows which ones still carry a game, and `LIVE=1 npx playwright test e2e/live.spec.ts` plays one over the real services.
 
 ## Performance and compatibility notes
 
