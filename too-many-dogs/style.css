@@ -1,0 +1,82 @@
+/* TOO MANY DOGS. Navy and cream over a coloured sky. System fonts only. No shadows, filters or blurs: they are slow on old iPads. */
+:root { --ink: #1d2747; --cream: #fff6e6; --red: #e8452f; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; margin: 0; overflow: hidden; overscroll-behavior: none;
+  background: #8fd8cf; color: var(--ink);
+  font: 700 19px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%;
+}
+#game { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#hud {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; pointer-events: none;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
+}
+#hud > * + * { margin-left: 8px; }
+#hud span { flex: 1; margin: 0; }
+.pill { height: 48px; padding: 0 14px; border-radius: 14px; background: var(--ink); color: var(--cream); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
+#score { min-width: 64px; }
+#time.low { background: var(--red); }
+/* One bone for each dog that may still fall. */
+#lives i { position: relative; width: 9px; height: 22px; border-radius: 3px; background: var(--cream); }
+#lives i::before, #lives i::after { content: ""; position: absolute; left: -3px; width: 15px; height: 8px; border-radius: 4px; background: inherit; }
+#lives i::before { top: 0; } #lives i::after { bottom: 0; }
+#lives i + i { margin-left: 12px; }
+#lives i.gone { background: #4c5880; }
+button { font: inherit; color: inherit; border: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+#hud button { flex: none; width: 48px; height: 48px; padding: 11px; border-radius: 14px; background: var(--ink); color: var(--cream); pointer-events: auto; }
+svg { display: block; }
+#hud svg, .pad svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#mute[aria-pressed="true"] .off, #mute[aria-pressed="false"] .on { display: none; }
+
+/* The pads only show where to hold: each one stands for its whole half of the screen. */
+.pad { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border-radius: 26px; display: none; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: var(--cream); color: var(--ink); opacity: .82; font-size: 17px; }
+#brake { left: calc(18px + env(safe-area-inset-left)); }
+#go { right: calc(18px + env(safe-area-inset-right)); }
+.pad.on { background: var(--ink); color: var(--cream); opacity: 1; transform: scale(.94); }
+[data-state="play"] .pad { display: flex; }
+
+/* Overlays let taps through to the canvas; only their links and buttons take one. */
+.over {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; text-align: center;
+  padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+}
+[data-state="menu"] #start, [data-state="paused"] #paused, [data-state="over"] #end { display: flex; }
+[data-state="menu"] .pill, body:not([data-state="play"]) #pause { visibility: hidden; }
+[data-state="over"] #hud { display: none; }
+#start { justify-content: space-between; }
+h1 { margin: 30px 0 0; width: 40vh; max-width: 72%; }
+h1 svg { width: 100%; fill: none; stroke: var(--ink); stroke-width: 27; stroke-linecap: round; stroke-linejoin: round; }
+.foot { display: flex; flex-direction: column; align-items: center; }
+.say { margin: 0; padding: 16px 26px; border-radius: 20px; background: var(--ink); color: var(--cream); font-size: 23px; line-height: 1.2; text-wrap: balance; }
+#paused { justify-content: center; }
+.hub { display: inline-flex; align-items: center; min-height: 48px; margin-top: 8px; padding: 0 20px; border-radius: 14px; color: var(--ink); font-size: 18px; pointer-events: auto; }
+#start .hub, #paused .hub { background: var(--cream); margin-top: 12px; }
+#end { justify-content: center; }
+.card { width: 400px; max-width: 100%; padding: 26px 28px 12px; border-radius: 28px; background: var(--cream); pointer-events: auto; animation: drop .3s ease-out; }
+@keyframes drop { from { transform: translateY(-28px) rotate(-3deg); opacity: 0; } }
+h2 { margin: 0; font-size: 24px; line-height: 1.2; }
+#final { margin: 4px 0 0; font-size: 88px; line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
+#best { margin: 0; }
+#road { margin: 10px 0 18px; font-size: 16px; font-weight: 600; }
+#again { display: block; width: 100%; min-height: 72px; border-radius: 20px; background: var(--red); color: #fff; font-size: 27px; font-weight: 800; }
+#again:active { background: #b93220; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+@media (orientation: landscape) {
+  #start { align-items: flex-start; }
+  h1 { width: 58vh; max-width: 42%; margin-left: 3vw; }
+  .foot { align-self: center; }
+}
+@media (max-width: 480px) {
+  .say { font-size: 18px; padding: 14px 18px; } #hud > * + * { margin-left: 6px; } #hud span { margin: 0; }
+  .pill { padding: 0 9px; font-size: 19px; } #score { min-width: 48px; } #lives i { width: 6px; } #lives i::before, #lives i::after { left: -2px; width: 10px; height: 7px; } #lives i + i { margin-left: 7px; }
+}
+@media (max-height: 480px) {
+  h1 { margin-top: 0; } .over { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .foot { flex-direction: row; } #start .foot .hub { margin: 0 0 0 10px; } .say { font-size: 19px; padding: 12px 18px; }
+  .card { padding: 12px 24px 2px; } #final { font-size: 54px; } #road { margin: 2px 0 8px; } #again { min-height: 54px; } .card .hub { margin-top: 0; }
+  .pad { width: 76px; height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

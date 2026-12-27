@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TOO MANY DOGS</title>
+<meta name="description" content="Drive a wobbling pile of dogs home over the hills. Two and a half minutes a round, and a new road every day.">
+<meta name="theme-color" content="#8fd8cf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238fd8cf'/%3E%3Cpath d='M7 9l5 2h8l5-2v9a9 9 0 0 1-18 0z' fill='%23c4753a'/%3E%3Ccircle cx='12.500' cy='16' r='1.800' fill='%231d2747'/%3E%3Ccircle cx='19.500' cy='16' r='1.800' fill='%231d2747'/%3E%3Cellipse cx='16' cy='21' rx='3' ry='2.200' fill='%231d2747'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+<canvas id="game" aria-label="Too Many Dogs. Hold the right side to go and the left side to brake."></canvas>
+
+<div id="brake" class="pad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM8 12h8"/></svg><b>Brake</b></div>
+<div id="go" class="pad" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg><b>Go</b></div>
+
+<div id="hud">
+  <div class="pill" id="score" aria-label="Score">0</div>
+  <div class="pill" id="lives" role="img" aria-label="5 more dogs can fall"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pill" id="time" aria-label="Time left">2:30</div>
+  <span></span>
+  <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button type="button" id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div>
+
+<div id="start" class="over">
+  <h1><svg viewBox="-20 -30 460 470" role="img" aria-label="TOO MANY DOGS">
+    <g transform="translate(48 20) rotate(-4)"><path d="M0 0H70M35 0V100M125 0a35 50 0 1 0 .1 0zM219 0a35 50 0 1 0 .1 0z"/></g>
+    <g transform="translate(8 148) rotate(3)"><path d="M0 100V0L40 60L80 0V100M108 100L145 0L182 100M122 64H168M210 100V0L276 100V0M302 0L338 50L374 0M338 50V100"/></g>
+    <g transform="translate(26 296) rotate(-2)"><path d="M0 0V100H22a50 50 0 0 0 0-100zM133 0a35 50 0 1 0 .1 0zM266 22A36 50 0 1 0 268 62V56H238M358 16C346-6 300-4 300 25C300 52 360 46 360 75C360 106 306 106 296 82"/></g>
+  </svg></h1>
+  <div class="foot">
+    <p class="say">Tap to start. Hold right to go, left to brake</p>
+    <a class="hub" href="../">All games</a>
+  </div>
+</div>
+
+<div id="paused" class="over">
+  <p class="say">Paused. Tap to keep driving</p>
+  <a class="hub" href="../">All games</a>
+</div>
+
+<div id="end" class="over" role="dialog" aria-labelledby="why">
+  <div class="card">
+    <h2 id="why"></h2>
+    <p id="final"></p>
+    <p id="best"></p>
+    <p id="road"></p>
+    <button type="button" id="again">Play again</button>
+    <a class="hub" href="../">All games</a>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

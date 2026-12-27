@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="TOO MANY DOGS">
+<defs>
+<g id="d"><path d="M-62-6q-24-10-22-30" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><path d="M-48 10v20M-28 10v20M14 10v20M32 10v20" stroke="currentColor" stroke-width="14" stroke-linecap="round"/><rect x="-68" y="-22" width="118" height="46" rx="23" fill="currentColor"/><circle cx="54" cy="-14" r="27" fill="currentColor"/><rect x="58" y="-14" width="36" height="22" rx="11" fill="#fff6e6"/><ellipse cx="90" cy="-11" rx="7" ry="6" fill="#1d2747"/><circle cx="62" cy="-22" r="5" fill="#1d2747"/><path d="M36-34q-18 8-10 36 14 4 18-10z" fill="#1d2747"/></g>
+</defs>
+<path fill="#8fd8cf" d="M0 0h1280v720H0z"/>
+<circle cx="640" cy="560" r="330" fill="#a9e3d6"/>
+<path d="M0 500Q220 380 470 470T900 430T1280 380V720H0z" fill="#67bfb5"/>
+<path d="M0 640Q260 690 520 640T960 560T1280 470V720H0z" fill="#f0744b"/>
+<path d="M0 640Q260 690 520 640T960 560T1280 470" fill="none" stroke="#fff6e6" stroke-width="16"/>
+<g transform="translate(905 498) rotate(-11)">
+<rect x="-150" y="-72" width="306" height="92" rx="30" fill="#e8452f"/><path d="M-112-66l18-62q4-14 20-14H62q14 0 22 12l38 64z" fill="#e8452f"/>
+<path d="M-82-76l12-40q2-8 10-8h40v48zM0-124h54q8 0 12 6l28 42H0z" fill="#fff6e6"/>
+<path d="M-104-152H86" stroke="#1d2747" stroke-width="13" stroke-linecap="round"/>
+<circle cx="-84" cy="22" r="38" fill="#1d2747"/><circle cx="-84" cy="22" r="15" fill="#fff6e6"/><circle cx="92" cy="22" r="38" fill="#1d2747"/><circle cx="92" cy="22" r="15" fill="#fff6e6"/>
+<use href="#d" color="#c4753a" transform="translate(-10 -190)"/>
+<use href="#d" color="#fff" transform="translate(-4 -244) rotate(3) scale(-1 1)"/>
+<use href="#d" color="#8490b3" transform="translate(4 -298) rotate(7)"/>
+<use href="#d" color="#f2b04c" transform="translate(16 -352) rotate(11) scale(-1 1)"/>
+<use href="#d" color="#c4753a" transform="translate(36 -405) rotate(16)"/>
+</g>
+<g transform="translate(90 90) scale(1.12)" fill="none" stroke="#1d2747" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(48 20) rotate(-4)" d="M0 0H70M35 0V100M125 0a35 50 0 1 0 .1 0zM219 0a35 50 0 1 0 .1 0z"/>
+<path transform="translate(8 148) rotate(3)" d="M0 100V0L40 60L80 0V100M108 100L145 0L182 100M122 64H168M210 100V0L276 100V0M302 0L338 50L374 0M338 50V100"/>
+<path transform="translate(26 296) rotate(-2)" d="M0 0V100H22a50 50 0 0 0 0-100zM133 0a35 50 0 1 0 .1 0zM266 22A36 50 0 1 0 268 62V56H238M358 16C346-6 300-4 300 25C300 52 360 46 360 75C360 106 306 106 296 82"/>
+</g>
+</svg>
