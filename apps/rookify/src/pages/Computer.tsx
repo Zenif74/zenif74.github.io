@@ -40,10 +40,10 @@ function Setup({ start }: { start: (g: Saved) => void }) {
       <form onSubmit={(e) => { e.preventDefault(); go(); }}>
         <fieldset class="levels">
           <legend>How strong?</legend>
-          {LEVELS.map((l) => (
+          {LEVELS.map((l, i) => (
             <label key={l.id}>
               <input type="radio" name="level" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} />
-              <span class="rating">{l.rating}</span><span><strong>{l.name}</strong><small>{l.about}</small></span>
+              <span class="rating">{l.rating}</span><span><strong>{l.name}</strong><small>{l.about}</small></span><span class="power" aria-hidden="true">{LEVELS.map((_, n) => <i key={n} class={n <= i ? "on" : ""} />)}</span>
             </label>
           ))}
         </fieldset>

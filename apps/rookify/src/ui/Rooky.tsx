@@ -28,7 +28,7 @@ export function RookyFace({ mood = "calm", size = 72 }: { mood?: Mood; size?: nu
 export function RookySays({ mood = "calm", children, size = 72, live = false }: { mood?: Mood; children: ComponentChildren; size?: number; live?: boolean }) {
   return (
     <div class="says">
-      <RookyFace mood={mood} size={size} />
+      <RookyFace key={mood} mood={mood} size={size} />
       <div class="note" {...(live && { role: "status" })}>{children}</div>
     </div>
   );

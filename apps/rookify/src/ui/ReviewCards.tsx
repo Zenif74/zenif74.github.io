@@ -1,3 +1,4 @@
+import { Icon } from "./Icon.tsx";
 import type { Highlight, Review } from "../coach/review.ts";
 import type { useReview } from "./useReview.ts";
 
@@ -6,7 +7,7 @@ export function Highlights({ review, chosen, onPick }: { review: Review; chosen?
     <ul class="slips">
       {review.highlights.map((h) => (
         <li key={h.kind} class={`slip ${h.kind}${chosen != null && chosen === h.ply ? " chosen" : ""}`}>
-          <h3>{h.title}</h3>
+          <h3><Icon name={h.kind === "best" ? "star" : h.kind === "blunder" ? "crack" : "eye"} size={20} />{h.title}</h3>
           <p>{h.text}</p>
           {onPick && h.ply !== null && <button type="button" class="link" onClick={() => onPick(h)}>Show on the board</button>}
         </li>

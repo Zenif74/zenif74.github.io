@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Icon } from "../ui/Icon.tsx";
 import { RookySays } from "../ui/Rooky.tsx";
 import { PuzzleBoard } from "../ui/PuzzleBoard.tsx";
 import { bundled, dailyOf, markDaily, solvedDays, streakOf, type Puzzle } from "../core/puzzles.ts";
@@ -22,8 +23,8 @@ export function Home() {
             : <><h2>Hi, I am Rooky.</h2><p>Play a game and I will tell you what went well, what did not, and what to work on next.</p></>}
         </RookySays>
         <nav class="ways" aria-label="Ways to play">
-          <a href="#/computer"><strong>{running ? "Continue your game" : "Play the computer"}</strong><span>{running ? "The computer is waiting" : "Four strengths, from gentle to sharp"}</span></a>
-          <a href={room ? `#/friend/${room}` : "#/friend"}><strong>{room ? "Back to your friend" : "Play a friend"}</strong><span>{room ? `Your game in room ${room} is still open` : "Send a link, no account needed"}</span></a>
+          <a href="#/computer"><Icon name="computer" size={30} /><strong>{running ? "Continue your game" : "Play the computer"}</strong><span>{running ? "The computer is waiting" : "Four strengths, from gentle to sharp"}</span></a>
+          <a href={room ? `#/friend/${room}` : "#/friend"}><Icon name="friend" size={30} /><strong>{room ? "Back to your friend" : "Play a friend"}</strong><span>{room ? `Your game in room ${room} is still open` : "Send a link, no account needed"}</span></a>
         </nav>
         {games.length > 0 && <div class="past"><h2>Your last games</h2><ul>{games.map((g) => (
           <li key={g.id}><a href={`#/review/${g.id}`}><strong>{g.result.winner === null ? "Draw" : g.result.winner === g.me ? "Win" : "Loss"}</strong> against {g.opponent}<span>{new Date(g.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span></a></li>
