@@ -1,0 +1,15 @@
+name: Live friend games
+on: { push: { branches: [claude/rookify-relay-live] } }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
+    defaults: { run: { working-directory: apps/rookify } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci && npm run build && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: ${{ matrix.browser == 'webkit' && 'WK=1' || '' }} LIVE=1 npx playwright test e2e/live.spec.ts --browser=${{ matrix.browser }} --trace off
