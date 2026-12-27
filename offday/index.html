@@ -12,8 +12,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/bagel-fat-one-kWt3xej3.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/familjen-grotesk-DnQxSd1e.woff2">
   <title>offday</title>
-  <script type="module" crossorigin src="./assets/index-BTk5oCia.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DcGvUNJ4.css">
+  <script type="module" crossorigin src="./assets/index-kT2S4G9n.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CmgqjjVv.css">
 </head>
 <body>
   <main id="app">
@@ -66,11 +66,14 @@
           <label for="code">Room code</label>
           <input id="code" placeholder="Room code" maxlength="6" spellcheck="false" autocapitalize="characters" autocorrect="off" enterkeyhint="go">
           <button id="m-join" class="btn" disabled>Join</button>
+          <button type="button" id="m-watch" class="link" disabled>Just watch</button>
         </div>
         <p id="m-solo-only" hidden>Rooms with friends aren’t open on this site yet.</p>
         <p id="m-error" role="alert"></p>
       </form>
     </section>
+
+    <div id="watch" hidden><button id="w-prev" class="tool" aria-label="Previous skater"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><p><span>Watching</span> <b id="w-name"></b></p><button id="w-next" class="tool" aria-label="Next skater"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 
     <dialog id="pause" aria-labelledby="pause-title">
       <h2 id="pause-title">Taking a break</h2>
