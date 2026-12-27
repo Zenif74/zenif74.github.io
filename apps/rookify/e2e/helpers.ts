@@ -12,7 +12,14 @@ export const sheet = (page: Page) => page.locator(".sheet .ply");
 export async function expectMoves(page: Page, n: number) { await expect.poll(() => sheet(page).filter({ hasText: /\S/ }).count(), { timeout: 20_000 }).toBe(n); }
 
 export async function usePrivatePeerServer(page: Page, extra: object = {}) {
-  await page.route("**/config.json", (r) => r.fulfill({ json: { peerServer: { host: "127.0.0.1", port: 9010, path: "/peer", secure: false }, iceServers: [], ...extra } }));
+  await page.route("**/config.json", (r) => r.fulfill({ json: { peerServer: { host: "127.0.0.1", port: 9010, path: "/peer", secure: false }, iceServers: [], relays: [], ...extra } }));
+}
+/** What a strict firewall leaves over: no direct connection between two browsers. */
+export async function blockDirect(page: Page) {
+  await page.addInitScript(() => {
+    const Real = RTCPeerConnection;
+    window.RTCPeerConnection = class extends Real { constructor(c?: RTCConfiguration) { super({ ...c, iceServers: [], iceTransportPolicy: "relay" }); } };
+  });
 }
 /** Collects what must never happen on any page. */
 export function watch(page: Page): string[] {

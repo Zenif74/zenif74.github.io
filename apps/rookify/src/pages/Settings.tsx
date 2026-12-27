@@ -19,8 +19,8 @@ export default function Settings() {
         <legend>Appearance</legend>
         {([["dark", "Dark"], ["light", "Light"], ["auto", "Match my device"]] as const).map(([v, name]) => <label key={v}><input type="radio" name="theme" checked={theme.choice === v} onChange={() => setTheme(v)} /><span>{name}</span></label>)}
       </fieldset>
-      <h2>Relay for strict networks</h2>
-      <p>Friend games run directly between two browsers. If a school or office network blocks that, a relay (TURN server) can pass the moves along. It is enough when one of you adds it. Some providers have a free plan, for example Metered.</p>
+      <h2>Your own relay</h2>
+      <p>You probably do not need this. Friend games run directly between two browsers, and when a network blocks that, they switch to a backup connection on their own. If that is blocked too, a relay of your own (TURN server) can help. It is enough when one of you adds it.</p>
       <form onSubmit={(e) => { e.preventDefault(); store(); }}>
         <label class="field"><span>Relay address</span><input {...props("urls", "turn:relay.example.com:443")} /></label>
         <label class="field"><span>User name</span><input {...props("username")} /></label>
@@ -28,7 +28,7 @@ export default function Settings() {
         <div class="row"><button type="submit">Save relay</button><span role="status">{note}</span></div>
       </form>
       <h2>Your data</h2>
-      <p>Games, reviews and puzzles are kept in this browser only. There is no account and no copy elsewhere. In a friend game your two browsers talk directly, so each can see the other's network address.</p>
+      <p>Games, reviews and puzzles are kept in this browser only. There is no account and no copy elsewhere. In a friend game your two browsers talk directly, so each can see the other's network address. The backup connection passes encrypted moves through public relays. They see your network address, but not the moves or the room code.</p>
       {erased ? <p role="status">Everything is erased.</p> : <Confirm label="Erase my data" sure="Yes, erase it all" keep="Keep it" onYes={() => { eraseAll(); setErased(true); setR({ urls: "", username: "", credential: "" }); }} />}
       <h2>Built with</h2>
       <ul class="credits">
