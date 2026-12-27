@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#3a78ea">
+  <meta name="theme-color" content="#4a4fc9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="offday">
   <meta name="description" content="An arcade skate park for a day off school. Keyboard or touch.">
@@ -12,8 +12,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/bagel-fat-one-kWt3xej3.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/familjen-grotesk-DnQxSd1e.woff2">
   <title>offday</title>
-  <script type="module" crossorigin src="./assets/index-kT2S4G9n.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CmgqjjVv.css">
+  <script type="module" crossorigin src="./assets/index-s_Jv1EQv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-QLnOt8qG.css">
 </head>
 <body>
   <main id="app">
@@ -26,6 +26,8 @@
     <section id="hud" hidden aria-label="Game">
       <div id="scores">
         <p id="best">Best <b>0</b></p>
+        <button id="b-next" hidden><i></i><span><b></b><small></small></span></button>
+        <button id="b-room" aria-label="Share the room" hidden><b></b><span>Share</span></button>
         <p id="jam" hidden><b id="clock">1:15</b><span id="leader"></span></p>
       </div>
       <nav id="tools" aria-label="Game controls">
@@ -38,6 +40,8 @@
       <ol id="feed" aria-label="Trick feed"></ol>
       <div id="wheel" hidden role="group" aria-label="Emotes"></div>
       <div id="combo" hidden><p id="tricks"></p><p id="sum"><b id="pts"></b><span id="mult"></span></p></div>
+      <p id="note" aria-hidden="true"></p>
+      <button id="b-boost" aria-label="Boost" hidden><span>Boost</span></button>
       <p id="call" aria-hidden="true"></p>
       <div id="balance" hidden aria-hidden="true"><i></i></div>
       <div id="legend"></div>
@@ -58,6 +62,7 @@
         <label class="line">Name <input id="name" maxlength="12" spellcheck="false" autocapitalize="words" enterkeyhint="done"></label>
         <fieldset id="looks"><legend>Outfit</legend></fieldset>
         <div class="acts">
+          <button type="button" id="m-invite" class="btn go" hidden></button>
           <button type="button" id="m-solo" class="btn go" disabled>Skate solo</button>
           <button type="button" id="m-make" class="btn" disabled>Make a room</button>
           <button type="button" id="m-locker" class="btn plain">Locker</button>
@@ -92,6 +97,8 @@
         <button id="p-music" aria-pressed="true">Music</button>
         <button id="p-quality">Graphics: Low</button>
       </div>
+      <h3>Controls</h3>
+      <table id="how"><tbody></tbody></table>
       <h3>Tricks</h3>
       <table id="book"><tbody></tbody></table>
     </dialog>
