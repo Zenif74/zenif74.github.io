@@ -12,12 +12,13 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/bagel-fat-one-kWt3xej3.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/familjen-grotesk-DnQxSd1e.woff2">
   <title>offday</title>
-  <script type="module" crossorigin src="./assets/index-J9vALThs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DYqk1yiT.css">
+  <script type="module" crossorigin src="./assets/index-B67xB5gY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C-eXRJdV.css">
 </head>
 <body>
   <main id="app">
     <canvas id="view" aria-label="The skate park"></canvas>
+    <div id="flow" aria-hidden="true"></div>
     <div id="labels" aria-hidden="true"></div>
     <div id="pad"><div id="stick" hidden><i></i></div><div id="flick" hidden></div></div>
 
@@ -27,6 +28,7 @@
       <div id="scores">
         <p id="best">Best <b>0</b></p>
         <button id="b-next" hidden><i></i><span><b></b><small></small></span></button>
+        <p id="stickers" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.8 9.4 9 8.6z"/></svg><b></b><span></span></p>
         <button id="b-room" aria-label="Share the room" hidden><b></b><span>Share</span></button>
         <p id="jam" hidden><b id="clock">1:15</b><span id="leader"></span></p>
       </div>
@@ -42,16 +44,19 @@
       <div id="combo" hidden><p id="tricks"></p><p id="sum"><b id="pts"></b><span id="mult"></span></p></div>
       <p id="note" aria-hidden="true"></p>
       <button id="b-push" aria-label="Strong push" hidden><span>Push</span></button>
+      <button id="b-star" aria-label="Signature trick: fill the meter first"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.8 9.4 9 8.6z"/></svg></button>
       <div id="stride" aria-hidden="true"><svg viewBox="0 0 36 30"><path d="M4 5h11l3 6c4 3 9 3 13 5 2 1 3 3 3 6H4z"/><path d="M3 24h31v3H3z"/></svg></div>
       <p id="call" aria-hidden="true"></p>
       <div id="balance" hidden aria-hidden="true"><i></i></div>
       <div id="legend"></div>
       <aside id="coach" hidden aria-label="Lesson">
+        <div id="coach-show" aria-hidden="true"></div>
         <p id="coach-text" aria-live="polite"></p>
         <div><span id="coach-dots" aria-hidden="true"></span><button id="coach-again" class="link" hidden>Back to the rail</button><button id="coach-skip" class="link">Skip lesson</button></div>
       </aside>
       <p id="count" aria-live="assertive" hidden></p>
       <p id="net" role="status" hidden></p>
+      <p id="offline" role="status" hidden>Multiplayer unavailable, playing solo <button id="offline-retry" class="link">Retry</button></p>
     </section>
 
     <div id="earned" role="status" hidden><p id="earned-text"></p><button id="earned-wear" class="btn">Wear it</button></div>
@@ -62,6 +67,7 @@
         <h2>Hall pass</h2>
         <label class="line">Name <input id="name" maxlength="12" spellcheck="false" autocapitalize="words" enterkeyhint="done"></label>
         <fieldset id="looks"><legend>Outfit</legend></fieldset>
+        <fieldset id="maps"><legend>Where to</legend><div id="map-cards" role="radiogroup" aria-label="Park"></div><div id="moods" role="radiogroup" aria-label="Light"></div></fieldset>
         <div class="acts">
           <button type="button" id="m-invite" class="btn go" hidden></button>
           <button type="button" id="m-solo" class="btn go" disabled>Skate solo</button>
@@ -89,15 +95,21 @@
       </div>
       <div class="acts">
         <button id="p-resume" class="btn go">Keep skating</button>
+        <button id="p-photo" class="btn">Take a photo</button>
         <button id="p-locker" class="btn">Locker</button>
         <button id="p-lesson" class="btn">Replay lesson</button>
         <button id="p-leave" class="btn">Leave</button>
+        <button id="p-log" class="btn" hidden>Copy play log</button>
       </div>
       <div class="opts">
         <button id="p-sound" aria-pressed="true">Sound</button>
         <button id="p-music" aria-pressed="true">Music</button>
+        <button id="p-quiet" aria-pressed="false">Quiet mode</button>
+        <button id="p-ghost" aria-pressed="true">Ghost</button>
+        <button id="p-mood">Light</button>
         <button id="p-quality">Graphics: Low</button>
       </div>
+      <p id="p-map"></p>
       <h3>Controls</h3>
       <table id="how"><tbody></tbody></table>
       <h3>Tricks</h3>
@@ -109,6 +121,12 @@
       <p id="locker-about">Earn these by skating. Everyone in your room sees what you wear.</p>
       <div id="locker-slots"></div>
     </dialog>
+
+    <section id="photo" hidden aria-label="Photo">
+      <div id="photo-pad"></div>
+      <p id="photo-say" role="status"></p>
+      <div class="acts"><button id="photo-take" class="btn go">Take photo</button><button id="photo-done" class="btn">Back</button></div>
+    </section>
 
     <section id="report" hidden aria-label="Trick Jam results">
       <h2 id="report-title" tabindex="-1">Report card</h2>
