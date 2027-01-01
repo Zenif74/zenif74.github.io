@@ -1,0 +1,16 @@
+'use strict';
+const kit = Kit({ id: 'typing-race', title: 'Typing Race', how: 'Type the sentence as fast as you can and beat the gray racer. It learns from your best run.', score: 'Words a minute', say: n => String(n) });
+const LINES = ['The skate park closes at nine, but nobody has ever seen it empty.', 'My phone was at two percent, so naturally I started a new level.', 'She landed the trick once, and nobody had their camera out.', 'The wave looked small from the beach and enormous from the board.', 'Homework first, then one game, then somehow it was midnight.', 'A knight can jump over anything except a bad opening.', 'The bus was late, the rain was early, and my socks lost.', 'Press start, hold on tight, and try not to look down.', 'We lost the first match, learned the map, and won the next six.', 'Nobody warned me that the last boss was just a very angry goose.', 'The pizza arrived during the final round, which was terrible timing.', 'If you can read this while typing, you are faster than you think.'];
+kit.area.insertAdjacentHTML('afterbegin', '<div class="race"><div class="lane"><i>You</i></div><div class="lane ghost"><i id="pace"></i></div><p class="text"></p><input aria-label="Type the sentence here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Start typing to go"></div>');
+const $ = s => document.querySelector(s), [you, ghost] = document.querySelectorAll('.lane'), text = $('.text'), input = $('input'); let line = '', from = 0, timer = 0, pace = 30, last = '';
+const plain = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+function paint() { const v = plain(input.value); text.replaceChildren(...[...line].map((c, i) => { const s = document.createElement('span'); s.textContent = c; s.className = i < v.length ? (v[i] === c ? 'ok' : 'no') : i === v.length ? 'at' : ''; return s; })); }
+const right = () => { const v = plain(input.value); let n = 0; while (n < v.length && v[n] === line[n]) n++; return n; };
+const wpm = n => { const min = (performance.now() - from) / 60000; return min > 0 ? Math.round(n / 5 / min) : 0; };
+function begin() { do line = LINES[Math.random() * LINES.length | 0]; while (line === last); last = line; const best = +$('#best').textContent; pace = best ? Math.max(15, best) : 30; $('#pace').textContent = pace; input.value = ''; from = 0; kit.score(0); you.style.setProperty('--p', 0); ghost.style.setProperty('--p', 0); paint(); input.focus(); clearInterval(timer); timer = setInterval(() => { if (!from) return; kit.score(wpm(right())); ghost.style.setProperty('--p', Math.min(1, (performance.now() - from) / 60000 * pace * 5 / line.length)); }, 200); }
+input.oninput = () => {
+  if (!line || kit.open) return; if (!from) from = performance.now(); const n = right(); paint(); you.style.setProperty('--p', n / line.length); if (n < plain(input.value).length) kit.beep(150, .05, 'square', 0, .05);
+  if (n === line.length) { clearInterval(timer); const w = wpm(n); kit.score(w); input.blur(); kit.end(w, begin, { head: w >= pace ? 'You won the race!' : 'So close', text: `${w} words a minute. The gray racer did ${pace}.`, button: 'Next race' }); line = ''; }
+};
+input.onpaste = e => e.preventDefault();
+kit.start(begin);

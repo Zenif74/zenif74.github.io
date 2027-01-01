@@ -1,11 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /**
- * Follows every internal link and file reference of the hub and of each game in games.js, and fails when one leads nowhere
- * or starts with a slash. A game that is not a folder here (Port Valor has its own repository) is read from the live site.
+ * Follows every internal link and file reference of the hub and of each game of ours in games.js, and fails when one leads
+ * nowhere or starts with a slash. A game that is still a PLACEHOLDER, or is embedded from another site, is not followed.
+ * The pages that tools/build-pages.mjs writes are read too, when they are there. A game that is not a folder here (Port Valor has its own repository) is read from the live site.
  * Usage: node tools/check-site.mjs [--root <folder>] [--self-test]
  * It reads HTML, CSS, manifests, Markdown and quoted file names in scripts. A name that a script puts together while it
  * runs cannot be seen here.
@@ -31,9 +32,10 @@ export function references(path, text) {
 // Connections are closed at once: on the computer this was written on, Node sometimes crashed on its way out while some were still open. That computer may be at fault, and closing them does no harm.
 export async function checkSite(root, get = (url, how) => fetch(url, { ...how, headers: { connection: 'close' } })) {
   const bad = [], seen = new Map(), counts = {};
-  const games = existsSync(join(root, 'games.js')) ? new Function(`${readFileSync(join(root, 'games.js'), 'utf8')}; return GAMES;`)() : [];
-  for (const g of games) if (!/^[\w-]+\/$/.test(g.path)) bad.push(`games.js: "${g.path}" should be a folder name with a slash at the end`);
-  const names = games.map((g) => g.path.replace(/\/$/, '')), elsewhere = new Set(names.filter((n) => !existsSync(join(root, n))));
+  const list = existsSync(join(root, 'games.js')) ? new Function(`${readFileSync(join(root, 'games.js'), 'utf8')}; return GAMES;`)() : [];
+  const games = list.filter((g) => !/^(PLACEHOLDER|https:\/\/)/.test(g.embedUrl));
+  for (const g of games) if (!/^([\w-]+\/)+$/.test(g.embedUrl)) bad.push(`games.js: "${g.embedUrl}" should be a folder name with a slash at the end`);
+  const names = [...new Set(games.map((g) => String(g.embedUrl).replace(/\/$/, '')))], elsewhere = new Set(names.filter((n) => !existsSync(join(root, n))).map((n) => n.split('/')[0]));
 
   /** The file's text ('' for a picture), or null when it is not there. */
   const read = async (path) => {
@@ -48,7 +50,8 @@ export async function checkSite(root, get = (url, how) => fetch(url, { ...how, h
 
   for (const project of ['', ...names]) {
     const home = project ? `${project}/` : '', todo = [`${home}index.html`], done = new Set(todo);
-    for (const extra of ['README.md', 'sw.js']) if (await read(home + extra) !== null) { todo.push(home + extra); done.add(home + extra); }
+    const written = project ? [] : ['games', 'category'].filter((d) => existsSync(join(root, d))).flatMap((d) => readdirSync(join(root, d)).map((n) => `${d}/${n}/index.html`));
+    for (const extra of ['README.md', 'sw.js', ...written]) if (await read(home + extra) !== null) { todo.push(home + extra); done.add(home + extra); }
     while (todo.length) {
       const path = todo.shift(), text = await read(path);
       if (text === null) { bad.push(`${path}: missing`); continue; }
@@ -61,7 +64,7 @@ export async function checkSite(root, get = (url, how) => fetch(url, { ...how, h
         let to = decodeURIComponent(url.pathname.slice(1)); if (to === '' || to.endsWith('/')) to += /\.md$/.test(path) && !ref.startsWith(HOST) ? '' : 'index.html';
         if (await read(to) === null && script) to = decodeURIComponent(new URL(ref, HOST + path).pathname.slice(1));
         if (await read(to) !== null) {
-          const ours = project ? to.startsWith(home) : !names.includes(to.split('/')[0]);
+          const ours = project ? to.startsWith(home) : !names.some((n) => to.startsWith(`${n}/`));
           if (ours && /\.(html|css|js|mjs|webmanifest|md)$/.test(to) && !done.has(to)) { done.add(to); todo.push(to); }
         } else bad.push(`${path}: "${ref}" leads nowhere`);
       }
@@ -75,7 +78,7 @@ export async function checkSite(root, get = (url, how) => fetch(url, { ...how, h
 async function selfTest() {
   const root = mkdtempSync(join(tmpdir(), 'check-site-'));
   const put = (f, t) => { mkdirSync(join(root, f, '..'), { recursive: true }); writeFileSync(join(root, f), t); };
-  put('games.js', "const GAMES = [{ title: 'A', path: 'a/', cover: 'a/cover.jpg' }, { title: 'B', path: 'b/' }];");
+  put('games.js', "const GAMES = [{ title: 'A', embedUrl: 'a/', thumbnail: 'a/cover.jpg' }, { title: 'B', embedUrl: 'b/' }, { title: 'C', embedUrl: 'PLACEHOLDER/c' }, { title: 'D', embedUrl: 'https://example.com/d' }];");
   put('index.html', '<a href="a/">A</a><script src="games.js"></script><link href="data:,">'); put('a/cover.jpg', '');
   put('a/index.html', '<link rel="manifest" href="./m.webmanifest"><script src="./x.js"></script><link href="./s.css">');
   put('a/m.webmanifest', '{"id":"/a/","start_url":"./","icons":[{"src":"cover.jpg"}]}'); put('a/x.js', "register('./sw.js')"); put('a/sw.js', "['x.js']"); put('a/s.css', 'a{background:url(cover.jpg)}');
