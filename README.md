@@ -21,7 +21,7 @@ Or the production build, on port 4173:
 npm run build && npm run preview
 ```
 
-Press Enter for three minutes, or C for Class Mode: three waves in about 60 seconds. You start on the wave. Pump with W low on the face, drop with A, climb with D, and hold Shift when the barrel opens. The game shows the next key as you ride. Press F on the title to type a friend's four-digit wave code. Sound is off until you press M.
+Press Enter for three minutes, or C for Class Mode: three waves in about 60 seconds. You start on the wave. Pump with W low on the face, drop with A, climb with D, and hold Shift when the barrel opens. The game shows the next key as you ride. Press F on the title to type a friend's four-digit wave code. Inside the barrel, hold Shift and S to go deeper for more points. Copy score on the results copies a link to the same waves for a friend. Sound is off until you press M.
 
 New to it? Press L, or tap **Learn to Surf**, for six lessons of a few seconds each: pump, carve, pocket, launch, barrel, exit. They have no grades and never touch your best scores.
 

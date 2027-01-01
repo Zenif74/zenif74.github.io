@@ -809,3 +809,37 @@ First air: 4 to 7 s in the median for every stand-in player who steers. First ba
 ## Not tested
 
 Nobody has played this round yet. Whether the crowd distracts from the prompts, and how five beaches run on a school iPad, need a real one.
+
+# Round 10: a cold playtest
+
+Claude played the live game as a teenager with no instructions, and read the earlier notes and the source only after writing down what it found. Real key presses and emulated touches, on a desktop graphics card at 60 frames a second. No person played.
+
+## What was found, and what changed
+
+| Found | Evidence | Change |
+|---|---|---|
+| The biggest source of points is a secret | The same barrel paid 7,401 with Shift and 24,651 with Shift and S. "Deeper pays more" never said how | A prompt from the second barrel on, a live rate on the plate, and a warning before the tube shuts |
+| A slow reader falls in every barrel | The prompt went away as soon as it was obeyed, and the others named one key, so Shift came up | Tuck's prompt stays up, and the others say "Shift + D" |
+| A phone hides the buttons that start a ride | At 667x375 Go was below the fold, at 844x390 Go again was. Upright, the title's buttons did nothing | Everything in view, and upright only the request to turn |
+| A shared score goes nowhere | The copied line had no address | A link to the same waves with the score to beat |
+| The results say how far, not how | "46,864 more for an A" and no advice | One line, from what went wrong most in the run |
+| Nobody learns there is sound | The title only said "M" in small print | A switch on the title. The sound still starts off |
+
+## Slow readers, measured
+
+One run of Class Mode each, or two, on the same waves, by a bot that holds the keys on the prompt and nothing else, in the real browser.
+
+| Reading time | Before | After |
+|---|---|---|
+| 0.35 s | 62,670 | 84,048 |
+| 0.7 s | 12,667, fell in every barrel | 76,549, no fall |
+| 0.9 s | 8,136, fell in every barrel | 55,152 and 54,251, no fall |
+| 1.1 s | not played | 52,271, no fall |
+
+One run is one run. In Node, twelve seeds at each of four reading times up to 0.8 s: nobody who does what the prompt says falls inside a barrel.
+
+## Not changed, and worth a look
+
+- Flow fills and empties without a word about why.
+- From the second wave on, every wave asks for the same air, barrel and exit.
+- Whether two controls in one prompt are too much for a beginner needs a real one.

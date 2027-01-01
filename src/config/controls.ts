@@ -29,7 +29,7 @@ export const RESET_HOLD_SECONDS = 1;
 export const CONTROL_HELP: ReadonlyArray<readonly [string, string]> = [
   ['A / D or ← / →', 'Carve down / up the face'],
   ['W or ↑', 'Pump at the bottom of the face; paddle'],
-  ['S or ↓', 'Stall'],
+  ['S or ↓', 'Slow down; go deeper in the barrel'],
   ['Space', 'Take off; launch off the top'],
   ['Shift', 'Tuck for the barrel; grab in the air'],
   ['Q / E', 'Roll in the air'],
@@ -44,7 +44,7 @@ export const CONTROL_HELP: ReadonlyArray<readonly [string, string]> = [
 
 export const TOUCH_HELP: ReadonlyArray<readonly [string, string]> = [
   ['Climb / Drop', 'Left thumb. Up and down the face; spin in the air'],
-  ['Slow', 'Drop back toward the barrel'],
+  ['Slow', 'Drop back toward the barrel; go deeper inside it'],
   ['Pump', 'Right thumb, low on the wave; paddle; flip in the air'],
   ['Launch', 'Stand up; launch off the top'],
   ['Tuck', 'Hold in the barrel; grab in the air'],

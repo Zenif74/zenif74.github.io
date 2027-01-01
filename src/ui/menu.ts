@@ -1,11 +1,15 @@
 import { CLASS_MODE, GAME_SUBTITLE, GAME_TITLE, LESSONS_NAME, SHARE_PREFIX, SPOT_NAME } from '../config/title.ts';
 import { LESSONS, type LessonId, type LessonRun } from '../game/lessons.ts';
+import { adviceFor, type Advice } from '../game/advice.ts';
 import type { Session } from '../game/session.ts';
 import { nextGrade, sessionGrade } from '../game/scoring.ts';
+import type { Challenge } from '../core/challenge.ts';
+import { waveCode } from '../core/rng.ts';
 import type { SaveData } from '../core/save.ts';
 import type { Mode } from '../game/wave.ts';
 import { LOGO_SUN, LOGO_TUBE, mascot } from './art.ts';
 import { art, button, el, fmt, setLabel } from './dom.ts';
+import { TOUCH_ADVICE, WIPEOUTS } from './hud.ts';
 import { buildOnboarding } from './onboarding.ts';
 import { buildSettings } from './settings.ts';
 
@@ -24,6 +28,16 @@ export interface MenuActions {
 /** One line that can be pasted into a chat or read out across a desk. */
 export const shareString = (score: number, grade: string, mode: Mode, day: string, code: string): string =>
   `${SHARE_PREFIX}: ${fmt(score)}, ${grade}, ${mode === 'class' ? 'Class' : '3 minutes'}, ${day}, code ${code}. Beat that.`;
+
+/** What to try in the next run, for keys and for thumbs. A fall has its own words already. */
+const TIPS: Readonly<Record<Exclude<Advice, keyof typeof WIPEOUTS>, readonly [string, string]>> = {
+  missed: ['Press Space as soon as it says Stand up', 'Tap Stand up as soon as it lights up'],
+  noBarrel: ['Hold Shift when the barrel opens', 'Hold Tuck when the barrel opens'],
+  noAir: ['Hold Space on the way up to launch', 'Hold Launch on the way up to fly'],
+  shallow: ['Hold Shift and S in the barrel. Deeper pays up to ×5', 'Hold Tuck and Slow in the barrel. Deeper pays up to ×5'],
+  spin: ['Hold A or D in the air. A half turn adds points', 'Hold Climb or Drop in the air. A half turn adds points'],
+};
+export const tip = (a: Advice, touch: boolean): string => a in TIPS ? TIPS[a as keyof typeof TIPS][touch ? 1 : 0] : (touch && TOUCH_ADVICE[a as keyof typeof WIPEOUTS]) || WIPEOUTS[a as keyof typeof WIPEOUTS][1];
 
 /** What an observer would write down after a run, for a playtest. No name, no date, no device. */
 export function sessionLine(s: Session): string {
@@ -48,6 +62,7 @@ export class Menu {
   private copyButton: HTMLButtonElement | null = null;
   private digits = '';
   private codeMode: Mode = 'class';
+  private beat = 0;
   private drawCode: () => void = () => {};
 
   constructor(parent: HTMLElement, act: MenuActions) {
@@ -95,10 +110,10 @@ export class Menu {
     button(dailyBest > 0 ? `Daily seed, best ${fmt(dailyBest)}` : `Daily seed, ${dailyLabel}`, () => { this.act.click(); this.act.daily(); }, nav, 'b-daily', 'sun');
     button("Friend's code (F)", () => { this.act.click(); this.code(); }, nav, 'b-code', 'friends');
     button('Settings and controls', () => { this.act.click(); this.settings(save, 'title'); }, nav, 'b-plain', 'sliders');
-    this.soundButton(nav);
+    this.soundButton(nav, true);
     this.placeChip();
     el('p', 'foot', save.best > 0 ? `${SPOT_NAME}. Best session ${fmt(save.best)}, grade ${save.bestGrade}.` : `${SPOT_NAME}. Eight waves, three minutes, best three count.`, p);
-    el('p', 'enter', 'Enter: 3 minutes. C: 60 seconds. L: lessons. M: sound on or off.', p);
+    el('p', 'enter', 'Enter: 3 minutes. C: 60 seconds. L: lessons.', p);
     if (!save.noHomeCard && (save.best > 0 || save.classBest > 0 || save.lessons.length > 0) && this.act.canInstall()) this.homeCard();
     this.focusFirst();
   }
@@ -137,21 +152,27 @@ export class Menu {
     button('Not now', () => { this.act.click(); this.act.noHomeCard(); c.remove(); this.focusFirst(); }, c);
   }
 
-  /** Only for touch: a keyboard has M for this. */
-  private soundButton(nav: HTMLElement): void {
-    const text = (): string => `Sound: ${this.act.muted() ? 'off' : 'on'}`;
-    const b = button(text(), () => { this.act.toggleSound(); this.act.click(); setLabel(b, text()); }, nav, 'touch-only b-plain', 'sound');
+  /** The sound starts off, so the title says so to everybody. During a ride a keyboard has M for this. */
+  private soundButton(nav: HTMLElement, always = false): void {
+    const draw = (): void => setLabel(b, `Sound: ${this.act.muted() ? 'off' : 'on'} (M)`);
+    const b = button('', () => { this.act.toggleSound(); this.act.click(); }, nav, always ? 'b-plain' : 'touch-only b-plain', 'sound');
+    this.drawSound = draw;
+    draw();
   }
+  private drawSound: () => void = () => {};
+  /** After the sound went on or off, by the button or by M. */
+  soundChanged(): void { this.drawSound(); }
 
   /** Four digits, then Enter. The keys are read by code, not through a text field, so nothing holds on to WASD. */
-  code(): void {
-    this.digits = '';
-    this.codeMode = 'class';
+  code(challenge: Challenge | null = null): void {
+    this.digits = challenge ? waveCode(challenge.seed) : '';
+    this.codeMode = challenge?.mode ?? 'class';
+    this.beat = challenge?.beat ?? 0;
     const p = el('div', 'title', '', this.open('code'));
     this.root.classList.add('title');
     this.numberPad();
     this.logo(p);
-    el('p', 'sub', "Type your friend's code", p);
+    el('p', 'sub', this.beat > 0 ? `Your friend scored ${fmt(this.beat)} here. Beat it` : challenge ? "Your friend's waves" : "Type your friend's code", p);
     const row = el('div', 'digits', '', p);
     row.setAttribute('role', 'status');
     const cells = [0, 1, 2, 3].map(() => el('span', '', '', row));
@@ -276,12 +297,12 @@ export class Menu {
 
   onboarding(): void { buildOnboarding(this.open('onboarding'), this.act.touch(), () => { this.act.click(); this.act.onboarded(); }, () => { this.act.click(); this.act.lesson(LESSONS[0]!.id); }); this.focusFirst(); }
 
-  results(s: Session, isBest: boolean, best: number, waves: { day: string; code: string; best: number }): void {
+  results(s: Session, isBest: boolean, best: number, waves: { day: string; code: string; best: number; link: string; beat: number }): void {
     const total = s.total, grade = sessionGrade(total, s.mode), p = el('div', 'panel results-panel', '', this.open('results'));
     const head = el('div', 'res-head', '', p);
     art(mascot(grade === 'C' ? 'grin' : 'cheer'), 'mascot', head);
     const left = el('div', '', '', head);
-    el('h2', '', isBest ? 'New personal best' : `${s.mode === 'class' ? CLASS_MODE : 'Three minutes'}, ${waves.day}`, left);
+    el('h2', '', waves.beat > 0 ? (total > waves.beat ? `You beat your friend by ${fmt(total - waves.beat)}` : total === waves.beat ? 'Level with your friend' : `${fmt(waves.beat - total)} behind your friend`) : isBest ? 'New personal best' : `${s.mode === 'class' ? CLASS_MODE : 'Three minutes'}, ${waves.day}`, left);
     this.countUp(el('div', 'res-total', fmt(total), left), total);
     el('p', 'hud-small', `${s.mode === 'class' ? 'Three waves' : 'Best three waves'}${isBest ? '' : `. Personal best ${fmt(best)}`}`, left);
     // Eight waves without many falls end before the clock does. Said out loud, or it looks like the game cut the session short.
@@ -292,6 +313,8 @@ export class Menu {
     const next = nextGrade(total, s.mode), step = el('div', 'next', '', p);
     el('i', '', '', el('div', 'next-bar', '', step)).style.width = `${(next?.progress ?? 1) * 100}%`;
     el('span', '', next ? `${fmt(next.missing)} more for ${next.grade === 'A' || next.grade === 'S' ? 'an' : 'a'} ${next.grade}` : 'Top grade', step);
+
+    el('p', 'tip', `Next time: ${tip(adviceFor(s), this.act.touch())}.`, p);
 
     const top = [...s.results.keys()].sort((a, b) => s.results[b]!.score - s.results[a]!.score).slice(0, 3);
     const max = Math.max(1, ...s.results.map((r) => r.score));
@@ -310,17 +333,19 @@ export class Menu {
     stat('Longest barrel', `${s.longestBarrel.toFixed(1)} s`);
     stat('Biggest air', `${s.biggestAir.toFixed(1)} s`);
 
-    this.share = shareString(total, grade, s.mode, waves.day, waves.code);
+    const line1 = shareString(total, grade, s.mode, waves.day, waves.code);
+    this.share = `${line1} ${waves.link}`;
     const row = el('div', 'share', '', p);
     const code = el('div', 'wave-code', '', row);
     el('span', '', 'Wave code', code); el('b', '', waves.code, code);
     if (waves.best > 0) el('span', '', `Best here ${fmt(waves.best)}`, code);
-    el('code', '', this.share, row);
+    // For whoever runs a playtest. Up here it leaves the row below to the three choices a player has.
+    const line = sessionLine(s), note = button('Copy session line', () => { this.act.click(); void this.copy(line, note, row); }, code, 'quiet');
+    el('code', '', line1, row);
     const nav = el('div', 'nav inline', '', p);
     button('Go again (Enter)', () => { this.act.click(); this.act.again(); }, nav, 'primary', 'again');
     this.copyButton = button('Copy score (C)', () => void this.copyShare(), nav, 'b-class', 'copy');
     button('Title (R)', () => { this.act.click(); this.act.title(); }, nav, 'b-plain', 'back');
-    const line = sessionLine(s), note = button('Copy session line', () => { this.act.click(); void this.copy(line, note, row); }, nav, 'quiet');
     this.focusFirst();
   }
 

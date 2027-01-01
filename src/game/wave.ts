@@ -26,7 +26,7 @@ export interface WaveSpec {
 const OPEN = 0.3, OPEN_FIRST = 0.44;
 /** How long the barrel section lasts, as a share of the wave, and when in it the tube begins to close. */
 export const BARREL_SPAN = 0.34;
-const BARREL_HOLD = 0.27;
+export const BARREL_HOLD = 0.27;
 /** The game calls the barrel this much of a wave before it opens. */
 const CALL_AHEAD = 0.05;
 

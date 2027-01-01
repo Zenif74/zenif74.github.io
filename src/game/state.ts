@@ -18,7 +18,7 @@ export type Callout =
   | 'CLEAN LIP' | 'BARREL EXIT';
 
 /** The one key worth pressing now. The HUD shows it as a key and a few words. */
-export type Cue = 'paddle' | 'takeoff' | 'drop' | 'pump' | 'climb' | 'launch' | 'slow' | 'tuck' | 'barrelUp' | 'barrelDown' | 'run' | 'exit'
+export type Cue = 'paddle' | 'takeoff' | 'drop' | 'pump' | 'climb' | 'launch' | 'slow' | 'tuck' | 'barrelUp' | 'barrelDown' | 'deeper' | 'ease' | 'run' | 'exit'
   /** Only in a lesson: too far ahead of the wave. */
   | 'fallBack';
 

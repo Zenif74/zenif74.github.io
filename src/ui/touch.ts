@@ -23,7 +23,7 @@ const NAMES = Object.keys(BUTTONS) as Name[];
 /** The button that answers each prompt. */
 export const CUE_BUTTON: Readonly<Record<Cue, Name>> = {
   paddle: 'pump', takeoff: 'launch', drop: 'drop', pump: 'pump', climb: 'climb', launch: 'launch', slow: 'slow', tuck: 'tuck',
-  barrelUp: 'climb', barrelDown: 'drop', run: 'pump', exit: 'climb', fallBack: 'slow',
+  barrelUp: 'climb', barrelDown: 'drop', run: 'pump', exit: 'climb', fallBack: 'slow', deeper: 'slow', ease: 'slow',
 };
 
 export interface Spot { x: number; y: number; r: number }
@@ -153,7 +153,8 @@ export class TouchControls {
     }
     if (cue !== this.cue) {
       if (this.cue) this.nodes[CUE_BUTTON[this.cue]].classList.remove('now');
-      if (cue) this.nodes[CUE_BUTTON[cue]].classList.add('now');
+      // 'ease' asks the thumb to let go, so its button must not light up.
+      if (cue && cue !== 'ease') this.nodes[CUE_BUTTON[cue]].classList.add('now');
       this.cue = cue;
     }
   }

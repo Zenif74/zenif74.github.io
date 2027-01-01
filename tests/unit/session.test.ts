@@ -4,7 +4,8 @@ import { Autopilot } from '../../src/game/autopilot.ts';
 import { canLaunch, landingErrors, launch, newRideMemory, PHYS } from '../../src/game/physics.ts';
 import { playBeginner } from '../../tools/beginner.ts';
 import { sessionGrade } from '../../src/game/scoring.ts';
-import { Session, SESSION_SECONDS } from '../../src/game/session.ts';
+import { adviceFor } from '../../src/game/advice.ts';
+import { COACH_DEPTH, Session, SESSION_SECONDS } from '../../src/game/session.ts';
 import type { GameState } from '../../src/game/state.ts';
 import { newSurfer } from '../../src/game/surfer.ts';
 import { crestZ, faceWidth, newWaveState } from '../../src/game/wave.ts';
@@ -346,6 +347,41 @@ describe('maneuvers the autopilot does not use', () => {
     hold(0.85, 150, () => s.surfer.face < 0.06);
     hold(0.3, 36); hold(-0.8, 60);
     expect(s.events.map((e) => e.type)).toContain('FLOATER');
+  });
+});
+
+describe('the coach and the deep barrel', () => {
+  // Reads the prompt late and does only that. Shows what the words alone do to a barrel.
+  const obey = (seed: number, lag: number): { s: Session; asked: number[]; depth: number[]; falls: string[] } => {
+    const s = new Session(), bot = new PromptFollower(lag), asked: number[] = [], depth: number[] = [], falls: string[] = []; s.start(seed, 'class');
+    while (s.state !== 'RESULTS') {
+      if (s.cue === 'deeper') asked.push(s.waveIndex);
+      if (s.state === 'BARREL') depth[s.waveIndex] = Math.max(depth[s.waveIndex] ?? 0, s.depth);
+      bot.update(s); s.events.length = 0; s.step();
+      for (const e of s.events) if (e.cause) falls.push(e.cause);
+    }
+    return { s, asked, depth, falls };
+  };
+  it('asks for depth only after a barrel was ridden out, and whoever obeys gets deeper and still gets out', () => {
+    for (const lag of [0.2, 0.35, 0.6, 0.8]) for (let seed = 1; seed <= 12; seed++) {
+      const r = obey(seed, lag);
+      expect(r.asked).not.toContain(0); expect(r.asked).toContain(1);
+      expect(r.depth[1]!).toBeGreaterThan(COACH_DEPTH);
+      for (const c of ['shut', 'wall', 'stoodUp']) expect(r.falls).not.toContain(c);
+    }
+  }, 30_000);
+  it('tells a player who still holds Slow to let go before the tube closes', () => {
+    const s = new Session(), bot = new PromptFollower(0.35), said: (string | null)[] = []; s.start(3, 'class');
+    while (s.waveIndex === 0) { bot.update(s); if (s.state === 'BARREL') { s.input.stall = true; said.push(s.cue); } s.step(); }
+    expect(said).toContain('ease'); expect(said).not.toContain('deeper');
+  });
+  it('gives the one piece of advice that fits the run', () => {
+    const s = new Session(); s.start(4, 'class');
+    while (s.state !== 'RESULTS') s.step();
+    expect(adviceFor(s)).toBe('missed');
+    const good = obey(4, 0.35).s; expect(good.falls).toBe(0); expect(['shallow', 'spin']).toContain(adviceFor(good));
+    good.causes.stoodUp = 2; expect(adviceFor(good)).toBe('stoodUp');
+    good.start(5, 'class'); expect(good.causes).toEqual({}); expect([good.missed, good.deepest]).toEqual([0, 0]);
   });
 });
 

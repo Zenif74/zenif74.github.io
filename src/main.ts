@@ -8,6 +8,7 @@ import { Loop } from './core/loop.ts';
 import { hasOfflineCopy, resetting, saveForOffline } from './core/offline.ts';
 import { GpuLag, pacing, type Pacing } from './core/pacing.ts';
 import { Renderer } from './core/renderer.ts';
+import { challengeLink, parseChallenge } from './core/challenge.ts';
 import { dailySeed, dateKey, parseSeed, SEEDS, waveCode } from './core/rng.ts';
 import { Save } from './core/save.ts';
 import { Autopilot } from './game/autopilot.ts';
@@ -71,6 +72,8 @@ class Game {
   private kind: 'daily' | 'class' | null = null;
   /** Set while playing waves from a friend's code, so going again keeps them. */
   private friendSeed: number | null = null;
+  /** From a friend's link: their waves, and the score to beat on them. */
+  private challenge = parseChallenge(this.params);
   /** Session-only overrides from the URL. They are never written to the save. */
   private urlQuality = parseQuality(this.params.get('quality'));
   private urlMute = this.params.get('mute') === '1';
@@ -171,14 +174,14 @@ class Game {
     if (this.params.get('skipTitle') === '1' || this.params.get('bench') === '1' || this.autoplay) {
       this.kind = this.params.get('mode') === 'class' ? 'class' : null;
       this.pendingSeed = this.pickSeed(); this.launch();
-    } else this.toTitle();
+    } else { this.toTitle(); if (this.challenge) this.menu.code(this.challenge); }
     this.loop.start();
   }
 
   private toggleSound(): void {
     const st = this.save.data.settings;
     st.muted = !(st.muted || this.urlMute); this.urlMute = false;
-    this.applySettings(); this.say(st.muted ? 'Sound off' : 'Sound on');
+    this.applySettings(); this.menu.soundChanged(); this.say(st.muted ? 'Sound off' : 'Sound on');
   }
 
   /** Buttons and touch prompts, or key prompts. Changes only when the player changes over. */
@@ -253,7 +256,7 @@ class Game {
     const p = window.innerHeight > window.innerWidth;
     if (p !== this.portrait) {
       this.portrait = p;
-      if (p) { this.pauseGame(); this.showCover('Turn to landscape', 'BOMBORA needs the wide view of the line.'); }
+      if (p) { this.pauseGame(); this.showCover('Turn to landscape', 'BOMBORA needs the wide view of the wave. If nothing turns, switch off the rotation lock.'); }
       else if (!this.lost) this.hideCover();
     }
   }
@@ -412,10 +415,11 @@ class Game {
     }
   }
   /** Names the waves, so a friend can ride the same ones. */
-  private get waves(): { day: string; code: string; best: number } {
+  private get waves(): { day: string; code: string; best: number; link: string; beat: number } {
     const now = new Date(), { seed, mode } = this.session;
     const day = seed === dailySeed(now) ? 'Daily' : now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    return { day, code: waveCode(seed), best: this.save.bestOn(seed, mode) };
+    const c = this.challenge, beat = c && c.seed === seed && c.mode === mode ? c.beat : 0;
+    return { day, code: waveCode(seed), best: this.save.bestOn(seed, mode), link: challengeLink(location.origin + location.pathname, seed, mode, this.session.total), beat };
   }
   /** The assist and ?autoplay=1 ride through the same rules, but what they do is not the player's. */
   private get autopiloted(): boolean { return this.save.data.settings.assist || this.params.get('autoplay') === '1'; }

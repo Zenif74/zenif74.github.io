@@ -1,7 +1,7 @@
 import { SCORING } from '../config/scoring.ts';
 import { nextGrade, sessionGrade } from '../game/scoring.ts';
 import type { LessonRun } from '../game/lessons.ts';
-import type { Session } from '../game/session.ts';
+import { COACH_DEPTH, type Session } from '../game/session.ts';
 import type { Cue, SimEvent, WipeoutCause } from '../game/state.ts';
 import { CLASS_MODE } from '../config/title.ts';
 import { clamp } from '../core/mathx.ts';
@@ -32,15 +32,16 @@ const TIMING: Partial<Record<string, readonly [string, string]>> = {
 };
 export const CUES: Readonly<Record<Cue, readonly [string, string]>> = {
   paddle: ['W', 'Paddle'], takeoff: ['Space', 'Stand up now'], drop: ['A', 'Drop down'], pump: ['W', 'Pump now'], climb: ['D', 'Climb up'],
-  launch: ['Space', 'Launch'], slow: ['S', 'Slow down, barrel behind'], tuck: ['Shift', 'Hold! Barrel opening'], barrelUp: ['D', 'Up a little'], barrelDown: ['A', 'Down a little'],
+  launch: ['Space', 'Launch'], slow: ['S', 'Slow down, barrel behind'], tuck: ['Shift', 'Hold! Barrel opening'], barrelUp: ['Shift + D', 'Up a little'], barrelDown: ['Shift + A', 'Down a little'],
   run: ['W', 'Pump! Foam behind you'], exit: ['D', 'Hold to exit over the top'],
-  fallBack: ['S', 'Slow down, let the wave catch up'],
+  fallBack: ['S', 'Slow down, let the wave catch up'], deeper: ['Shift + S', 'Hold both to go deeper'], ease: ['Shift', 'Let go of S! It is closing'],
 };
 /** The same prompts for thumbs: the name on the button, then a few words. */
 export const TOUCH_CUES: Readonly<Record<Cue, readonly [string, string]>> = {
   paddle: ['Paddle', 'Hold it'], takeoff: ['Stand up', 'Now'], drop: ['Drop', 'Go down'], pump: ['Pump', 'Now'], climb: ['Climb', 'Go up'],
-  launch: ['Launch', 'Now'], slow: ['Slow', 'Barrel behind'], tuck: ['Tuck', 'Hold! Barrel opening'], barrelUp: ['Climb', 'A little'], barrelDown: ['Drop', 'A little'],
+  launch: ['Launch', 'Now'], slow: ['Slow', 'Barrel behind'], tuck: ['Tuck', 'Hold! Barrel opening'], barrelUp: ['Tuck + Climb', 'A little'], barrelDown: ['Tuck + Drop', 'A little'],
   run: ['Pump', 'Foam behind you'], exit: ['Climb', 'Hold to exit'], fallBack: ['Slow', 'Let the wave catch up'],
+  deeper: ['Tuck + Slow', 'Go deeper'], ease: ['Tuck', 'Let go of Slow!'],
 };
 /** Tuck and Pump share the right thumb, so a thumb that is still on Tuck has to be told to move. */
 export const LET_GO = 'Let go of Tuck first';
@@ -74,6 +75,9 @@ export function barPosition(r: number): number {
 const rate = (s: Session): number => s.state === 'BARREL'
   ? s.score.combo * SCORING.barrelMultiplier * (SCORING.barrelShallow + (SCORING.barrelDeep - SCORING.barrelShallow) * s.depth) : s.score.multiplier;
 
+/** What a second at this depth is worth, next to a second at the mouth. */
+export const depthPay = (depth: number): number => 1 + (SCORING.barrelDeep / SCORING.barrelShallow - 1) * depth;
+
 /** Time between text changes, ms. */
 const TEXT_MS = 95;
 /** Height of the pump meter, and how far it stays from the rider, px. Both follow the screen, as the rider does. */
@@ -90,7 +94,7 @@ export class Hud {
   private scoreBox: HTMLElement; private comboBox: HTMLElement;
   private width = 0; private height = 0; private size = gaugeSize(800);
   private rows: HTMLElement[] = []; private rowTimers = [0, 0];
-  private tube: HTMLElement; private tubeTime: Live; private tubePoints: Live; private tubeDeep: HTMLElement; private lastInside = false; private lastKept = false; private lastDeep = -1;
+  private tube: HTMLElement; private tubeTime: Live; private tubePoints: Live; private tubeDeep: HTMLElement; private lastInside = false; private lastKept = false; private lastDeep = -1; private tubePay: Live; private lastShut = false;
   private card: HTMLElement; private cardTimer = 0;
   private cue: HTMLElement; private cueKey: Live; private cueText: Live; private lastCue: Cue | null = null;
   private lastHeld = false;
@@ -129,7 +133,7 @@ export class Hud {
     // Inside the barrel one big plate takes over: how long, how much, how deep.
     this.tube = el('div', 'tube', '', this.root);
     el('b', '', 'In the barrel', this.tube); this.tubeTime = new Live(el('span', 'tube-time', '', this.tube)); this.tubePoints = new Live(el('em', '', '', this.tube));
-    const deep = el('div', 'deep', '', this.tube); this.tubeDeep = el('i', '', '', deep); el('small', '', 'Deeper pays more', this.tube);
+    const deep = el('div', 'deep', '', this.tube); this.tubeDeep = el('i', '', '', deep); this.tubePay = new Live(el('small', '', '', this.tube));
     this.card = el('div', 'postcard', '', this.root);
     this.cue = el('div', 'cue', '', this.root); this.cueKey = new Live(el('kbd', '', '', this.cue)); this.cueText = new Live(el('span', '', '', this.cue));
     this.hold = el('div', 'hold', '', this.root); el('i', '', '', this.hold); el('span', '', 'Back to paddle-out', this.hold);
@@ -213,7 +217,9 @@ export class Hud {
     this.shown = total - this.shown < 4 ? total : this.shown + (total - this.shown) * 0.55;
     this.score.set(fmt(this.shown));
     this.combo.set(`×${rate(s).toFixed(1)}`);
-    if (s.state === 'BARREL') { this.tubeTime.set(`${s.inside.toFixed(1)} s`); this.tubePoints.set(`+${fmt(s.score.barrelPoints)}`); }
+    if (s.state === 'BARREL') {
+      this.tubePay.set(`Deeper pays more: ×${depthPay(s.depth).toFixed(1)}`);
+      this.tubeTime.set(`${s.inside.toFixed(1)} s`); this.tubePoints.set(`+${fmt(s.score.barrelPoints)}`); }
     if (this.tick++ % 3 !== 0) return;
     this.speed.set(String(Math.round(s.surfer.speed * 3.6)));
     if (s.lesson) { this.lessonWords(s.lesson); return; }
@@ -263,13 +269,15 @@ export class Hud {
       if (cue) { const c = (this.touch ? TOUCH_CUES : CUES)[cue]; this.cueKey.set(c[0]); this.cueText.set(held ? LET_GO : kept ? KEEP : c[1]); }
       const lip = cue === 'launch';
       if (lip !== this.lastLip) { this.lastLip = lip; this.gauge.classList.toggle('lip', lip); }
-      this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' ? 'hot' : cue === 'tuck' && !kept ? 'call' : cue === 'launch' ? 'fly' : ''}`;
+      this.cue.className = `cue ${cue ? 'on' : ''} ${cue === 'run' || cue === 'ease' ? 'hot' : cue === 'deeper' ? 'dare' : cue === 'tuck' && !kept ? 'call' : cue === 'launch' ? 'fly' : ''}`;
     }
     // In a lesson about being in the right place, the prompt says what is off, not only what to press.
     if (s.lesson && cue) this.cueText.set(s.lesson.says(s) ?? (held ? LET_GO : kept ? KEEP : (this.touch ? TOUCH_CUES : CUES)[cue][1]));
     if (inside !== this.lastInside) { this.lastInside = inside; this.tube.classList.toggle('on', inside); this.root.classList.toggle('inside', inside); if (inside) { for (const r of this.rows) r.replaceChildren(); this.nextText = 0; } }
     const dp = inside ? Math.round(s.depth * 20) / 20 : 0;
     if (dp !== this.lastDeep) { this.lastDeep = dp; this.tubeDeep.style.transform = `scaleX(${dp})`; }
+    const shut = s.closing && s.depth > COACH_DEPTH;
+    if (shut !== this.lastShut) { this.lastShut = shut; this.tube.classList.toggle('shutting', shut); }
     const threat = Math.round(s.threat * 10) / 10;
     if (threat !== this.lastThreat) { this.lastThreat = threat; this.danger.style.opacity = String(threat); this.danger.style.visibility = threat > 0 ? 'visible' : 'hidden'; }
     const riding = s.state === 'RIDE' || s.state === 'BARREL' || s.state === 'TAKEOFF';

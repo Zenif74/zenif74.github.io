@@ -55,7 +55,7 @@ export const LESSONS: readonly Lesson[] = [
   { id: 'launch', name: 'Launch', goal: 'Land one air', limit: 20, need: 1, unit: 'times',
     wave: { height: 1.9, peel: 5.8, duration: 26, barrel: 0, open: 0.3 }, pass: 'Spin or grab next time for more points.', miss: 'Pump, climb, then launch at the top.' },
   { id: 'barrel', name: 'Barrel', goal: 'Get in the barrel and out again', limit: 25, need: 1, unit: 'times', aim: 'Barrel',
-    wave: { height: 2, peel: 5.8, duration: 17, barrel: 0.8, open: 0.18 }, pass: 'Deeper pays more, and shuts sooner.', miss: 'Slow down as it opens, then hold the tuck.' },
+    wave: { height: 2, peel: 5.8, duration: 17, barrel: 0.8, open: 0.18 }, pass: 'Slow down inside to go deeper. It pays more, and shuts sooner.', miss: 'Slow down as it opens, then hold the tuck.' },
   { id: 'exit', name: 'Exit', goal: 'Ride off over the top', limit: 25, need: 1, unit: 'times',
     wave: { height: 1.9, peel: 5.8, duration: 11, barrel: 0, open: 0.3 }, pass: 'A clean exit keeps your score safe.', miss: 'Hold the climb when the prompt says exit.' },
 ];

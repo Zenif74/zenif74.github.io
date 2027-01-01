@@ -209,6 +209,36 @@ for (const [width, height] of [[1024, 768], [1080, 810], [1180, 820], [844, 390]
   });
 }
 
+for (const [width, height] of [[667, 375], [844, 340]] as const) {
+  test(`starts and restarts without a scroll on a phone at ${width}x${height}`, async ({ page }) => {
+    // Upright first: the whole screen asks to be turned, and no button under it can be tapped.
+    await page.setViewportSize({ width: height, height: width });
+    await page.goto('?quality=potato&seed=1'); await ready(page);
+    const top = (x: number, y: number) => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest('.cover, .menu')?.className ?? '', [x, y]);
+    await expect(page.getByText('Turn to landscape')).toBeVisible();
+    for (const y of [0.2, 0.5, 0.8]) expect(await top(height / 2, width * y)).toContain('cover');
+    await page.setViewportSize({ width, height });
+    await expect(page.getByText('Turn to landscape')).toBeHidden();
+    const reach = async (name: RegExp) => {
+      const b = page.getByRole('button', { name });
+      await expect(b).toBeInViewport({ ratio: 1 });
+      const r = (await b.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(width);
+      // In view is not enough: nothing may lie on top of it, and no panel may cut it off.
+      expect(await b.evaluate((e) => { const q = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)); })).toBe(true);
+      return b;
+    };
+    for (const n of [/Class Mode/, /Learn to Surf/, /Daily seed/, /Friend's code/, /Settings/, /Sound/]) await reach(n);
+    await (await reach(/Paddle out/)).tap();
+    await (await reach(/^Go/)).tap();
+    await page.evaluate(() => { const d = window.__surf.debug; d.freeze(true); d.autoplay(true); d.advance(300, 'RESULTS'); d.render(); });
+    await expect(page.locator('.waves li')).toHaveCount(8);
+    await expect(page.locator('.tip')).toBeInViewport({ ratio: 1 });
+    for (const n of [/Copy score/, /Title/]) await reach(n);
+    await (await reach(/Go again/)).tap();
+    expect(await state(page)).not.toBe('RESULTS');
+  });
+}
+
 test('teaches all six lessons to two thumbs', async ({ page }) => {
   await skipIntro(page);
   await page.goto('?quality=potato'); await ready(page);

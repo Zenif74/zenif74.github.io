@@ -1,6 +1,6 @@
 # Status
 
-**v1.2.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy, a kit for the first real players (round 8), and five beaches, an easier launch, a barrel on every wave and a new look (round 9).** Updated 2026-12-24. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
+**v1.2.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy, a kit for the first real players (round 8), and five beaches, an easier launch, a barrel on every wave and a new look (round 9), and a barrel that teaches depth, phone screens and a challenge link (round 10).** Updated 2027-01-01. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
 
 The live copy at https://zenif74.github.io/bombora/ is built from this source on every push to `bombora-v1`, and the push fails if the live files differ. `npm run check:live` says the same from here.
 
@@ -24,6 +24,9 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - One prompt at a time, pump timing beside the rider, a reason for every wipeout and every failed launch
 - Grades with the points to the next one, a share line with a copy key, daily seed, saved bests for both modes
 - A friend's four-digit wave code from the title with F, shown again on the results, with the best score on it
+- A link in the copied score that opens the same waves with the score to beat, and results that say who won
+- One piece of advice on the results, from what went wrong most in that run
+- Prompts for depth in the barrel, from the second barrel on, with a warning before it shuts
 - Four quality tiers with automatic choice, manual override and dynamic resolution
 - Plays without a network after one visit, and can go on an iPad's Home Screen. A new version replaces the saved one on the next visit
 - Pause when the tab is hidden or the window loses focus, recovery from a lost graphics context, landscape prompt, audio unlock on first input

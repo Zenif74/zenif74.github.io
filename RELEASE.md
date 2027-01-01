@@ -1,8 +1,20 @@
 # BOMBORA v1.2.0
 
-Updated 2026-12-24, branch `bombora-v1`. Live at https://zenif74.github.io/bombora/, deployed from this source on every push, see the [README](README.md#update-the-live-site).
+Updated 2027-01-01, branch `bombora-v1`. Live at https://zenif74.github.io/bombora/, deployed from this source on every push, see the [README](README.md#update-the-live-site).
 
-A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and barrels on five beaches, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over nine rounds, all played by Claude and by bots. No person and no real iPad has tried it.
+A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and barrels on five beaches, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over ten rounds, all played by Claude and by bots. No person and no real iPad has tried it.
+
+## New in round 10
+
+After a cold playtest of the live game, before reading any notes.
+
+- **The barrel teaches depth.** From the second barrel the prompt says to hold Shift and S, or Tuck and Slow, the plate shows what the depth pays, and a warning comes before the tube shuts. Tuck's prompt stays up inside, so a slow reader no longer lets go.
+- **Phones.** Everything on the title, Go, and Go again, Copy score and Title on the results can be reached without a scroll. Held upright, the phone asks to be turned.
+- **A challenge link.** Copy score now copies a link to the same waves with the score to beat.
+- **Next time.** The results end with one piece of advice from the run.
+- **The sound switch is on the title** for everybody. It still starts off.
+
+Physics, scoring, waves, bests and grades are unchanged. Following the prompts scores a little more, because they now ask for depth.
 
 ## New in round 9
 

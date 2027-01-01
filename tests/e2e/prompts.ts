@@ -7,7 +7,7 @@ export const settle = (p: Page) => p.evaluate(() => { const d = window.__surf.de
 /** What a player presses when a prompt shows: the key, and the button. A tap is let go at once, the rest is held. */
 const PRESS: Record<string, readonly [string, string, boolean]> = {
   paddle: ['KeyW', 'pump', false], takeoff: ['Space', 'launch', true], drop: ['KeyA', 'drop', false], pump: ['KeyW', 'pump', true], climb: ['KeyD', 'climb', false],
-  launch: ['Space', 'launch', true], slow: ['KeyS', 'slow', false], fallBack: ['KeyS', 'slow', false], tuck: ['ShiftLeft', 'tuck', false],
+  launch: ['Space', 'launch', true], slow: ['KeyS', 'slow', false], fallBack: ['KeyS', 'slow', false], deeper: ['KeyS', 'slow', false], tuck: ['ShiftLeft', 'tuck', false],
   barrelUp: ['KeyD', 'climb', false], barrelDown: ['KeyA', 'drop', false], run: ['KeyW', 'pump', true], exit: ['KeyD', 'climb', false],
 };
 
@@ -20,7 +20,7 @@ export async function rideByPrompts(p: Page, by: 'keys' | 'thumbs', stop: (i: { 
   for (let t = 0; t < 40; t += 0.1) {
     const { state, cue, time } = await p.evaluate(() => window.__surf.debug.info());
     if (state === 'RESULTS' || stop({ state, cue, time })) { for (const b of held) await up(b); return time; }
-    const press = cue ? PRESS[cue]! : null, tuck = PRESS['tuck']![column] as string, want = new Set<string>();
+    const press = cue ? PRESS[cue] ?? null : null, tuck = PRESS['tuck']![column] as string, want = new Set<string>();
     if (press) want.add(press[column] as string);
     if (state === 'BARREL') want.add(tuck);
     for (const b of held) if (!want.has(b)) { held.delete(b); await up(b); }

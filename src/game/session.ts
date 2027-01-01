@@ -9,7 +9,7 @@ import { airPoints, flips, halfTurns, lateDropPoints, liveTotal, ScoreKeeper, ty
 import { emptyInput, type Callout, type Cue, type GameState, type InputState, type SimEvent, type WipeoutCause } from './state.ts';
 import { copySurfer, newSurfer } from './surfer.ts';
 import {
-  collapseAt, crestZ, curlAt, evalWave, faceWidth, makeWaves, newWaveState, sectionAt, TAKEOFF_LEAD, WAVE_CELERITY, waveHeight,
+  BARREL_HOLD, collapseAt, crestZ, curlAt, evalWave, faceWidth, makeWaves, newWaveState, sectionAt, TAKEOFF_LEAD, WAVE_CELERITY, waveHeight,
   zoneAt, type Mode, type Section, type WaveSpec, type Zone,
 } from './wave.ts';
 
@@ -29,6 +29,14 @@ const FAR_AHEAD = 19;
 const OPENER_PUSH = 1.2;
 /** Speed the barrel spits a rider out with, m/s. */
 const SPIT = 2.4;
+/**
+ * How deep the coach sends a player, and the wave progress before the tube closes at which it says to come up. A player
+ * who obeys up to 0.8 s late still gets out of every barrel, see tests/unit/session.test.ts.
+ */
+export const COACH_DEPTH = 0.35;
+const COACH_LEAVE = 0.12;
+/** Barrels ridden at least this deep count as knowing how. After two the coach stops asking. */
+export const DEEP = 0.5;
 /** Extra drive while Flow is full. */
 const FLOW_DRIVE = 1.08;
 /** Seconds under the lip without tucking (longer on the first wave), against a barrel wall, and after letting go of the tuck. */
@@ -72,11 +80,19 @@ export class Session {
   falls = 0;
   firstAir = -1;
   firstBarrel = -1;
+  /** What the falls were, paddle-outs that missed the wave, and the deepest point of any barrel. For the advice on the results. */
+  readonly causes: Partial<Record<WipeoutCause, number>> = {};
+  missed = 0;
+  deepest = 0;
   takeoffOpen = false;
   resetHold = 0;
   /** Good pumps and climbs to the lip so far, so the coach knows when to stop. */
   private pumps = 0;
   private climbs = 0;
+  /** Barrels come out of, and those that went deep, so the coach asks for depth only from somebody who can hold on. */
+  private escapes = 0;
+  private deepRuns = 0;
+  private runDepth = 0;
   private low = false;
   private chased = false;
   /** A launch attempt is running, and whether it has reached the lip. */
@@ -121,7 +137,9 @@ export class Session {
     this.results.length = 0;
     this.time = this.clock = this.wave.flow = 0;
     this.biggestAir = 0; this.longestBarrel = 0; this.topSpeed = 0;
-    this.falls = 0; this.firstAir = this.firstBarrel = -1;
+    this.falls = this.missed = this.deepest = 0; this.firstAir = this.firstBarrel = -1;
+    for (const c of Object.keys(this.causes) as WipeoutCause[]) delete this.causes[c];
+    this.escapes = this.deepRuns = this.runDepth = 0;
     this.pumps = this.climbs = 0; this.low = false;
     this.wave.x0 = 0;
     this.surfer.x = 0;
@@ -154,7 +172,8 @@ export class Session {
   private get coach(): Cue | null {
     const s = this.surfer, w = this.wave, i = this.input;
     if (this.state === 'PADDLE') return this.takeoffOpen ? 'takeoff' : 'paddle';
-    if (this.state === 'BARREL') return !i.tuck ? 'tuck' : s.face > 1 ? 'barrelUp' : s.face < 0.4 ? 'barrelDown' : null;
+    // 'tuck' stays up while all is well: a prompt that goes away the moment it is obeyed reads as done, and the key comes up.
+    if (this.state === 'BARREL') return !i.tuck ? 'tuck' : this.closing && i.stall ? 'ease' : s.face > 1 ? 'barrelUp' : s.face < 0.4 ? 'barrelDown' : this.canGoDeeper ? 'deeper' : 'tuck';
     if (this.state !== 'RIDE' || this.ending >= 0) return null;
     if (w.p > PHYS.exitFrom) return 'exit';
     // The tube opens behind a rider in trim. Holding the tuck drops back into it, so that is the one thing to say,
@@ -174,6 +193,10 @@ export class Session {
     if (s.face > 0.6 || (s.heading > 0.2 && s.face > 0.3) || makesLip) return 'climb';
     return 'drop';
   }
+
+  /** The tube is about to shut, so somebody deep inside has to come forward now. */
+  get closing(): boolean { return this.state === 'BARREL' && this.wave.p > this.spec.open + BARREL_HOLD - COACH_LEAVE; }
+  private get canGoDeeper(): boolean { return this.escapes > 0 && this.deepRuns < 2 && !this.closing && this.depth < COACH_DEPTH; }
 
   /** Best-three total, counting the wave in progress. */
   get total(): number {
@@ -258,6 +281,7 @@ export class Session {
 
   private wipeout(cause: WipeoutCause): void {
     this.falls++;
+    this.causes[cause] = (this.causes[cause] ?? 0) + 1;
     this.score.wipeout();
     const lost = this.state === 'BARREL' ? this.score.loseBarrel() : 0;
     this.events.push(lost > 0 ? { type: 'WIPEOUT', points: 0, cause, lost } : { type: 'WIPEOUT', points: 0, cause });
@@ -352,6 +376,7 @@ export class Session {
       if (w.t < 0) w.t = Math.min(0, w.t + 0.3);
       this.dropIn();
     } else if (s.face < -0.35) {
+      this.missed++;
       this.emit('MISSED IT');
       this.finishWave();
     }
@@ -417,7 +442,7 @@ export class Session {
     if (barrel) this.stepBarrel(tube, curl, collapse, dt);
     else {
       if (tube && i.tuck && s.face > 0.2 && s.face < 1.2) {
-        this.barrelRun = 0; this.wallTimer = 0; this.tuckLost = 0; this.lipTimer = 0;
+        this.barrelRun = this.runDepth = 0; this.wallTimer = 0; this.tuckLost = 0; this.lipTimer = 0;
         this.emit('BARREL');
         if (!this.reducedMotion) this.slowmo = 0.45;
         this.set('BARREL');
@@ -447,6 +472,7 @@ export class Session {
     const s = this.surfer;
     this.score.barrel(dt, this.depth);
     this.barrelRun += dt;
+    this.runDepth = Math.max(this.runDepth, this.depth); this.deepest = Math.max(this.deepest, this.runDepth);
     this.wallTimer = s.face < 0.2 || s.face > 1.28 ? this.wallTimer + dt : 0;
     this.caughtTimer = collapse > 0.45 ? this.caughtTimer + dt : 0;
     this.tuckLost = this.input.tuck ? 0 : this.tuckLost + dt;
@@ -455,6 +481,8 @@ export class Session {
     if (!tube && curl < 0.62) {
       this.score.keepBarrel();
       if (this.barrelRun > 0.5) {
+        this.escapes++;
+        if (this.runDepth >= DEEP) this.deepRuns++;
         this.score.cleanExit = true;
         s.speed = Math.min(PHYS.maxSpeed, s.speed + SPIT);
         this.emit('BARREL EXIT', this.score.maneuver('barrelExit', Math.round(SCORING.barrelExit + SCORING.barrelExitPerSecond * this.barrelRun)), `${this.barrelRun.toFixed(1)} s inside`);

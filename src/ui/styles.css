@@ -108,6 +108,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 .cue.hot { background: var(--bad); color: var(--night); }
 /* The two that matter most are shouted. */
 .cue.fly { background: var(--sun); color: var(--ink); }
+.cue.dare { background: var(--teal); color: var(--ink); }
+.tube.shutting .deep i { background: var(--bad); animation: shutting .22s steps(2) infinite; }
+@keyframes shutting { 50% { opacity: .35; } }
 .cue.call { font-family: var(--show); font-weight: 400; font-size: 27px; padding: 8px 26px 8px 9px; background: var(--pink); color: var(--ink); border: 4px solid var(--foam); animation: call .5s ease-in-out infinite alternate; }
 @keyframes call { from { transform: translateX(-50%); } to { transform: translateX(-50%) scale(1.07); } }
 /* A lesson has one goal and no score, so the points and the multiplier stay away. */
@@ -148,7 +151,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 .nav { display: flex; flex-direction: column; gap: 9px; align-items: stretch; width: min(412px, 82vw); }
 .nav.inline { flex-flow: row wrap; width: auto; margin-top: 18px; }
 .nav.inline button { white-space: nowrap; }
-.nav.inline .quiet { font: 600 14px/1.2 ui-rounded, system-ui, sans-serif; background: none; box-shadow: none; color: var(--foam); padding-inline: 8px; }
+:is(.nav.inline, .wave-code) .quiet { font: 600 14px/1.2 ui-rounded, system-ui, sans-serif; background: none; box-shadow: none; color: var(--foam); padding-inline: 8px; }
 
 /* Buttons are surfboards: a square tail, a long nose, stripes near the tip. --c is the resin. */
 button { --c: var(--foam); --edge: #cdbfe0; display: flex; align-items: center; gap: 12px; font-family: var(--show); font-size: 19px; font-weight: 400; line-height: 1.15; color: var(--ink); background: var(--c); border: 0; border-radius: 26px / 50%; box-shadow: 0 5px 0 var(--edge); padding: 11px 22px 13px 18px; text-align: left; cursor: pointer; transition: transform .12s ease-out, box-shadow .12s ease-out; }
@@ -211,11 +214,15 @@ button:active, .nav:not(.inline) > button:active { transform: translateY(4px); b
 @keyframes bob { from { top: 12%; } to { top: 74%; } }
 
 /* Results. */
-.results-panel { padding-bottom: 22px; }
+/* The choices stay in view whatever the list above them needs. */
+.results-panel { --side: 32px; padding-bottom: 0; }
+.results-panel .nav { position: sticky; bottom: 0; z-index: 1; gap: 8px; margin: 10px calc(-1 * var(--side)) 0; padding: 8px var(--side) 18px; background: #2b1055; } .results-panel .nav button { padding-inline: 18px; }
+.results-panel .hud-small { margin-block: 4px 0; }
 .next { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-top: 12px; font-size: 17px; font-weight: 700; }
 .next-bar { height: 16px; border-radius: 8px; background: rgba(255, 248, 236, .2); overflow: hidden; } .next-bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--pink), var(--sun)); }
 :is(.next-bar, .waves .b) i { transform-origin: 0 50%; animation: grow .8s .15s ease-out backwards; } .waves .b i { animation-delay: calc(.1s + var(--i) * .07s); }
 @keyframes grow { from { transform: scaleX(0); } }
+.tip { margin: 12px 0 0; padding: 8px 16px 10px; border-radius: 16px; background: var(--teal); color: var(--ink); font-size: 17px; font-weight: 750; line-height: 1.25; }
 .res-head { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; } .res-head > .mascot { width: 104px; height: 90px; }
 .res-head h2 { margin: 0 0 4px; font-size: 20px; }
 .res-total { font-family: var(--show); font-size: 54px; line-height: 1; }
@@ -236,7 +243,7 @@ button:active, .nav:not(.inline) > button:active { transform: translateY(4px); b
 .share code { font: inherit; font-size: 17px; font-weight: 600; user-select: text; -webkit-user-select: text; }
 .share textarea { flex: 1 1 100%; font: 14px ui-monospace, monospace; padding: 8px; border-radius: 10px; resize: none; }
 
-.cover { position: absolute; inset: 0; display: none; place-content: center; text-align: center; gap: 10px; padding: 24px; background: linear-gradient(160deg, #4b1f92, var(--night)); pointer-events: auto; }
+.cover { position: absolute; inset: 0; z-index: 2; display: none; place-content: center; text-align: center; gap: 10px; padding: 24px; background: linear-gradient(160deg, #4b1f92, var(--night)); pointer-events: auto; }
 .cover.on { display: grid; }
 .cover h2 { margin: 0; font: 400 32px/1.1 Bombora, sans-serif; } .cover p { margin: 0; color: var(--dim); font-size: 18px; }
 /* The cut between waves is a splash of the next beach's colour. */
@@ -299,7 +306,8 @@ button:active, .nav:not(.inline) > button:active { transform: translateY(4px); b
   .hud-big { font-size: 21px; } .score { font-size: 25px; } .hud-small { font-size: 14px; margin-top: 3px; } .zone { font-size: 12px; padding-bottom: 5px; }
   .hud-bar { width: 36vw; } .hud-bc { grid-template-columns: 92px 84px 60px 78px; gap: 10px; padding: 4px 16px; } .hud.learning .hud-bc { grid-template-columns: 92px 84px; } .hud-speed { font-size: 25px; } .combo-x { font-size: 20px; } .flow-label { margin-bottom: 4px; } .earned { font-size: 16px; }
   .cue { bottom: auto; top: 46px; font-size: 17px; padding: 3px 14px 3px 4px; } .cue kbd { padding: 3px 12px 5px; } .cue.call { font-size: 20px; padding: 3px 16px 3px 5px; border-width: 3px; }
-  .tube { top: 46px; padding: 4px 18px 7px; border-width: 4px; } .tube b { font-size: 15px; } .tube-time { font-size: 28px; } .tube em { font-size: 19px; } .tube small { display: none; } .deep { height: 8px; margin-top: 4px; }
+  /* Under the prompt, which stays up in the barrel. */
+  .tube { top: 82px; padding: 4px 18px 7px; border-width: 4px; } .tube b { display: none; } .tube-time { font-size: 28px; } .tube em { font-size: 19px; } .tube small { display: none; } .deep { height: 8px; margin-top: 4px; }
   .postcard { left: 19%; top: 28%; padding: 5px 16px 8px; border-width: 4px; } .postcard b { font-size: 23px; } .postcard small { font-size: 14px; }
   .callouts { left: 19%; top: 28%; gap: 4px; } .callout { font-size: 15px; } .callout.big { font-size: 19px; padding: 3px 12px 5px; } .callout.glory { font-size: 24px; border-width: 4px; padding: 4px 14px 7px; } .callout small { font-size: 14px; } .callout.bad { padding: 8px 18px; } .callout.bad strong { font-size: 22px; }
   .touch-top { top: calc(max(20px, env(safe-area-inset-top)) + 58px); }
@@ -310,10 +318,19 @@ button:active, .nav:not(.inline) > button:active { transform: translateY(4px); b
 /* A short window, such as an iPad's below Safari's bars: a smaller name first, then the choices side by side. */
 @media (max-height: 740px) { .title { padding-bottom: 20px; } .title h1 { font-size: clamp(56px, 14vh, 100px); } .title .sub { margin: 6px 0 12px; } .title .foot { margin-top: 12px; } .nav { gap: 8px; } }
 @media (max-height: 600px) { .title .nav { display: grid; grid-template-columns: 1fr 1fr; width: min(720px, 90vw); } .nav:not(.inline) > button.primary { font-size: 21px; } .place-chip { bottom: auto; top: max(12px, env(safe-area-inset-top)); grid-auto-flow: column; align-items: center; gap: 10px; } .place-chip small { display: none; } .place-chip .here { padding: 5px 14px 8px; border-width: 4px; } .place-chip b { font-size: 21px; } .panel.small .mascot { display: none; } }
-@media (max-width: 700px) { .cards { grid-template-columns: 1fr; gap: 14px; } .stats { grid-template-columns: repeat(2, 1fr); } }
-@media (max-height: 760px) { .panel { padding: 20px 26px; } .res-total { font-size: 44px; } .grade { width: 92px; height: 92px; font-size: 60px; } .res-head > .mascot { width: 82px; height: 72px; } .waves { margin-top: 10px; gap: 3px; } .panel.small .mascot { width: 92px; height: 78px; } }
+@media (max-height: 760px) { .panel { padding: 20px 26px; } .results-panel { --side: 26px; padding-bottom: 0; } .res-total { font-size: 44px; } .grade { width: 92px; height: 92px; font-size: 60px; } .res-head > .mascot { width: 82px; height: 72px; } .waves { margin-top: 10px; gap: 3px; } .panel.small .mascot { width: 92px; height: 78px; } }
 @media (max-height: 440px) { .title { padding-bottom: 16px; } .title h1 { font-size: 56px; } .title .sub { margin: 4px 0 10px; font-size: 16px; } .title .foot { margin-top: 8px; font-size: 15px; } .panel { padding: 14px 20px; } .panel h2 { margin-bottom: 10px; } .menu.lessons .nav { margin-top: 10px; } .lesson-list { gap: 8px; } .lesson-list button { min-height: 56px; padding: 6px 40px 6px 14px; } }
-@media (prefers-reduced-motion: reduce) { .zone.aim::after, .aiming .ghost { animation: none; } .callout, .postcard.go { animation-name: still; } .gauge.good, .gauge.demo i, .gauge.good .tag, .pulse, .digits.miss, .dip.go, .logo span, .logo .rays, .menu.title .nav > button, .panel, .mascot, .grade, .tube.on, .cue.call, .tb.tuck.now:not(.down), .place-chip.go .here, :is(.next-bar, .waves .b) i { animation: none !important; } button { transition: none; } }
+/* A phone on its side. Nothing that starts a ride may need a scroll to be found: the cards stay in a row, and the choices on the results stay in view. */
+@media (max-height: 480px) {
+  .results-panel .early { display: none; } .results-panel .res-total { font-size: 36px; } .results-panel .grade { width: 68px; height: 68px; font-size: 42px; } .res-head > .mascot { width: 62px; height: 54px; }
+  .results-panel .next { margin-top: 6px; } .results-panel .tip { margin-top: 8px; padding: 6px 14px 8px; font-size: 16px; }
+  .results-panel { --side: 20px; padding-bottom: 0; } .results-panel .nav { padding-bottom: 12px; }
+  .onboard { padding-top: 14px; } .cards { gap: 12px; margin-bottom: 12px; } .card { min-height: 116px; padding: 12px 14px 10px; } .card kbd { font-size: 21px; padding: 6px 13px 9px; } .card h3 { margin-top: 10px; font-size: 18px; } .gauge.demo { right: 14px; top: 12px; height: 76px; } .onboard .mascot { width: 76px; height: 66px; bottom: 8px; }
+  .title { padding-left: max(24px, env(safe-area-inset-left)); } .title h1 { font-size: clamp(34px, 6.4vw, 56px); } .title .sub { margin: 2px 0 8px; }
+  .title .nav { width: min(720px, calc(100vw - 56px)); gap: 7px 10px; } .title .nav > button { min-width: 0; min-height: 50px; padding: 6px 54px 9px 16px; font-size: 17px; line-height: 1.1; }
+}
+@media (max-height: 480px) and (max-width: 640px) { .place-chip .here { display: none; } }
+@media (prefers-reduced-motion: reduce) { .zone.aim::after, .aiming .ghost { animation: none; } .callout, .postcard.go { animation-name: still; } .gauge.good, .gauge.demo i, .gauge.good .tag, .pulse, .digits.miss, .dip.go, .logo span, .logo .rays, .menu.title .nav > button, .panel, .mascot, .grade, .tube.on, .cue.call, .tube.shutting .deep i, .tb.tuck.now:not(.down), .place-chip.go .here, :is(.next-bar, .waves .b) i { animation: none !important; } button { transition: none; } }
 @keyframes still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 /* The slowest devices keep the colour and skip what never stops moving. */
 :root[data-tier="potato"] :is(.logo span, .logo .rays, .mascot) { animation: none; }

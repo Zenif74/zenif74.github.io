@@ -127,7 +127,7 @@ export class PromptFollower {
     const c = this.cues.length > this.lag / STEP ? this.cues.shift() : null, i = s.input;
     i.left = c === 'drop' || c === 'barrelDown'; i.right = c === 'climb' || c === 'exit' || c === 'barrelUp';
     i.pump = c === 'paddle' || ((c === 'pump' || c === 'run') && this.n++ % 30 < 8);
-    i.jump = c === 'takeoff' || c === 'launch'; i.stall = c === 'slow' || c === 'fallBack'; i.tuck = c === 'tuck' || s.state === 'BARREL';
+    i.jump = c === 'takeoff' || c === 'launch'; i.stall = c === 'slow' || c === 'fallBack' || c === 'deeper'; i.tuck = c === 'tuck' || s.state === 'BARREL';
   }
 }
 

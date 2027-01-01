@@ -114,7 +114,7 @@ test('plays Class Mode in a minute: one key to start, one key to go again', asyn
   if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.keyboard.press('KeyC');
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator('.share code').textContent());
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${await page.locator('.share code').textContent()} ${new URL('./', page.url()).href}?code=${await page.locator('.wave-code b').textContent()}&mode=class&beat=${await page.evaluate(() => window.__surf.getScore())}`);
   await page.keyboard.press('Enter');
   expect(await state(page)).toBe('TAKEOFF');
   await expect(page.getByText('Class Mode', { exact: false }).first()).toBeAttached();
@@ -276,6 +276,32 @@ test('pauses, opens settings and overrides quality from the keyboard', async ({ 
   expect((await page.evaluate(() => window.__surf.getQuality())).tier).toBe('potato');
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   expect(playing).toContain(await state(page));
+});
+
+test('opens a challenge link on the friend\'s waves and says who won', async ({ page }) => {
+  await skipIntro(page);
+  await page.goto('?quality=potato&code=0473&mode=class&beat=500');
+  await ready(page);
+  await expect(page.locator('.digits')).toHaveText('0473');
+  await expect(page.getByText('Your friend scored 500 here. Beat it')).toBeVisible();
+  await page.keyboard.press('Enter');
+  expect(playing).toContain(await state(page));
+  await page.evaluate(() => { const d = window.__surf.debug; d.freeze(true); d.autoplay(true); });
+  expect(await advance(page, 65, 'RESULTS')).toBe('RESULTS');
+  await expect(page.locator('.wave-code b')).toHaveText('0473');
+  await expect(page.locator('.res-head h2')).toHaveText(/^You beat your friend by [\d,]+$/);
+  await expect(page.locator('.tip')).toHaveText(/^Next time: .+\.$/);
+  // A link that makes no sense is an ordinary visit.
+  await page.goto('?quality=potato&code=12x4&beat=%3Cb%3E'); await ready(page);
+  await expect(page.getByRole('button', { name: /Paddle out/ })).toBeVisible();
+});
+
+test('shows on the title that the sound is off, and M changes it there', async ({ page }) => {
+  await skipIntro(page);
+  await page.goto('?quality=potato'); await ready(page);
+  await expect(page.getByRole('button', { name: 'Sound: off' })).toBeVisible();
+  await page.keyboard.press('KeyM');
+  await expect(page.getByRole('button', { name: 'Sound: on' })).toBeVisible();
 });
 
 test('asks for landscape and holds the game in portrait', async ({ page }) => {

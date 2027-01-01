@@ -12,6 +12,7 @@ import { defaultSave, Save, type StorageLike } from '../../src/core/save.ts';
 import { SCORING } from '../../src/config/scoring.ts';
 import { airPoints, bestTotal, lateDropPoints, lineGrade, liveTotal, nextGrade, ScoreKeeper, sessionGrade, speedBonus, type WaveScore } from '../../src/game/scoring.ts';
 import { emptyInput } from '../../src/game/state.ts';
+import { challengeLink, parseChallenge } from '../../src/core/challenge.ts';
 import { shareString } from '../../src/ui/menu.ts';
 import { PANELS } from '../../src/ui/onboarding.ts';
 import { barPosition } from '../../src/ui/hud.ts';
@@ -82,6 +83,12 @@ describe('scoring', () => {
     expect(shareString(45042, 'S', 'class', 'Dec 22', '0473')).toBe('BOMBORA: 45,042, S, Class, Dec 22, code 0473. Beat that.');
     expect(shareString(145042, 'S', 'full', 'Daily', '0473')).toBe('BOMBORA: 145,042, S, 3 minutes, Daily, code 0473. Beat that.');
     expect(shareString(145042, 'S', 'full', 'Dec 22', '0473').length).toBeLessThan(80);
+  });
+  it('carries waves and a score in a link, and takes nothing strange from one', () => {
+    const page = 'https://example.test/bombora/', read = (u: string) => parseChallenge(new URL(u, page).searchParams);
+    for (const mode of ['class', 'full'] as const) expect(read(challengeLink(page, 473, mode, 45042))).toEqual({ seed: 473, mode, beat: 45042 });
+    for (const bad of ['', '?code=', '?code=47', '?code=12345', '?code=ab12', '?beat=100']) expect(read(bad)).toBeNull();
+    for (const beat of ['', '-5', '1e9', '99999999', '<b>']) expect(read(`?code=0473&beat=${encodeURIComponent(beat)}`)).toEqual({ seed: 473, mode: 'full', beat: 0 });
   });
   it('takes back most of a barrel that ends in a fall, and nothing once it is ridden out', () => {
     const k = new ScoreKeeper(); k.maneuver('carve', 100);
