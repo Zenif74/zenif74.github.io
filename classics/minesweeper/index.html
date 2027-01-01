@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minesweeper | Zenif74 games</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a1a">
+<link rel="stylesheet" href="../kit.css">
+<script src="../kit.js" defer></script>
+<script src="game.js" defer></script>
+<style>
+:root { --accent: #2bd9f5; }
+.field { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: min(100cqw - 20px, 100cqh - 18px, 560px); }
+.field button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: linear-gradient(135deg, #36437c, #28325f); font: 800 clamp(13px, 4.4cqmin, 24px)/1 Anybody, "Arial Black", sans-serif; touch-action: manipulation; -webkit-touch-callout: none; }
+.field button:hover { background: #4655a0; }
+.field .open { background: var(--panel); cursor: default; }
+.field .open:hover { background: var(--panel); }
+.field .boom { background: var(--magenta); }
+.field svg { width: 62%; fill: var(--amber); }
+.field .open svg { fill: var(--ink); }
+</style>
+</head>
+<body><main class="play-area"></main></body>
+</html>

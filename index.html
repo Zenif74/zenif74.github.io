@@ -2,20 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zenif74 games</title>
-<meta name="description" content="Free browser games. No sign-up and nothing to install.">
-<meta name="theme-color" content="#34373c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2334373c'/%3E%3Cpath d='M12 4v24M20 4v24' stroke='%23f0b429' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zenif74 games: free browser games, nothing to install</title>
+<meta name="description" content="Play Bombora, Offday and Rookify Chess free in your browser, plus a growing library of arcade, sports, puzzle and racing games. Nothing to install.">
+<meta name="theme-color" content="#070a1a">
+<link rel="canonical" href="https://zenif74.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenif74 games">
+<meta property="og:title" content="Zenif74 games">
+<meta property="og:description" content="Surf, skate or play chess. Free browser games with nothing to install.">
+<meta property="og:url" content="https://zenif74.github.io/">
+<meta property="og:image" content="https://zenif74.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bombora, Offday and Rookify Chess side by side">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070a1a'/%3E%3Cpath fill='%232bd9f5' d='M9 7h6l-5 18H4z'/%3E%3Cpath fill='%23ff4fa8' d='M16 7h6l-5 18h-6z'/%3E%3Cpath fill='%23ffc53d' d='M23 7h6l-5 18h-6z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script src="games.js" defer></script>
+<script src="images/list.js" defer></script>
+<script src="app.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Zenif74 games","url":"https://zenif74.github.io/","potentialAction":{"@type":"SearchAction","target":"https://zenif74.github.io/search/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 </head>
 <body>
-<header>
-  <h1>Zenif74 games</h1>
-  <p>Free to play in the browser. Nothing to install.</p>
-</header>
-<main><ul id="games"></ul><noscript><p><a href="port-valor/">Play Port Valor</a></p></noscript></main>
-<script src="games.js"></script>
-<script src="app.js"></script>
+<a class="skip" href="#main">Skip to the games</a>
+<main id="main" tabindex="-1">
+  <noscript><div class="wrap page-head"><h1>Zenif74 games</h1><p>The library needs JavaScript, and so do the games. Turn it on and reload, or open one directly:</p>
+    <p><a href="bombora/">Bombora</a>, <a href="offday/">Offday</a>, <a href="rookify/">Rookify Chess</a>, <a href="port-valor/">Port Valor</a></p></div></noscript>
+  <div class="wrap hero" aria-hidden="true"><div class="sk" style="height:45px;width:260px;margin-bottom:24px"></div><div class="sk sk-hero"></div></div>
+</main>
 </body>
 </html>

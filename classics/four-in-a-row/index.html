@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Four in a Row | Zenif74 games</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a1a">
+<link rel="stylesheet" href="../kit.css">
+<script src="../kit.js" defer></script>
+<script src="game.js" defer></script>
+<style>
+:root { --accent: #ffc53d; }
+.board { display: grid; grid-template-columns: repeat(7, 1fr); width: min(100cqw - 20px, (100cqh - 60px) * 7 / 6, 620px); padding: 8px; border-radius: 18px; background: #2a3a8c; overflow: hidden; }
+.col { display: grid; gap: 6px; padding: 3px; border: 0; border-radius: 12px; background: none; }
+.col:hover, .col:focus-visible { background: rgb(255 255 255 / .14); }
+.col i { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--navy); }
+.col i.a { background: radial-gradient(circle, var(--amber) 52%, #d99a10 54%); animation: fall .3s ease-in; }
+.col i.b { background: radial-gradient(circle, var(--magenta) 38%, var(--navy) 40% 50%, var(--magenta) 52%); animation: fall .3s ease-in; }
+.col i.win { box-shadow: 0 0 0 4px var(--ink); }
+.turn { margin: 0 0 8px; min-height: 1.5em; font-weight: 700; }
+@keyframes fall { from { transform: translateY(calc(var(--r) * -100% - 60px)); } }
+</style>
+</head>
+<body><main class="play-area"></main></body>
+</html>

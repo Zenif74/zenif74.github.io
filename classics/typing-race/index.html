@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Typing Race | Zenif74 games</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a1a">
+<link rel="stylesheet" href="../kit.css">
+<script src="../kit.js" defer></script>
+<script src="game.js" defer></script>
+<style>
+:root { --accent: #ff4fa8; }
+.race { width: min(100%, 720px); display: grid; gap: 18px; }
+.lane { position: relative; height: 44px; border-radius: 99px; background: var(--tile); }
+.lane::after { content: ""; position: absolute; right: 44px; top: 0; bottom: 0; border-right: 3px dashed var(--soft); }
+.lane i { position: absolute; top: 4px; left: calc(4px + var(--p, 0) * (100% - 48px)); display: grid; place-items: center; width: 40px; height: 36px; border-radius: 99px; background: var(--accent); color: var(--navy); font: 700 13px/1 "Hanken Grotesk", sans-serif; transition: left .25s linear; }
+.lane.ghost i { background: var(--soft); }
+.text { margin: 0; padding: 18px; border-radius: 16px; background: var(--panel); font-size: clamp(19px, 4.6cqw, 27px); line-height: 1.5; }
+.text .ok { color: var(--mint); } .text .no { background: var(--magenta); color: var(--navy); border-radius: 3px; } .text .at { border-bottom: 3px solid var(--ink); }
+.race input { width: 100%; height: 54px; padding: 0 18px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink); font: inherit; font-size: 18px; }
+</style>
+</head>
+<body><main class="play-area"></main></body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2048 | Zenif74 games</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a1a">
+<link rel="stylesheet" href="../kit.css">
+<script src="../kit.js" defer></script>
+<script src="game.js" defer></script>
+<style>
+:root { --accent: #8c7bff; }
+.board { position: relative; width: min(100cqw - 24px, 100cqh - 18px, 520px); aspect-ratio: 1; border-radius: 18px; background: var(--panel); --gap: 2.4%; }
+.cell, .tile { position: absolute; width: 22%; height: 22%; left: calc(2.4% + var(--x) * 24.4%); top: calc(2.4% + var(--y) * 24.4%); border-radius: 12px; }
+.cell { background: var(--tile); }
+.tile { display: grid; place-items: center; background: var(--c); color: var(--t, #070a1a); font: 800 clamp(18px, 8cqmin, 44px)/1 Anybody, "Arial Black", sans-serif; transition: left .11s ease-out, top .11s ease-out; }
+.tile.long { font-size: clamp(14px, 5.6cqmin, 32px); }
+.tile.new { animation: pop .16s; }
+.tile.grow { animation: bump .18s; }
+@keyframes pop { from { transform: scale(.3); } }
+@keyframes bump { 50% { transform: scale(1.14); } }
+</style>
+</head>
+<body><main class="play-area"></main></body>
+</html>
