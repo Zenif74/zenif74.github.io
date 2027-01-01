@@ -138,6 +138,12 @@ In the order they were made. Those up to the row about the live site are from 20
 | Buttons are surfboards, callouts are stickers, and two colours change per beach | One neutral style | It was called basic, and rightly |
 | Movement in the interface uses transform and opacity only. On potato the logo and mascot stand still | Animate everything | Those two properties do not lay out the page again |
 | Violet plates at 87% | The old teal-black | They go with all five beaches, and coral text stays at 4.5:1 over white foam |
+| The coach asks for depth in the barrel, from the second barrel on, and stops after two deep ones (round 10) | Leave it to the plate, "Deeper pays more" | Nothing on screen tied S or Slow to depth, and the same barrel paid 7,401 or 24,651. The first barrel stays one thing to learn |
+| It asks for 35% depth, with time to spare before the tube shuts | 50% or 70% | At 0.8 s of reading time 50% ended one barrel in six in a fall, 35% none in 120 |
+| Prompts in the barrel name Tuck too, and Tuck's own prompt stays up while all is well | One control per prompt, gone once obeyed | A bot that holds only what it reads let go of Shift, and at 0.7 s fell in every barrel. Now it rides out of them even at 1.1 s |
+| The copied score carries a link with the waves and the score to beat. The line on screen does not | A server with scores | A link needs no account and sends nothing. Anybody can edit the number, so it is a dare and not a record |
+| One line of advice on the results, from what went wrong most | A list | One thing can be kept in mind for a minute |
+| The choices on the results stick to the bottom, and a phone held upright sees only the request to turn it | Scroll | On a phone Go and Go again were below the fold, and the upright title had buttons that did nothing |
 
 ## Cut
 

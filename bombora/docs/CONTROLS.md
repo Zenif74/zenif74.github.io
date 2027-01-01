@@ -7,7 +7,7 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | A or ← | Carve down the face | Turn left | |
 | D or → | Carve up the face | Turn right | |
 | W or ↑ | Paddle, then pump at the bottom of the face | | |
-| S or ↓ | Stall | | |
+| S or ↓ | Slow down, so the barrel catches up. In the barrel with Shift: go deeper, which pays up to five times as much | | |
 | Space | Take off, then launch off the top. Works anywhere on the face while climbing | | Activate |
 | Shift | Hold when the barrel opens: it takes you in and keeps you low | Grab | |
 | Q / E | | Roll left / right | |
@@ -20,7 +20,7 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 | Tab, arrows | | | Move between controls |
 | N | | | Next beach, from the title |
 | P | Performance overlay | | |
-| M | Sound on or off. Off until you press it | | |
+| M | Sound on or off. Off until you press it | | The same. The title has a button that shows it |
 
 ## Touch
 
@@ -28,7 +28,7 @@ Keyboard or touch. Both write to the same input, so they can be used together. K
 |---|---|---|---|
 | Climb ▲ | Carve up the face | Spin | |
 | Drop ▼ | Carve down the face | Unspin | |
-| Slow | Stall | | |
+| Slow | Slow down, so the barrel catches up. In the barrel with Tuck: go deeper, which pays up to five times as much | | |
 | Pump | Pump at the bottom of the face | Flip | Paddle |
 | Launch | Launch off the top, from anywhere on the face while climbing | | Stand up |
 | Tuck | Hold when the barrel opens. The button grows when it is time | Grab | |
