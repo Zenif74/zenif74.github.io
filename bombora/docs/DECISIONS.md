@@ -144,6 +144,11 @@ In the order they were made. Those up to the row about the live site are from 20
 | The copied score carries a link with the waves and the score to beat. The line on screen does not | A server with scores | A link needs no account and sends nothing. Anybody can edit the number, so it is a dare and not a record |
 | One line of advice on the results, from what went wrong most | A list | One thing can be kept in mind for a minute |
 | The choices on the results stick to the bottom, and a phone held upright sees only the request to turn it | Scroll | On a phone Go and Go again were below the fold, and the upright title had buttons that did nothing |
+| Three kinds of wave that move or double the barrel, one wave in two, never the first (round 11) | New sizes or speeds, or a kind on every wave | The order of moves was the same on every wave, and size does not change it. With more kinds slow players fell more and the ace lost the S |
+| Links carry `set=2`, and one without it opens the waves from before kinds | Let old links change | A dare with a score to beat is only fair on the waves it was ridden on |
+| The coach asks for no launch in the last 2.2 s before the closeout | Keep asking | A slow reader came down in the closeout, after doing what the screen said. Anybody can still launch |
+| The word over the Flow bar changes, and only a full bar gets a callout | A callout for each change | Callouts are for moves. The bar is where a player looks to see what it did |
+| S at 145,000 and A at 66,000 in the long session (round 11) | Leave 150,000 and 72,000 | Waves with a kind have room for fewer airs. Grades stay about where they were |
 
 ## Cut
 
