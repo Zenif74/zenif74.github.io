@@ -16,6 +16,10 @@ Browser: headless Chromium 159 on Linux with software graphics. "Touch" means em
 | `qa/multi.mjs` | Passed, 32 of 32 | Two browsers on one computer through a local signaling server: playing, and separately failures and bot fallback |
 | `qa/adapt.mjs` | Passed, 3 of 3 | Quality steps 1, 0.75, 0.6, with normal game speed |
 | `qa/fullmatch.mjs touch`, `mouse` | Passed, 3 of 3 each | A whole real-time match with real browser input, then Play again |
+| Live site | Passed | The published file is byte for byte the tested one. Menu, mouse match, emulated touch match, the library page, no console errors from the game, no outside requests in a bot match |
+| Live 1v1 | Passed | Two browsers on one computer opened the live page, met through the public PeerJS server with the published settings, started a match and saw each other move |
+
+After a last change to the tops of low walls, everything ran again except settings, no-lock, `adapt.mjs`, the two whole matches and the slowed benchmark, which that change does not touch.
 
 ## Benchmark
 
@@ -23,11 +27,11 @@ Arena Lock Seven, 3 bots, seed 4242, fixed camera path, 5 s warm-up, 60 s measur
 
 | | Software graphics on a server | Same, processor slowed 6 times |
 | --- | --- | --- |
-| Average fps | 57.0 | 29.8 (26.5 before the even 30 fps pacing was added) |
+| Average fps | 53.4 (53 to 57 over three runs) | 29.8 (26.5 before the even 30 fps pacing was added) |
 | Frame time, p50 / p95 | 16.7 / 33.3 ms | 33.3 / 33.4 ms (33.4 / 50 before) |
 | Render scale | 1 | 1 |
 | Draw calls, average / most | 18 / 36 (limit 150) | same scene |
-| Triangles, average / most | 7,904 / 10,154 (limit 80,000) | same scene |
+| Triangles, average / most | 8,000 / 10,250 (limit 80,000) | same scene |
 
 These numbers do not predict an iPad. The draw call and triangle budgets do carry over, because every device draws the same scene.
 
@@ -51,7 +55,7 @@ These numbers do not predict an iPad. The draw call and triangle budgets do carr
 | 14 | No growth over repeated matches | Passed | 7 matches, all counts flat |
 | 15 | Lost graphics context handled | Passed | `WEBGL_lose_context` |
 | 16 | Test mode restricted | Passed | No test API without `?test=1` |
-| 17 | 1v1 works and stays in sync | Passed | Two browsers, one computer, local signaling only |
+| 17 | 1v1 works and stays in sync | Passed | Two browsers on one computer, with a local signaling server and with the public one |
 | 18 | Failure and bot fallback | Passed | `multi.mjs fail` |
 | 19 | Multiplayer needs documented | Passed | README, top of `index.html` |
 | 20 | All files included | Passed | This folder |
@@ -61,7 +65,7 @@ These numbers do not predict an iPad. The draw call and triangle budgets do carr
 
 ## Known limits
 
-- The public PeerJS server, two separate networks, TURN and school networks are Unverified.
+- 1v1 between two separate devices or networks, TURN and school networks are Unverified. The public PeerJS server worked on 2 January 2027, but nobody guarantees it.
 - The 1v1 host decides hits and score, so a host who edits their own copy could cheat. A room code is a convenience, not a password.
 - Reloading the page needs the network again: there is no offline cache. Once loaded, bot matches need nothing.
 - Phones in portrait show a "turn your device" message.

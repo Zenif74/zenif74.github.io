@@ -109,7 +109,7 @@ const Arena = {
       if (s.hub) { b.cyl(C.deep, [0, y + 1.5, 0], 0.81, 0.81, 3, 8, [0, Math.PI / 8, 0], 0, true); for (const q of [0.25, 2.2, 2.85]) b.cyl(q === 2.2 ? C.buoy : C.foam, [0, y + q, 0], 0.84, 0.84, 0.2, 8, [0, Math.PI / 8, 0], 0, true); continue; }
       b.box(s.color, [s.x, y + s.h / 2, s.z], [s.w, s.h, s.d]);
       if (s.cap) { b.box(C.foam, [s.x, top - 0.09, s.z], [s.w + 0.06, 0.2, s.d + 0.06]); b.box(C.deep, [s.x, y + 1.9, s.z], [s.w + 0.02, 0.09, s.d + 0.02]); }
-      if (s.lip) b.box(C.foam, [s.x, top - 0.05, s.z], [s.w + 0.05, 0.12, s.d + 0.05]);
+      if (s.lip) { b.box(C.foam, [s.x, top - 0.05, s.z], [s.w + 0.05, 0.12, s.d + 0.05]); b.box(C.wall, [s.x, top + 0.015, s.z], [Math.max(0.1, s.w - 0.24), 0.03, Math.max(0.1, s.d - 0.24)]); }
       if (s.crate) { const e = 0.1; for (const i of [-1, 1]) for (const j of [-1, 1]) b.box(C.wallDark, [s.x + i * (s.w / 2 - e / 2 + 0.02), s.h / 2, s.z + j * (s.d / 2 - e / 2 + 0.02)], [e, s.h + 0.02, e]); b.box(C.buoy, [s.x, s.h * 0.55, s.z], [s.w + 0.03, 0.12, s.d + 0.03]); b.box(C.wallDark, [s.x, s.h - 0.03, s.z], [s.w + 0.04, 0.08, s.d + 0.04]); }
       if (s.box) { for (let i = 0; i < 9; i++) b.box(0x2a5969, [s.x - s.w / 2 + 0.35 + i * (s.w - 0.7) / 8, 1.25, s.z], [0.26, 2.1, s.d + 0.06]); b.box(C.buoy, [s.x, 2.42, s.z], [s.w + 0.05, 0.14, s.d + 0.05]); b.box(C.wallDark, [s.x, 0.08, s.z], [s.w + 0.05, 0.16, s.d + 0.05]); }
       if (s.weir) { b.box(C.floor, [0, top + 0.004, 0], [s.w - 0.3, 0.012, s.d - 0.3]); b.box(C.foam, [0, top - 0.06, 0], [s.w + 0.06, 0.12, s.d + 0.06]); for (let i = -3; i <= 3; i++) for (const j of [-1, 1]) b.box(C.wallDark, [i * 1.15, 0.65, j * 3.22], [0.5, 1.1, 0.06]); }
