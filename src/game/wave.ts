@@ -19,14 +19,33 @@ export interface WaveSpec {
   barrel: number;
   /** Progress 0..1 at which the barrel begins to open. */
   open: number;
+  /** How long the barrel stays before it begins to close, if not BARREL_HOLD, and where a second one begins to open. */
+  hold?: number;
+  again?: number;
   last: boolean;
+  /** What is unusual about this wave, for the line that announces it. */
+  kind?: WaveKind;
 }
+
+/** Waves that ask for something else than an air, a barrel and an exit, in that order. */
+export type WaveKind = 'early' | 'late' | 'double';
+/** Where the barrels of each kind open. Chosen so that a player who reads slowly still gets in, out and off the wave. */
+const KINDS: Readonly<Record<WaveKind, Pick<WaveSpec, 'open' | 'hold' | 'again'>>> = {
+  early: { open: 0.13 }, late: { open: 0.4 }, double: { open: 0.16, hold: 0.18, again: 0.46 },
+};
+/** Waves of set 1 all had the same order. Links from then still ask for them. */
+export const WAVE_SET = 2;
 
 /** Where the barrel opens on most waves, and on the first, which leaves room for an air before it. */
 const OPEN = 0.3, OPEN_FIRST = 0.44;
 /** How long the barrel section lasts, as a share of the wave, and when in it the tube begins to close. */
 export const BARREL_SPAN = 0.34;
 export const BARREL_HOLD = 0.27;
+const SHUT_TIME = BARREL_SPAN - BARREL_HOLD;
+type Tubes = Pick<WaveSpec, 'open' | 'hold' | 'again'>;
+/** Where the barrel that is open, or comes next, begins to open, and where it begins to close. */
+export const tubeOpens = (w: Tubes, p: number): number => w.again !== undefined && p > w.open + (w.hold ?? BARREL_HOLD) + SHUT_TIME ? w.again : w.open;
+export const tubeCloses = (w: Tubes, p: number): number => tubeOpens(w, p) + (w.hold ?? BARREL_HOLD);
 /** The game calls the barrel this much of a wave before it opens. */
 const CALL_AHEAD = 0.05;
 
@@ -55,8 +74,28 @@ function makeClassWaves(seed: number): WaveSpec[] {
   }));
 }
 
-export function makeWaves(seed: number, mode: Mode = 'full'): WaveSpec[] {
-  if (mode === 'class') return makeClassWaves(seed);
+/**
+ * Gives one wave in every two an order of its own, and leaves the other as it was: three plain ones are what a top grade
+ * is made of. Sizes and speeds stay, and so do the first wave, which teaches, and the last of the long session.
+ */
+function vary(waves: WaveSpec[], seed: number): WaveSpec[] {
+  const rng = new Rng(seed ^ 0x7a11e5), bag: WaveKind[] = ['early', 'late', 'double'];
+  for (let i = 1; i + 1 < waves.length; i += 2) {
+    const at = i + rng.int(0, 1);
+    // Right after the first wave, whose barrel is late too, only an early one is news, and two barrels are too much.
+    const kind = bag.splice(at === 1 ? 0 : rng.int(0, bag.length - 1), 1)[0]!;
+    Object.assign(waves[at]!, KINDS[kind], { kind });
+  }
+  return waves;
+}
+
+/** `set` 1 gives the waves from before kinds, for links shared then. */
+export function makeWaves(seed: number, mode: Mode = 'full', set = WAVE_SET): WaveSpec[] {
+  const waves = mode === 'class' ? makeClassWaves(seed) : makeLongWaves(seed);
+  return set === 1 ? waves : vary(waves, seed);
+}
+
+function makeLongWaves(seed: number): WaveSpec[] {
   const rng = new Rng(seed ^ 0x5eaf00d);
   const out: WaveSpec[] = [];
   for (let i = 0; i < WAVE_COUNT; i++) {
@@ -115,8 +154,9 @@ export function evalWave(w: WaveSpec, t: number, approachSpeed: number, out: Wav
   out.p = p;
   out.h = w.height * FACE_SCALE * lerp(0.55, 1, grow) * fade;
   out.sb = out.x0 + breakPoint(w, t);
-  const inBarrel = smoothstep(w.open, w.open + 0.1, p) * (1 - smoothstep(w.open + BARREL_HOLD, w.open + BARREL_SPAN, p));
-  out.calling = w.barrel > 0 && p > w.open - CALL_AHEAD && p < w.open + BARREL_HOLD - 0.05;
+  const open = tubeOpens(w, p), close = tubeCloses(w, p);
+  const inBarrel = smoothstep(open, open + 0.1, p) * (1 - smoothstep(close, close + SHUT_TIME, p));
+  out.calling = w.barrel > 0 && p > open - CALL_AHEAD && p < close - 0.05;
   out.hollow = clamp(0.25 + 0.75 * w.barrel * inBarrel, 0, 1);
   out.lead = 10 * inBarrel * (w.barrel > 0 ? 1 : 0);
   out.z0 = t < 0 ? -t * approachSpeed : 0;

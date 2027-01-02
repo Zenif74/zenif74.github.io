@@ -63,7 +63,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 .speed-line { white-space: nowrap; }
 .hud-speed { display: inline-block; min-width: 1.25em; text-align: right; font-family: var(--show); font-size: 36px; line-height: 1; }
 .unit { font-size: 15px; font-weight: 650; margin-left: 5px; }
-.flow-label { font-size: 15px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+.flow-label { font-size: 15px; font-weight: 700; line-height: 1; margin-bottom: 6px; white-space: nowrap; } .lost .flow-label { color: var(--bad); }
 .flow { height: 12px; border-radius: 6px; background: rgba(255, 248, 236, .24); overflow: hidden; }
 .flow i { display: block; height: 100%; border-radius: 6px; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; background: var(--teal); }
 .flow.full i { background: linear-gradient(90deg, var(--pink), var(--sun)); }
@@ -81,6 +81,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night)
 .callout em { font-style: normal; color: var(--sun); }
 .callout small { grid-row: 2; grid-column: 1 / span 2; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-size: 16px; font-weight: 650; }
 .callout.big { font-size: 34px; padding: 6px 18px 9px; animation-duration: 1.5s; }
+/* In the colours of the full bar. It stands under the move that filled it. */
+.callout.full { animation-duration: 2s; background: linear-gradient(90deg, var(--pink), var(--sun)); color: var(--ink); }
 /* An air or a barrel is a sticker: the colour of the beach, a white die-cut edge, a little crooked. */
 .callout.glory { --turn: -4deg; font-size: 42px; padding: 8px 22px 12px; border-radius: 20px; background: var(--accent); color: var(--ink); border: 5px solid var(--foam); box-shadow: 0 7px 0 rgba(26, 8, 56, .55); }
 .callout.glory em { color: var(--foam); -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; }

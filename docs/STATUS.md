@@ -1,6 +1,6 @@
 # Status
 
-**v1.2.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy, a kit for the first real players (round 8), and five beaches, an easier launch, a barrel on every wave and a new look (round 9), and a barrel that teaches depth, phone screens and a challenge link (round 10).** Updated 2027-01-01. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
+**v1.3.0: four playtest rounds, the touch, beach and scoring upgrade (round 5), a clarity and Safari pass (round 6), publishing, offline play and lessons (round 7), and a deploy on every push, a sturdier offline copy, a kit for the first real players (round 8), and five beaches, an easier launch, a barrel on every wave and a new look (round 9), a barrel that teaches depth, phone screens and a challenge link (round 10), and waves that differ and a Flow bar that talks (round 11).** Updated 2027-01-01. What changed and why is in [PLAYTEST.md](PLAYTEST.md).
 
 The live copy at https://zenif74.github.io/bombora/ is built from this source on every push to `bombora-v1`, and the push fails if the live files differ. `npm run check:live` says the same from here.
 
@@ -10,6 +10,8 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 - A crowd that sees the rider: fans, lifeguards, dancers and penguins stand idle while nothing happens, and jump and shout for an air, a clean lip or a barrel
 - One key launches from anywhere on the face, and a harder climb goes higher
 - Every wave has a barrel. "Hold! Barrel opening" calls it, holding Tuck gets the rider in, and inside a large plate counts seconds, points and depth
+- Three kinds of wave besides the plain one: an early barrel, a late one, and two in one wave. Each long session has all three, each Class Mode one
+- Flow says what it does: what a move added, when it is full and what that pays, and when a fall empties it
 - A look of its own: a drawn alphabet, logo, mascot, icons and buttons, all made by code in this repository
 - Playable on a touch screen alone: thumb buttons, touch prompts, a number pad for codes, pause and sound buttons, and no accidental zoom or scroll
 - Full keyboard run: title, drop in, carve, pump, air, barrel, clean exit or wipeout, results, restart
@@ -45,6 +47,7 @@ The live copy at https://zenif74.github.io/bombora/ is built from this source on
 
 ## Known issues
 
+- A four-digit code written down before round 11 gives its waves in the new order when typed. A link shared before then still opens the old ones.
 - Wave codes from before 2026-12-25 give different waves now, because every wave has a barrel. Bests saved before then were earned under the old scoring.
 - Pumping while tucked takes a second finger, or a quick hop off Tuck. The game allows 0.6 s without it, and now says so.
 - A slow reader, 0.6 s, gets the first air at about 12 s, not 4 s.

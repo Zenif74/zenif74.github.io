@@ -10,6 +10,7 @@ import { GpuLag, pacing } from '../../src/core/pacing.ts';
 import { dailySeed, parseSeed, Rng, SEEDS, waveCode } from '../../src/core/rng.ts';
 import { defaultSave, Save, type StorageLike } from '../../src/core/save.ts';
 import { SCORING } from '../../src/config/scoring.ts';
+import { makeWaves, WAVE_SET } from '../../src/game/wave.ts';
 import { airPoints, bestTotal, lateDropPoints, lineGrade, liveTotal, nextGrade, ScoreKeeper, sessionGrade, speedBonus, type WaveScore } from '../../src/game/scoring.ts';
 import { emptyInput } from '../../src/game/state.ts';
 import { challengeLink, parseChallenge } from '../../src/core/challenge.ts';
@@ -86,9 +87,18 @@ describe('scoring', () => {
   });
   it('carries waves and a score in a link, and takes nothing strange from one', () => {
     const page = 'https://example.test/bombora/', read = (u: string) => parseChallenge(new URL(u, page).searchParams);
-    for (const mode of ['class', 'full'] as const) expect(read(challengeLink(page, 473, mode, 45042))).toEqual({ seed: 473, mode, beat: 45042 });
+    for (const mode of ['class', 'full'] as const) for (const set of [1, WAVE_SET]) expect(read(challengeLink(page, 473, mode, 45042, set))).toEqual({ seed: 473, mode, beat: 45042, set });
     for (const bad of ['', '?code=', '?code=47', '?code=12345', '?code=ab12', '?beat=100']) expect(read(bad)).toBeNull();
-    for (const beat of ['', '-5', '1e9', '99999999', '<b>']) expect(read(`?code=0473&beat=${encodeURIComponent(beat)}`)).toEqual({ seed: 473, mode: 'full', beat: 0 });
+    for (const beat of ['', '-5', '1e9', '99999999', '<b>']) expect(read(`?code=0473&beat=${encodeURIComponent(beat)}`)).toEqual({ seed: 473, mode: 'full', beat: 0, set: 1 });
+  });
+  it('plays a link from before there were sets on the waves it was ridden on, and keeps the bests apart', () => {
+    const old = parseChallenge(new URLSearchParams('code=0473&mode=class&beat=45042'))!;
+    expect(old.set).toBe(1);
+    expect(makeWaves(473, 'class', old.set).some((w) => w.kind || w.again)).toBe(false); expect(makeWaves(473, 'class').some((w) => w.kind)).toBe(true);
+    const mem = new Map<string, string>([['bombora.save', JSON.stringify({ version: 1, codes: { 'class-0473': 900 } })]]);
+    const s = new Save({ getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, v); } });
+    expect(s.bestOn(473, 'class', 1)).toBe(900); expect(s.bestOn(473, 'class')).toBe(0);
+    s.record(700, 'C', 473, null, 'class'); expect(s.bestOn(473, 'class', 1)).toBe(900); expect(s.bestOn(473, 'class')).toBe(700);
   });
   it('takes back most of a barrel that ends in a fall, and nothing once it is ridden out', () => {
     const k = new ScoreKeeper(); k.maneuver('carve', 100);

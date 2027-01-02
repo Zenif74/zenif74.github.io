@@ -14,7 +14,7 @@ export const emptyInput = (): InputState => ({
 
 export type Callout =
   | 'PUMP' | 'BARREL' | 'AIR' | 'CLEAN' | 'WIPEOUT' | 'CARVE' | 'CUTBACK' | 'SNAP' | 'FLOATER'
-  | 'LATE DROP' | 'DROP IN' | 'CLEAN EXIT' | 'IN THE POCKET' | 'MISSED IT' | 'TAKE OFF' | 'CLOSEOUT' | 'TOO HIGH' | 'EARLY' | 'LATE' | 'TOO SLOW' | 'NOT AT THE LIP' | 'WRONG ANGLE' | 'CLOSE CALL'
+  | 'LATE DROP' | 'DROP IN' | 'CLEAN EXIT' | 'FLOW FULL' | 'MISSED IT' | 'TAKE OFF' | 'CLOSEOUT' | 'TOO HIGH' | 'EARLY' | 'LATE' | 'TOO SLOW' | 'NOT AT THE LIP' | 'WRONG ANGLE' | 'CLOSE CALL'
   | 'CLEAN LIP' | 'BARREL EXIT';
 
 /** The one key worth pressing now. The HUD shows it as a key and a few words. */
@@ -26,4 +26,6 @@ export type WipeoutCause = 'caught' | 'closeout' | 'lip' | 'landing' | 'slow' | 
 
 export interface SimEvent { type: Callout; points: number; cause?: WipeoutCause; note?: string;
   /** Points that went with a fall inside the barrel. */
-  lost?: number }
+  lost?: number;
+  /** The fall also emptied a Flow bar worth mentioning. */
+  flowLost?: boolean }

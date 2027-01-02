@@ -1,7 +1,7 @@
 import type { Session } from './session.ts';
 import type { InputState } from './state.ts';
 import { PHYS } from './physics.ts';
-import { collapseAt } from './wave.ts';
+import { collapseAt, tubeCloses, tubeOpens } from './wave.ts';
 
 /**
  * Plays through the same InputState as the keyboard. It weaves between the bottom of the face and the lip,
@@ -35,8 +35,8 @@ export class Autopilot {
       case 'BARREL':
         out.tuck = true;
         this.steer(p.face > 0.68 ? 0.22 : p.face < 0.5 ? -0.25 : 0, p.heading, out);
-        out.stall = p.r > 5.5 && w.p < s.spec.open + 0.2;
-        out.pump = p.r < 0 || w.p > s.spec.open + 0.22;
+        out.stall = p.r > 5.5 && w.p < tubeCloses(s.spec, w.p) - 0.07;
+        out.pump = p.r < 0 || w.p > tubeCloses(s.spec, w.p) - 0.05;
         return;
       case 'RIDE': break;
       default: return;
@@ -46,7 +46,7 @@ export class Autopilot {
     if (w.p > PHYS.exitFrom) { out.right = true; return; }
 
     const section = s.section;
-    const tubeSoon = s.spec.barrel > 0 && w.p > s.spec.open - 0.03 && w.p < s.spec.open + 0.26;
+    const tubeSoon = s.spec.barrel > 0 && w.p > tubeOpens(s.spec, w.p) - 0.03 && w.p < tubeCloses(s.spec, w.p) - 0.01;
     if (tubeSoon) {
       out.tuck = w.hollow > 0.55 && p.r < 13;
       out.stall = p.r > 7 && p.speed > 3.5;

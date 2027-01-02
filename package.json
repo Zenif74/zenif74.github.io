@@ -1,6 +1,6 @@
 {
   "name": "bombora",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "BOMBORA - A Surfing Simulator. 3D surfing in the browser, on a keyboard or a touch screen.",
   "type": "module",

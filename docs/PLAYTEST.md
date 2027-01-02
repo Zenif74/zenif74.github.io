@@ -843,3 +843,61 @@ One run is one run. In Node, twelve seeds at each of four reading times up to 0.
 - Flow fills and empties without a word about why.
 - From the second wave on, every wave asks for the same air, barrel and exit.
 - Whether two controls in one prompt are too much for a beginner needs a real one.
+
+# Round 11: waves that differ, and a Flow bar that talks
+
+The two things round 10 left open, and one found on the way. Played by stand-in players in Node and in the browser, and in real time at 60 frames a second by a script that reads the prompt on the screen and presses real keys or emulated thumbs. No person played.
+
+## What was found, and what changed
+
+| Found | Evidence | Change |
+|---|---|---|
+| Every wave is the same ride | A player who follows the prompts did air, barrel, air on 151 of 151 finished waves | Three new kinds of wave: an early barrel, a late one, and two in one wave. One wave in two has a kind |
+| Flow is silent, and its one message never showed | IN THE POCKET was in none of the recorded rounds: the code that filled the bar threw the answer away. It was also named after a part of the wave | FLOW FULL says "Moves score ×2 for 8 s". The bar says "Flow +20" after a move, "Moves ×2" while full and "Flow lost" after a fall that empties it |
+| The coach asks for a launch that lands in the closeout | On the old waves a prompt follower at 0.35 s fell 19 times in 320 waves, nearly all at the end. Kinds made it worse: 40 to 47 falls in 60 runs at 0.55 to 0.8 s | No launch prompt in the last 2.2 s before the closeout. 0 to 3 falls in 60 runs |
+
+## The kinds
+
+| Kind | Barrel opens at | What it asks |
+|---|---|---|
+| Plain | 30% of the wave, 44% on the first | Air, barrel, air, as before |
+| Early | 13% | Straight into the barrel, airs after |
+| Late | 40% | Airs first |
+| Double | 16% and 46%, each shorter | Out of one and into the next |
+
+The first wave is always plain. In the long session so is the last, and each kind comes once. In Class Mode wave two or three has a kind. A card names it on the way out, and the name stays at the top left. Sizes, speeds and lengths are as before. The same code always gives the same order. Links shared before this round still open the old waves, and bests on old and new waves are kept apart.
+
+## Pacing, 60 seeds: median, S/A/B/C, falls for each wave
+
+| Player | 3 minutes, before | 3 minutes, now | Class, before | Class, now |
+|---|---|---|---|---|
+| Ace | 179,121, 60/0/0/0 | 161,219, 56/4/0/0 | 148,745, 60/0/0/0 | 132,775, 60/0/0/0 |
+| Skilled, 0.15 s | 126,655, 8/52/0/0, .10 | 136,666, 20/40/0/0, .09 | 102,127, 8/52/0/0, .03 | 96,536, 4/56/0/0, .03 |
+| Skilled, 0.25 s | 122,544, 11/47/2/0, .55 | 116,876, 8/52/0/0, .49 | 88,962, 10/47/3/0, .42 | 89,184, 4/51/5/0, .32 |
+| Autopilot | 131,596, 1/59/0/0 | 129,809, 0/60/0/0 | 94,831, 0/60/0/0 | 91,409, 0/60/0/0 |
+| Prompts, 0.35 s | 104,357, 0/60/0/0, .06 | 111,341, 0/60/0/0, 0 | 79,077, 0/60/0/0 | 72,163, 0/60/0/0 |
+| Prompts, 0.6 s | 79,057, 0/60/0/0 | 76,788, 0/58/2/0 | 75,996, 0/60/0/0 | 63,779, 0/60/0/0 |
+| Beginner, 0.35 s | 100,835, 11/37/12/0, .51 | 104,380, 5/49/6/0, .55 | 60,316, 2/33/25/0, .44 | 54,113, 1/29/30/0, .46 |
+| Beginner, 0.6 s | 73,683, 0/34/26/0, .64 | 76,884, 1/38/20/1, .65 | 45,873, 0/18/42/0, .49 | 42,582, 0/14/46/0, .51 |
+
+The long session's S went from 150,000 to 145,000 and its A from 72,000 to 66,000, to keep grades about where they were. Class Mode's stay. Scores in Class Mode are 3 to 16% lower for most, because a wave with a kind has room for fewer airs, and the last launch is no longer asked for.
+
+## In the browser
+
+- Class Mode in real time, prompts only: with keys at 0.4 s, 88,123, 67,654 and 98,109. With thumbs at 0.45 s, 78,581, 64,441 and 79,607, one of them on a phone-sized screen. All three kinds came up. No fall, no message in the console.
+- First air, first barrel and the longest wait are as in round 10.
+
+## Tried and dropped
+
+- A late barrel at 44%, and kinds on any wave: slow prompt followers fell on two early waves in three, and the ace's S rate went from 60 to 38 in 60.
+- A longer hold for early barrels: the slower skilled player fell on 83% of waves.
+- A word when stalling drains Flow: it happens for a fraction of a second in a run.
+
+## Open
+
+- Whether a teenager notices the kinds, and reads the card in time, needs one.
+- Class Mode can only show one kind in a run.
+
+## Checks
+
+Every step of `npm run verify` passed, run as separate parts side by side. On the way five runs broke for reasons outside the game: two waits that were too short on a busy computer, and three crashed processes. Each passed alone, on the same build.

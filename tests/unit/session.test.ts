@@ -4,6 +4,8 @@ import { Autopilot } from '../../src/game/autopilot.ts';
 import { canLaunch, landingErrors, launch, newRideMemory, PHYS } from '../../src/game/physics.ts';
 import { playBeginner } from '../../tools/beginner.ts';
 import { sessionGrade } from '../../src/game/scoring.ts';
+import { SCORING } from '../../src/config/scoring.ts';
+import { flowWord } from '../../src/ui/hud.ts';
 import { adviceFor } from '../../src/game/advice.ts';
 import { COACH_DEPTH, Session, SESSION_SECONDS } from '../../src/game/session.ts';
 import type { GameState } from '../../src/game/state.ts';
@@ -382,6 +384,65 @@ describe('the coach and the deep barrel', () => {
     const good = obey(4, 0.35).s; expect(good.falls).toBe(0); expect(['shallow', 'spin']).toContain(adviceFor(good));
     good.causes.stoodUp = 2; expect(adviceFor(good)).toBe('stoodUp');
     good.start(5, 'class'); expect(good.causes).toEqual({}); expect([good.missed, good.deepest]).toEqual([0, 0]);
+  });
+});
+
+describe('waves that go in another order', () => {
+  const orders = (lag: number): { kinds: Record<string, Record<string, number>>; falls: number; waves: number } => {
+    const kinds: Record<string, Record<string, number>> = {}; let falls = 0, waves = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = new Session(), bot = new PromptFollower(lag); let order = ''; s.start(seed);
+      while (s.state !== 'RESULTS') {
+        const at = s.waveIndex, kind = s.spec.kind ?? 'plain';
+        bot.update(s); s.events.length = 0; s.step();
+        for (const e of s.events) { if (e.type === 'AIR') order += 'A'; if (e.type === 'BARREL') order += 'B'; if (e.cause) falls++; }
+        if (s.waveIndex !== at || (s.state as GameState) === 'RESULTS') { if (at > 0 && at < 7) { const k = (kinds[kind] ??= {}); k[order] = (k[order] ?? 0) + 1; } waves++; order = ''; }
+      }
+    }
+    return { kinds, falls, waves };
+  };
+  it('make the prompts ask for different things, and whoever obeys late still rides them', () => {
+    for (const lag of [0.35, 0.6, 0.8]) {
+      const { kinds, falls, waves } = orders(lag), share = (kind: string, ok: (o: string) => boolean): number => {
+        const all = Object.entries(kinds[kind]!); return all.filter(([o]) => ok(o)).reduce((n, [, c]) => n + c, 0) / all.reduce((n, [, c]) => n + c, 0);
+      };
+      expect(share('plain', (o) => o.startsWith('AB')), `plain at ${lag}`).toBeGreaterThan(0.9);
+      expect(share('early', (o) => /^A?BA/.test(o)), `early at ${lag}`).toBeGreaterThan(0.9);
+      expect(share('late', (o) => /^A+B/.test(o)), `late at ${lag}`).toBeGreaterThan(0.9);
+      expect(share('double', (o) => o.split('B').length === 3), `double at ${lag}`).toBeGreaterThan(0.9);
+      expect(falls / waves, `falls at ${lag}`).toBeLessThan(0.05);
+    }
+  }, 30_000);
+});
+
+describe('Flow, said as it happens', () => {
+  const riding = (): Session => { const s = new Session(); s.start(3); until(s, 'RIDE'); s.events.length = 0; return s; };
+  const foam = (s: Session) => { s.input.stall = true; until(s, 'WIPEOUT'); return s.events.find((e) => e.type === 'WIPEOUT')!; };
+  it('names a full bar, and the multiplier it gives', () => {
+    const s = riding(), x = s.score.multiplier; s.score.addFlow(SCORING.flowMax); s.step();
+    expect(s.events.map((e) => e.type)).toContain('FLOW FULL'); expect(s.score.multiplier).toBe(x * SCORING.pocketMultiplier);
+    // Until round 11 the call was wired to a gain of nothing, and never came.
+    for (const mode of ['class', 'full'] as const) {
+      const run = new Session(), bot = new Autopilot(); let full = 0, said = 0, was = 0; run.start(4, mode);
+      while (run.state !== 'RESULTS') {
+        bot.update(run, run.input); run.events.length = 0; run.step();
+        if (run.score.pocketTimer > was) full++;
+        was = run.score.pocketTimer; said += run.events.filter((e) => e.type === 'FLOW FULL').length;
+      }
+      expect(full).toBeGreaterThan(0); expect(said).toBe(full);
+    }
+    expect(flowWord(s.score.pocketTimer > 0, false, 0)).toBe('Moves ×2');
+  });
+  it('says a fall emptied it only when there was something in it', () => {
+    const empty = foam(riding()); expect(empty.flowLost).toBeUndefined();
+    const s = riding(); s.score.flow = 60; const e = foam(s);
+    expect(e.flowLost).toBe(true); expect(s.score.flow).toBe(0);
+  });
+  it('keeps the bar from one wave to the next', () => {
+    const s = riding(); s.score.flow = 60; s.skipWave(); expect(s.waveIndex).toBe(1); expect(s.score.flow).toBe(60);
+  });
+  it('has a word for each thing that happens, and the bar its name back afterwards', () => {
+    expect([flowWord(false, false, 0), flowWord(false, false, 20), flowWord(false, true, 0), flowWord(true, true, 6)]).toEqual(['Flow', 'Flow +20', 'Flow lost', 'Moves ×2']);
   });
 });
 

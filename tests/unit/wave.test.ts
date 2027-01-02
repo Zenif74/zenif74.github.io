@@ -12,6 +12,33 @@ describe('wave set', () => {
     expect(makeWaves(42)).toEqual(makeWaves(42));
     expect(makeWaves(42)).not.toEqual(makeWaves(43));
   });
+  it('gives one wave in two an order of its own, never the first or the last of the long session', () => {
+    const met = new Set<string>();
+    for (let seed = 0; seed < 200; seed++) {
+      const long = makeWaves(seed), quick = makeWaves(seed, 'class');
+      expect(long.flatMap((w) => w.kind ?? []).sort()).toEqual(['double', 'early', 'late']);
+      expect([long[0]!.kind, long[7]!.kind, quick[0]!.kind]).toEqual([undefined, undefined, undefined]);
+      expect(quick.filter((w) => w.kind)).toHaveLength(1);
+      for (const w of [long[1]!, quick[1]!]) expect([undefined, 'early']).toContain(w.kind);
+      for (const w of quick) if (w.kind) met.add(w.kind);
+    }
+    expect(met.size).toBe(3);
+  });
+  it('changes only when the barrels open, so a code keeps the sizes and speeds it had', () => {
+    for (let seed = 0; seed < 60; seed++) for (const mode of ['full', 'class'] as const) {
+      const strip = ({ height, peel, duration, barrel }: (typeof spec)) => ({ height, peel, duration, barrel });
+      expect(makeWaves(seed, mode).map(strip)).toEqual(makeWaves(seed, mode, 1).map(strip));
+    }
+  });
+  it('opens the barrels where each kind says: soon, late, or twice with open face between', () => {
+    const open = (kind: string): string => {
+      const w = Array.from({ length: 200 }, (_, seed) => makeWaves(seed)).flat().find((x) => x.kind === kind)!, s = newWaveState();
+      return Array.from({ length: 20 }, (_, i) => evalWave(w, (i / 20) * w.duration, 4.2, s).hollow > 0.6 ? 'O' : '-').join('').replace(/(.)\1*/g, (m) => `${m[0]}${m.length} `);
+    };
+    const first = (kind: string): number => Number(open(kind).match(/^-(\d+)/)![1]);
+    expect(first('early')).toBeLessThan(5); expect(first('late')).toBeGreaterThan(8);
+    expect(open('double').match(/O/g)).toHaveLength(2); expect(open('early').match(/O/g)).toHaveLength(1);
+  });
   it('ramps from small to a longer, hollow last wave inside the design limits', () => {
     for (let seed = 0; seed < 60; seed++) {
       const w = makeWaves(seed);

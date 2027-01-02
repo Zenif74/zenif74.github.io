@@ -114,7 +114,7 @@ test('plays Class Mode in a minute: one key to start, one key to go again', asyn
   if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.keyboard.press('KeyC');
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${await page.locator('.share code').textContent()} ${new URL('./', page.url()).href}?code=${await page.locator('.wave-code b').textContent()}&mode=class&beat=${await page.evaluate(() => window.__surf.getScore())}`);
+  if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${await page.locator('.share code').textContent()} ${new URL('./', page.url()).href}?code=${await page.locator('.wave-code b').textContent()}&mode=class&beat=${await page.evaluate(() => window.__surf.getScore())}&set=2`);
   await page.keyboard.press('Enter');
   expect(await state(page)).toBe('TAKEOFF');
   await expect(page.getByText('Class Mode', { exact: false }).first()).toBeAttached();
@@ -294,6 +294,28 @@ test('opens a challenge link on the friend\'s waves and says who won', async ({ 
   // A link that makes no sense is an ordinary visit.
   await page.goto('?quality=potato&code=12x4&beat=%3Cb%3E'); await ready(page);
   await expect(page.getByRole('button', { name: /Paddle out/ })).toBeVisible();
+});
+
+test('a link from before waves had kinds brings the old waves, a new link the new ones, and a full Flow bar is said', async ({ page }) => {
+  await skipIntro(page);
+  const ride = async (query: string): Promise<{ kinds: string[]; said: string[] }> => {
+    await page.goto(`?quality=potato&code=0002&mode=class&beat=500${query}`); await ready(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { seen: { kinds: string[]; said: string[] } }; w.seen = { kinds: [], said: [] };
+      const d = window.__surf.debug; d.freeze(true); d.autoplay(true);
+      d.onStep((s) => {
+        if (s.playing) w.seen.kinds[s.waveIndex] = s.spec.kind ?? 'plain';
+        for (const e of s.events) if (e.type === 'FLOW FULL') w.seen.said.push(e.type);
+      });
+    });
+    await page.keyboard.press('Enter');
+    expect(await advance(page, 65, 'RESULTS')).toBe('RESULTS');
+    return page.evaluate(() => (window as unknown as { seen: { kinds: string[]; said: string[] } }).seen);
+  };
+  const old = await ride(''), now = await ride('&set=2');
+  expect(old.kinds).toEqual(['plain', 'plain', 'plain']);
+  expect(now.kinds.filter((k) => k !== 'plain')).toHaveLength(1);
+  expect(now.said.length).toBeGreaterThan(0);
 });
 
 test('shows on the title that the sound is off, and M changes it there', async ({ page }) => {

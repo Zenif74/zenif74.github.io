@@ -1,6 +1,7 @@
 import { Autopilot } from '../src/game/autopilot.ts';
 import { PHYS } from '../src/game/physics.ts';
 import type { Session } from '../src/game/session.ts';
+import { BARREL_HOLD, tubeCloses } from '../src/game/wave.ts';
 
 /**
  * A stand-in for someone who has got good and takes risks: drops in late, presses at the lip and not before it,
@@ -22,7 +23,7 @@ export class Ace {
       return;
     }
     if (s.state === 'BARREL') {
-      const late = w.p > s.spec.open + this.leave;
+      const late = w.p > tubeCloses(s.spec, w.p) - BARREL_HOLD + this.leave;
       i.stall = !late && p.r > 1; i.pump = late || p.r < -1;
       return;
     }

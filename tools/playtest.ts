@@ -100,7 +100,7 @@ export function measure(rows: Row[], events: Ev[]): Record<string, unknown> {
   const play = rows.filter((r) => r.state !== 'RESULTS' && r.state !== 'TITLE' && r.state !== 'PAUSED');
   const end = play.at(-1)?.t ?? 1, first = (f: (e: Ev) => boolean): number | null => events.find(f)?.t ?? null;
   const share = (st: string): number => +(play.filter((r) => r.state === st).length / play.length).toFixed(3);
-  const scored = events.filter((e) => e.points > 0 || ['PUMP', 'BARREL', 'IN THE POCKET'].includes(e.event));
+  const scored = events.filter((e) => e.points > 0 || ['PUMP', 'BARREL', 'FLOW FULL'].includes(e.event));
   let quiet = 0, prev = 0;
   for (const e of [...scored.map((e) => e.t), end]) { quiet = Math.max(quiet, e - prev); prev = e; }
   const gaps: number[] = [];
@@ -120,7 +120,7 @@ async function autoPass(b: Browser, url: string, q: Quality): Promise<void> {
   await page.evaluate(() => window.__surf.debug.autoplay(true));
   await begins(page);
   const seen = new Set<string>(), marks = [...MARKS];
-  const every = ['PUMP', 'CARVE', 'CUTBACK', 'SNAP', 'AIR', 'BARREL', 'BARREL END', 'CLEAN EXIT', 'WIPEOUT', 'RESET', 'LATE DROP', 'DROP IN', 'CLOSEOUT', 'IN THE POCKET', 'TAKE OFF', 'LAUNCH', 'TOO HIGH', 'NEAR MISS'];
+  const every = ['PUMP', 'CARVE', 'CUTBACK', 'SNAP', 'AIR', 'BARREL', 'BARREL END', 'CLEAN EXIT', 'WIPEOUT', 'RESET', 'LATE DROP', 'DROP IN', 'CLOSEOUT', 'FLOW FULL', 'TAKE OFF', 'LAUNCH', 'TOO HIGH', 'NEAR MISS'];
   let hit = '';
   while (hit !== 'RESULTS') {
     const mark = marks[0] ?? 1e9;

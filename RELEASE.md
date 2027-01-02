@@ -1,8 +1,16 @@
-# BOMBORA v1.2.0
+# BOMBORA v1.3.0
 
 Updated 2027-01-01, branch `bombora-v1`. Live at https://zenif74.github.io/bombora/, deployed from this source on every push, see the [README](README.md#update-the-live-site).
 
-A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and barrels on five beaches, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over ten rounds, all played by Claude and by bots. No person and no real iPad has tried it.
+A surfing game for a keyboard or an iPad's touch screen: eight waves in three minutes, or three in about a minute, with pumping, carving, airs and barrels on five beaches, on four quality tiers. `npm run verify` passes. It has been tuned for teenagers in class over eleven rounds. One real player has tried it, on an iPad, before round 9. The rest was played by Claude and by bots.
+
+## New in round 11
+
+- **Waves differ.** An early barrel, a late one, or two in one wave. One wave in two has a kind, and a card names it on the way out.
+- **Flow talks.** It says what a move added, when it is full and what that pays, and when a fall empties it. The message for a full bar had never shown, because of a bug.
+- **Fair prompts.** The coach no longer asks for a launch that comes down in the closeout.
+
+Wave codes give a new order, sizes as before. Links shared earlier still open the old waves. In the long session an S now takes 145,000 and an A 66,000. Physics and points are unchanged.
 
 ## New in round 10
 
@@ -50,7 +58,7 @@ Physics, scoring, bests and grades are unchanged: `npm run pacing` prints the sa
 - **One command publishes,** and another fails when the live site is not this source.
 - **Device report,** two taps from the title, to find out how it runs on a real iPad.
 
-The details are in [docs/PLAYTEST.md](docs/PLAYTEST.md), rounds 5 to 9.
+The details are in [docs/PLAYTEST.md](docs/PLAYTEST.md), rounds 5 to 11.
 
 **Changed since v1.0.0:** friend codes give different waves, and best scores saved before 2026-12-23 were earned under easier scoring.
 

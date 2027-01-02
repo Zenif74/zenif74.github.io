@@ -17,10 +17,10 @@ import { LESSON_SEEDS, type LessonId } from './game/lessons.ts';
 import { sessionGrade } from './game/scoring.ts';
 import { Session, STEP } from './game/session.ts';
 import type { Cue, GameState } from './game/state.ts';
-import type { Mode } from './game/wave.ts';
+import { WAVE_SET, type Mode } from './game/wave.ts';
 import { World } from './render/world.ts';
 import { el } from './ui/dom.ts';
-import { Hud } from './ui/hud.ts';
+import { Hud, KIND_NEWS } from './ui/hud.ts';
 import { Menu, sessionLine } from './ui/menu.ts';
 import { guardGestures, startsWithTouch, TouchControls, type InputMode } from './ui/touch.ts';
 
@@ -98,7 +98,7 @@ class Game {
     this.session.state = 'LOADING';
     this.menu = new Menu(this.ui, {
       start: () => this.begin(null), daily: () => this.begin('daily'), quick: () => this.begin('class'), resume: () => this.resume(), skip: () => { this.resume(); this.session.skipWave(); }, again: () => this.begin(this.kind, this.friendSeed),
-      code: (seed, mode) => this.begin(mode === 'class' ? 'class' : null, seed), bestOn: (seed, mode) => this.save.bestOn(seed, mode),
+      code: (seed, mode) => this.begin(mode === 'class' ? 'class' : null, seed), bestOn: (seed, mode) => this.save.bestOn(seed, mode, this.setOf(seed, mode)),
       title: () => this.toTitle(), settingsChanged: () => this.applySettings(), tier: () => this.autoTier, click: () => this.audio.click(),
       touch: () => this.inputMode === 'touch', toggleSound: () => this.toggleSound(), muted: () => this.save.data.settings.muted || this.urlMute,
       place: () => PLACES[this.place]!, nextPlace: () => this.travel(true),
@@ -277,8 +277,8 @@ class Game {
     if (!this.lost) this.world?.arrive(this.renderer.gl, this.place, this.layout);
     this.dress();
   }
-  /** Say where we are, for the first seconds there. */
-  private greet(): void { const p = PLACES[this.place]!; this.hud.place(p.name, p.line); }
+  /** Say where we are, for the first seconds there, or what is different about this wave. */
+  private greet(): void { const p = PLACES[this.place]!, k = this.session.spec.kind; if (k) this.hud.place(KIND_NEWS[k][0], KIND_NEWS[k][1]); else this.hud.place(p.name, p.line); }
   /** The menus and the ride display borrow the colours of the place. */
   private dress(): void {
     const p = PLACES[this.place]!, st = document.documentElement.style;
@@ -307,11 +307,13 @@ class Game {
     this.launch();
   }
   private launch(): void { this.startRun(this.pendingSeed, this.kind === 'class' ? 'class' : 'full'); }
+  /** A friend's link from before there were sets brings the waves it was ridden on. */
+  private setOf(seed: number, mode: Mode): number { const c = this.challenge; return c && c.seed === seed && c.mode === mode ? c.set : WAVE_SET; }
   startRun(seed: number, mode: Mode = 'full'): void {
     this.input.clear();
     this.menu.hide();
     this.session.reducedMotion = this.reduced;
-    this.session.start(seed, mode);
+    this.session.start(seed, mode, this.setOf(seed, mode));
     // Somebody going again should not see the same beach again.
     if (this.ridden) this.travel();
     this.ridden = true; this.wave = 0;
@@ -416,10 +418,10 @@ class Game {
   }
   /** Names the waves, so a friend can ride the same ones. */
   private get waves(): { day: string; code: string; best: number; link: string; beat: number } {
-    const now = new Date(), { seed, mode } = this.session;
+    const now = new Date(), { seed, mode, waveSet: set } = this.session;
     const day = seed === dailySeed(now) ? 'Daily' : now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const c = this.challenge, beat = c && c.seed === seed && c.mode === mode ? c.beat : 0;
-    return { day, code: waveCode(seed), best: this.save.bestOn(seed, mode), link: challengeLink(location.origin + location.pathname, seed, mode, this.session.total), beat };
+    return { day, code: waveCode(seed), best: this.save.bestOn(seed, mode, set), link: challengeLink(location.origin + location.pathname, seed, mode, this.session.total, set), beat };
   }
   /** The assist and ?autoplay=1 ride through the same rules, but what they do is not the player's. */
   private get autopiloted(): boolean { return this.save.data.settings.assist || this.params.get('autoplay') === '1'; }
@@ -435,7 +437,7 @@ class Game {
     // Read first, so the best shown is the one there was to beat.
     const waves = this.waves;
     const s = this.session, total = s.total,
-      isBest = !this.autopiloted && this.save.record(total, sessionGrade(total, s.mode), s.seed, this.daily, s.mode);
+      isBest = !this.autopiloted && this.save.record(total, sessionGrade(total, s.mode), s.seed, this.daily, s.mode, s.waveSet);
     if (!this.autopiloted) this.save.noteSession(sessionLine(s));
     this.hud.show(false);
     this.showTouch();
@@ -471,7 +473,11 @@ class Game {
     if (s.cuts !== this.lastCut) {
       this.lastCut = s.cuts;
       // A new beach with every wave in Class Mode, and with every other one in the long session.
-      if (s.playing && s.waveIndex > 0 && s.waveIndex !== this.wave && !s.lesson && (s.mode === 'class' || s.waveIndex % 2 === 0)) { this.travel(); this.greet(); }
+      if (s.playing && s.waveIndex > 0 && s.waveIndex !== this.wave && !s.lesson) {
+        const moved = s.mode === 'class' || s.waveIndex % 2 === 0;
+        if (moved) this.travel();
+        if (moved || s.spec.kind) this.greet();
+      }
       this.wave = s.waveIndex;
       this.dip.classList.remove('go'); void this.dip.offsetWidth; this.dip.classList.add('go');
     }

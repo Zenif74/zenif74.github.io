@@ -9,7 +9,7 @@ import { airPoints, flips, halfTurns, lateDropPoints, liveTotal, ScoreKeeper, ty
 import { emptyInput, type Callout, type Cue, type GameState, type InputState, type SimEvent, type WipeoutCause } from './state.ts';
 import { copySurfer, newSurfer } from './surfer.ts';
 import {
-  BARREL_HOLD, collapseAt, crestZ, curlAt, evalWave, faceWidth, makeWaves, newWaveState, sectionAt, TAKEOFF_LEAD, WAVE_CELERITY, waveHeight,
+  collapseAt, crestZ, curlAt, evalWave, faceWidth, makeWaves, newWaveState, sectionAt, SECTIONS, TAKEOFF_LEAD, tubeCloses, WAVE_CELERITY, WAVE_SET, waveHeight,
   zoneAt, type Mode, type Section, type WaveSpec, type Zone,
 } from './wave.ts';
 
@@ -35,6 +35,10 @@ const SPIT = 2.4;
  */
 export const COACH_DEPTH = 0.35;
 const COACH_LEAVE = 0.12;
+/** The coach asks for a launch only with this long left before the closeout, s. Later, a slow reader comes down in it. */
+const LAST_LAUNCH = 2.2;
+/** An emptied Flow bar is mentioned after a fall from this much up. */
+const FLOW_MISSED = 20;
 /** Barrels ridden at least this deep count as knowing how. After two the coach stops asking. */
 export const DEEP = 0.5;
 /** Extra drive while Flow is full. */
@@ -52,6 +56,8 @@ export class Session {
   seed = 1;
   mode: Mode = 'full';
   waves: WaveSpec[] = makeWaves(1);
+  /** Which order of waves the code stands for, see makeWaves. */
+  waveSet = WAVE_SET;
   waveIndex = 0;
   readonly wave = newWaveState();
   readonly surfer = newSurfer();
@@ -124,7 +130,7 @@ export class Session {
   /** The lesson being ridden, or just ridden. Null in the main modes. */
   lesson: LessonRun | null = null;
 
-  start(seed: number, mode: Mode = 'full'): void { this.open(seed, mode, makeWaves(seed, mode), null); }
+  start(seed: number, mode: Mode = 'full', set = WAVE_SET): void { this.waveSet = set; this.open(seed, mode, makeWaves(seed, mode, set), null); }
   /** One skill on one wave, which starts again after a fall until the lesson is passed or its time is up. */
   startLesson(id: LessonId, seed = 1): void { const l = new LessonRun(id, seed); this.open(seed, 'class', [l.spec], l); }
 
@@ -182,7 +188,7 @@ export class Session {
       if (s.r > FAR_AHEAD && s.r < 30) return 'slow';
       if (s.r < 30) return 'tuck';
     }
-    if (this.launching) return 'launch';
+    if (this.launching && (SECTIONS.shoulder - w.p) * this.spec.duration > LAST_LAUNCH) return 'launch';
     if (this.threat > 0.45) return 'run';
     // Once the basics are shown, the coach only speaks to set up the first air of a wave, or after a lull.
     if (this.pumps >= 4 && this.climbs >= 3 && this.idleTime < 3 && (this.flown || w.p > 0.7)) return null;
@@ -195,7 +201,7 @@ export class Session {
   }
 
   /** The tube is about to shut, so somebody deep inside has to come forward now. */
-  get closing(): boolean { return this.state === 'BARREL' && this.wave.p > this.spec.open + BARREL_HOLD - COACH_LEAVE; }
+  get closing(): boolean { return this.state === 'BARREL' && this.wave.p > tubeCloses(this.spec, this.wave.p) - COACH_LEAVE; }
   private get canGoDeeper(): boolean { return this.escapes > 0 && this.deepRuns < 2 && !this.closing && this.depth < COACH_DEPTH; }
 
   /** Best-three total, counting the wave in progress. */
@@ -282,9 +288,10 @@ export class Session {
   private wipeout(cause: WipeoutCause): void {
     this.falls++;
     this.causes[cause] = (this.causes[cause] ?? 0) + 1;
+    const flowLost = this.score.flow >= FLOW_MISSED || this.score.pocketTimer > 0;
     this.score.wipeout();
     const lost = this.state === 'BARREL' ? this.score.loseBarrel() : 0;
-    this.events.push(lost > 0 ? { type: 'WIPEOUT', points: 0, cause, lost } : { type: 'WIPEOUT', points: 0, cause });
+    this.events.push({ type: 'WIPEOUT', points: 0, cause, ...(lost > 0 ? { lost } : {}), ...(flowLost ? { flowLost } : {}) });
     const s = this.surfer;
     s.vx = s.speed * 0.6; s.vy = Math.max(s.vy, 2.6); s.vz = -1.5;
     this.set('WIPEOUT');
@@ -329,7 +336,7 @@ export class Session {
       case 'WIPEOUT': this.stepWipeout(dt); break;
     }
     if (this.playing) {
-      if (this.score.addFlow(0)) this.emit('IN THE POCKET');
+      if (this.score.filled) { this.score.filled = false; this.emit('FLOW FULL'); }
       const riding = this.state === 'RIDE' || this.state === 'BARREL' || this.state === 'AIR';
       this.score.tick(dt, riding && this.surfer.speed < 3.5);
       if (this.lesson?.watch(this, dt, from)) { this.timeScale = 1; this.set('RESULTS'); }

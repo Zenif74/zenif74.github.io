@@ -162,7 +162,7 @@ export class AudioEngine {
         this.burst(this.white, 'bandpass', 3800, 1500, 0.35, 0.18); this.chime(up); break;
       case 'CLEAN LIP': this.burst(this.white, 'bandpass', 1800, 7000, 0.28, 0.24); this.tone(660, 1320, 0.18, 0.1, 'triangle'); break;
       case 'BARREL EXIT': this.whoop(); this.burst(this.white, 'highpass', 900, 5200, 0.7, 0.4, 0.03); this.tone(82, 40, 0.35, 0.5); this.rise(up); break;
-      case 'IN THE POCKET': this.rise(1.33); break;
+      case 'FLOW FULL': this.rise(1.33); break;
       case 'LATE DROP': this.burst(this.pink, 'lowpass', 1800, 200, 0.4, 0.5); this.chime(up * 1.2); break;
       case 'CLEAN EXIT': case 'CLEAN': case 'DROP IN': case 'CLOSE CALL': this.chime(up * 1.12); break;
       case 'TOO HIGH': case 'EARLY': case 'LATE': case 'TOO SLOW': case 'NOT AT THE LIP': case 'WRONG ANGLE': case 'MISSED IT': this.tone(190, 120, 0.2, 0.1, 'triangle'); break;

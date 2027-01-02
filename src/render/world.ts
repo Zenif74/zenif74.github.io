@@ -18,7 +18,7 @@ import { SurferView } from './surfer.ts';
 import { makeShared, setPalette, updateShared, type SharedUniforms } from './uniforms.ts';
 
 /** What the people on the beach came for, in seconds of noise. */
-const ROAR: Partial<Record<Callout, number>> = { AIR: 3.2, 'BARREL EXIT': 3.6, BARREL: 2, 'CLEAN LIP': 1.8, 'LATE DROP': 1.6, SNAP: 1, CUTBACK: 1, 'IN THE POCKET': 1.4, 'CLOSE CALL': 1.2, 'DROP IN': 1.4 };
+const ROAR: Partial<Record<Callout, number>> = { AIR: 3.2, 'BARREL EXIT': 3.6, BARREL: 2, 'CLEAN LIP': 1.8, 'LATE DROP': 1.6, SNAP: 1, CUTBACK: 1, 'FLOW FULL': 1.4, 'CLOSE CALL': 1.2, 'DROP IN': 1.4 };
 
 /** Everything drawn. Rebuilt from scratch on a quality change or a restored context. */
 export class World {
@@ -94,7 +94,7 @@ export class World {
       case 'SNAP': case 'CUTBACK': this.throwWater(0.8 * more); this.rig.punch(4 * more); this.rig.lean(side * 0.075 * more); break;
       case 'CARVE': this.throwWater(0.3 * more); this.rig.lean(side * 0.03 * more); break;
       case 'CLOSE CALL': case 'FLOATER': this.rig.punch(6); this.rig.lean(side * 0.04); break;
-      case 'IN THE POCKET': this.rig.punch(9); break;
+      case 'FLOW FULL': this.rig.punch(9); break;
       case 'BARREL': this.rig.punch(12); break;
       default: break;
     }

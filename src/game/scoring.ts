@@ -69,6 +69,8 @@ export class ScoreKeeper {
   comboTimer = 0;
   flow = 0;
   pocketTimer = 0;
+  /** The bar has just filled, whatever filled it. The session says so and sets it back. */
+  filled = false;
   distance = 0;
   topSpeed = 0;
   barrelTime = 0;
@@ -80,7 +82,7 @@ export class ScoreKeeper {
   private kinds = new Set<Maneuver | 'barrel'>();
   private lastKind: Maneuver | null = null;
 
-  resetSession(): void { this.flow = 0; this.pocketTimer = 0; this.longestBarrel = 0; this.resetWave(); }
+  resetSession(): void { this.flow = 0; this.filled = false; this.pocketTimer = 0; this.longestBarrel = 0; this.resetWave(); }
 
   resetWave(): void {
     this.score = 0; this.combo = 1; this.comboTimer = 0; this.distance = 0; this.topSpeed = 0;
@@ -111,11 +113,10 @@ export class ScoreKeeper {
     return pts;
   }
 
-  addFlow(n: number): boolean {
-    if (this.pocketTimer > 0) return false;
+  addFlow(n: number): void {
+    if (this.pocketTimer > 0) return;
     this.flow = clamp(this.flow + n, 0, S.flowMax);
-    if (this.flow >= S.flowMax) { this.pocketTimer = S.pocketDuration; this.flow = 0; return true; }
-    return false;
+    if (this.flow >= S.flowMax) { this.pocketTimer = S.pocketDuration; this.flow = 0; this.filled = true; }
   }
 
   ride(meters: number, speed: number): void {

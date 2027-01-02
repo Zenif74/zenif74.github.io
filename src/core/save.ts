@@ -1,6 +1,6 @@
 import type { QualitySetting } from '../config/quality.ts';
 import { LESSONS } from '../game/lessons.ts';
-import type { Mode } from '../game/wave.ts';
+import { WAVE_SET, type Mode } from '../game/wave.ts';
 import { waveCode } from './rng.ts';
 
 export const SAVE_VERSION = 1;
@@ -28,7 +28,7 @@ export interface SaveData {
   lastSeed: number;
   /** Local best per day, keyed by YYYY-MM-DD. */
   daily: Record<string, number>;
-  /** Local best per set of waves, keyed by mode and code, such as `class-0473`. The latest 100 are kept. */
+  /** Local best per set of waves, keyed by mode and code, such as `class-0473-2` for set 2. The latest 100 are kept. */
   codes: Record<string, number>;
   /** Lessons passed at least once, for the ticks. Lessons have no scores. */
   lessons: string[];
@@ -48,7 +48,8 @@ export const defaultSave = (): SaveData => ({
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-const codeKey = (seed: number, mode: Mode): string => `${mode}-${waveCode(seed)}`;
+/** Set 1 keeps the keys it had, so its bests are still found and never stand against other waves. */
+const codeKey = (seed: number, mode: Mode, set: number): string => `${mode}-${waveCode(seed)}${set > 1 ? `-${set}` : ''}`;
 const vol = (v: unknown, d: number): number => Math.min(1, Math.max(0, num(v, d)));
 
 /** localStorage can throw (private mode, blocked cookies, quota), so the game also runs without it. */
@@ -99,7 +100,7 @@ export class Save {
     try { this.store?.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage unavailable: play on */ }
   }
 
-  bestOn(seed: number, mode: Mode): number { return num(this.data.codes[codeKey(seed, mode)], 0); }
+  bestOn(seed: number, mode: Mode, set = WAVE_SET): number { return num(this.data.codes[codeKey(seed, mode, set)], 0); }
 
   /** Ticks a lesson. Touches no score. */
   passed(lesson: string): void { if (!this.data.lessons.includes(lesson)) { this.data.lessons.push(lesson); this.write(); } }
@@ -111,12 +112,12 @@ export class Save {
   resetLessons(): void { this.data.lessons.length = 0; this.write(); }
 
   /** Record a finished session. Returns true for a new personal best. */
-  record(score: number, grade: string, seed: number, dailyKey: string | null, mode: Mode = 'full'): boolean {
+  record(score: number, grade: string, seed: number, dailyKey: string | null, mode: Mode = 'full', set = WAVE_SET): boolean {
     const d = this.data;
     d.lastScore = score; d.lastSeed = seed;
     const isBest = score > (mode === 'class' ? d.classBest : d.best);
     if (isBest && mode === 'class') { d.classBest = score; d.classGrade = grade; } else if (isBest) { d.best = score; d.bestGrade = grade; }
-    const k = codeKey(seed, mode), old = this.bestOn(seed, mode);
+    const k = codeKey(seed, mode, set), old = this.bestOn(seed, mode, set);
     // Written again on every run, so the oldest entry is always the one played longest ago.
     delete d.codes[k]; d.codes[k] = Math.max(old, score);
     const played = Object.keys(d.codes);

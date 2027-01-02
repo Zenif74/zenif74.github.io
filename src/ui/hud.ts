@@ -3,6 +3,7 @@ import { nextGrade, sessionGrade } from '../game/scoring.ts';
 import type { LessonRun } from '../game/lessons.ts';
 import { COACH_DEPTH, type Session } from '../game/session.ts';
 import type { Cue, SimEvent, WipeoutCause } from '../game/state.ts';
+import type { WaveKind } from '../game/wave.ts';
 import { CLASS_MODE } from '../config/title.ts';
 import { clamp } from '../core/mathx.ts';
 import { clock, el, fmt } from './dom.ts';
@@ -15,7 +16,7 @@ class Live {
   set(v: string): void { if (v !== this.last) { this.last = v; this.node.textContent = v; } }
 }
 
-const BIG = new Set(['WIPEOUT', 'BARREL', 'AIR', 'CLEAN EXIT', 'IN THE POCKET', 'CLOSE CALL', 'BARREL EXIT', 'LATE DROP']);
+const BIG = new Set(['WIPEOUT', 'BARREL', 'AIR', 'CLEAN EXIT', 'CLOSE CALL', 'BARREL EXIT', 'LATE DROP']);
 /** The call has done its work once the rider is in. */
 const KEEP = 'Keep holding';
 /** The two things people come for. */
@@ -24,6 +25,7 @@ const GLORY = new Set(['AIR', 'BARREL EXIT']);
 const SILENT = new Set(['TAKE OFF']);
 const HINTS: Partial<Record<string, string>> = {
   'MISSED IT': 'Press Space when the wave lifts you', 'TOO SLOW': 'Pump', 'NOT AT THE LIP': 'Climb', 'WRONG ANGLE': 'Climb',
+  'FLOW FULL': `Moves score ×${SCORING.pocketMultiplier} for ${SCORING.pocketDuration} s`,
 };
 const TOUCH_HINTS: Partial<Record<string, string>> = { 'MISSED IT': 'Tap Stand up when the wave lifts you' };
 /** Pump timing is answered on the meter beside the rider, not in the callouts. */
@@ -61,6 +63,16 @@ export const TOUCH_ADVICE: Partial<Record<WipeoutCause, string>> = {
   caught: 'Pump to stay ahead', closeout: 'Hold Climb near the end to exit', lip: 'Hold Tuck in the barrel', slow: 'Pump low on the wave',
   wall: 'Tap Climb and Drop inside', stoodUp: 'Keep Tuck held', shut: 'Hop from Tuck to Pump sooner',
 };
+/** Waves that go in another order: the name, and what to expect. Said on the way out, and the name stays at the top. */
+export const KIND_NEWS: Readonly<Record<WaveKind, readonly [string, string]>> = {
+  early: ['Early barrel', 'It opens right away. Airs come after'],
+  late: ['Late barrel', 'Airs first. The barrel comes at the end'],
+  double: ['Two barrels', 'Out of one, then into the next'],
+};
+/** The line over the Flow bar: what the last move put in, what a full bar does, or that a fall emptied it. */
+export const flowWord = (full: boolean, lost: boolean, gain: number): string => full ? `Moves ×${SCORING.pocketMultiplier}` : lost ? 'Flow lost' : gain > 0 ? `Flow +${gain}` : 'Flow';
+/** Pumps add one each, all the time. Only moves are worth a word. */
+const FLOW_WORD_FROM = 5, FLOW_WORD_MS = 1100, FLOW_LOST_MS = 2600;
 /** The stretches of the position bar, from the break outward. */
 const ZONES = ['Foam', 'Barrel', 'Pocket', 'Shoulder'];
 /** Marker position for a distance ahead of the break: closeout, barrel, pocket, shoulder in equal quarters. */
@@ -89,6 +101,7 @@ export class Hud {
   private combo: Live; private section: Live; private live: HTMLElement;
   private flowFill: HTMLElement; private marker: HTMLElement; private bar: HTMLElement; private ghost: HTMLElement; private lastAim = -1; private zones: HTMLElement[] = [];
   private gauge: HTMLElement; private gaugeDot: HTMLElement; private callouts: HTMLElement; private flowWrap: HTMLElement;
+  private flowBox: HTMLElement; private flowText: Live; private flowWas = 0; private flowGain = 0; private flowLost = false; private flowUntil = 0; private lastFlowLost = false;
   private lastMarker = -1; private lastDot = -1; private lastFlow = -1; private lastZone = -1; private lastPump = false; private lastTube = false; private lastRiding = false; private lastGoal = -1; private lastCombo = 1; private shown = 0; private lastChain = -1; private lastLip = false; private touch = false; private lastLearning = false; private lastPassed = false;
   private chain: HTMLElement; private letter: HTMLElement;
   private scoreBox: HTMLElement; private comboBox: HTMLElement;
@@ -122,7 +135,7 @@ export class Hud {
     const line = el('div', 'speed-line', '', mid);
     this.speed = new Live(el('span', 'hud-speed', '', line)); el('span', 'unit', 'km/h', line);
     const flow = el('div', 'flow-box', '', bc);
-    el('div', 'flow-label', 'Flow', flow);
+    this.flowBox = flow; this.flowText = new Live(el('div', 'flow-label', '', flow));
     this.flowWrap = el('div', 'flow', '', flow); this.flowFill = el('i', '', '', this.flowWrap);
     const right = el('div', 'combo', '', bc);
     this.comboBox = el('div', 'combo-x', '', right); this.combo = new Live(this.comboBox); this.chain = el('div', 'chain', '', right); el('i', '', '', this.chain); this.section = new Live(el('div', 'earned', '', bc));
@@ -179,12 +192,13 @@ export class Hud {
     // The big plate says this one.
     if (e.type === 'BARREL') { this.live.textContent = 'Barrel'; return; }
     this.card.classList.remove('go');
-    const n = el('div', `callout ${BIG.has(e.type) ? 'big' : ''} ${e.type === 'WIPEOUT' ? 'bad' : ''} ${GLORY.has(e.type) ? 'glory' : ''}`);
+    const n = el('div', `callout ${BIG.has(e.type) ? 'big' : ''} ${e.type === 'WIPEOUT' ? 'bad' : ''} ${GLORY.has(e.type) ? 'glory' : ''} ${e.type === 'FLOW FULL' ? 'full' : ''}`);
     el('span', '', e.type, n);
     if (e.points > 0) el('em', '', `+${fmt(e.points)}`, n);
     const w = e.cause && WIPEOUTS[e.cause];
     const advice = w && ((this.touch && TOUCH_ADVICE[e.cause!]) || w[1]);
     if (w) { el('strong', '', w[0], n); el('small', '', advice, n); }
+    if (e.flowLost) { this.flowLost = true; this.flowGain = 0; this.flowUntil = performance.now() + FLOW_LOST_MS; el('em', 'lost', 'Flow lost', n); }
     if (e.lost) el('em', 'lost', `\u2212${fmt(e.lost)} barrel points`, n);
     const h = (this.touch && TOUCH_HINTS[e.type]) || HINTS[e.type] || e.note;
     if (h) el('small', '', h, n);
@@ -192,7 +206,7 @@ export class Hud {
     if (w) this.rows[1]!.replaceChildren();
     this.rows[row]!.replaceChildren(n);
     clearTimeout(this.rowTimers[row]);
-    this.rowTimers[row] = window.setTimeout(() => n.remove(), w ? 2200 : big ? 1500 : 1000);
+    this.rowTimers[row] = window.setTimeout(() => n.remove(), w ? 2200 : e.type === 'FLOW FULL' ? 2000 : big ? 1500 : 1000);
     if (e.type !== 'CARVE') this.live.textContent = w ? `${e.type}. ${w[0]}. ${advice}.` : e.points > 0 ? `${e.type}, ${e.points}` : e.type;
   }
 
@@ -225,7 +239,8 @@ export class Hud {
     if (s.lesson) { this.lessonWords(s.lesson); return; }
     const quick = s.mode === 'class', wave = `Wave ${s.waveIndex + 1} of ${s.waves.length}`;
     this.time.set(quick ? wave : clock(s.timeLeft));
-    this.wave.set(`${quick ? CLASS_MODE : wave}, ${s.spec.height.toFixed(1)} m`);
+    const kind = s.spec.kind && KIND_NEWS[s.spec.kind][0];
+    this.wave.set(quick ? `${kind ?? CLASS_MODE}, ${s.spec.height.toFixed(1)} m` : `${wave}, ${kind ? kind.toLowerCase() : `${s.spec.height.toFixed(1)} m`}`);
     this.showGoal(s);
     this.section.set(s.state === 'PADDLE' ? 'Paddle' : `+${fmt(s.score.score)}`);
   }
@@ -299,6 +314,12 @@ export class Hud {
     const pocket = s.score.pocketTimer > 0;
     const f = Math.round(pocket ? (s.score.pocketTimer / 8) * 100 : s.score.flow);
     if (f !== this.lastFlow) { this.lastFlow = f; this.flowFill.style.transform = `scaleX(${f / 100})`; this.flowWrap.classList.toggle('full', pocket); }
+    const gain = Math.round(s.score.flow - this.flowWas);
+    this.flowWas = s.score.flow;
+    if (gain >= FLOW_WORD_FROM) { this.flowGain = gain; this.flowLost = false; this.flowUntil = now + FLOW_WORD_MS; }
+    else if (this.flowUntil > 0 && now > this.flowUntil) { this.flowUntil = this.flowGain = 0; this.flowLost = false; }
+    this.flowText.set(flowWord(pocket, this.flowLost, this.flowGain));
+    if (this.flowLost !== this.lastFlowLost) { this.lastFlowLost = this.flowLost; this.flowBox.classList.toggle('lost', this.flowLost); }
     const hold = Math.round(clamp(s.resetHold, 0, 1) * 20) / 20;
     if (hold !== this.lastHold) {
       this.lastHold = hold;

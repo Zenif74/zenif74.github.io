@@ -53,6 +53,8 @@ Keys are ignored while Ctrl or Cmd is held. The game pauses when the window lose
 5. **Air.** Climb faster than 22 km/h and press Space as the prompt comes up. Hold it and the board launches at the lip, or tap it once you are there. Land within 25° of roll and 20° of your direction. If nothing happens the game says why: too slow, not at the lip, or wrong angle.
 6. **Finish.** When the prompt says so, hold D to go over the top for a clean exit.
 
+Some waves go in another order, and a card says so on the way out. **Early barrel:** it opens right away, airs come after. **Late barrel:** airs first. **Two barrels:** out of one, then into the next.
+
 You wipe out if the foam or the lip catches you, if you drop below 7 km/h for 1.5 s, if you land badly, or if the barrel closes on you. The game says which, and what to do about it. The wave keeps its score.
 
 ## Learn to Surf
@@ -87,8 +89,8 @@ The numbers are in `src/config/scoring.ts`.
 | Clean exit / drop in | 500 / 100 |
 | Close call, escaping the foam | 400 |
 
-Each maneuver within 3 seconds of the last adds 0.4 to the multiplier if it is a different move and 0.1 if it is the same one, up to ×4. The bar under the multiplier shows how long the chain has left. Moves fill Flow by 6 and risks by 14 more: clean lips, late drops, barrel exits and close calls. Stalling drains it. Full Flow doubles move points and adds speed for 8 seconds. It does not double the barrel.
+Each maneuver within 3 seconds of the last adds 0.4 to the multiplier if it is a different move and 0.1 if it is the same one, up to ×4. The bar under the multiplier shows how long the chain has left. Moves fill Flow by 6 and risks by 14 more: clean lips, late drops, barrel exits and close calls. Stalling drains it, and a fall empties it. Full Flow doubles move points and adds speed for 8 seconds. It does not double the barrel. The word over the bar says what the last move added, "Moves ×2" while it is full, and "Flow lost" after a fall.
 
-Session grade, from the best three waves: S from 135,000, A from 75,000, B from 18,000. Class Mode counts all three of its waves: S from 100,000, A from 40,000, B from 8,000. Doing what the prompts say earns an A. An S takes late drops, clean lips, spins and sitting deep in the barrel.
+Session grade, from the best three waves: S from 145,000, A from 66,000, B from 18,000. Class Mode counts all three of its waves: S from 120,000, A from 55,000, B from 8,000. Doing what the prompts say earns an A. An S takes late drops, clean lips, spins and sitting deep in the barrel.
 
 Barrel points are only safe once you ride out. Falling inside takes back 60% of what that barrel paid, and the wipeout message says how much. On the first wave the lip, the barrel walls and the foam wait longer before they knock you off.
