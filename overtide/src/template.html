@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+OVERTIDE 1.0.0  Win before the water does.
+An original first-person arena game. One file: no build step, no downloads, no accounts.
+
+HOW TO LAUNCH
+  Open this file in a browser, or put it on any web server and open its address.
+  On an iPad use a web address (the Files app only previews HTML). Share, Add to Home Screen gives full screen.
+LOCAL SERVER
+  In this folder: python3 -m http.server 8080   then open http://localhost:8080/
+OFFLINE
+  Everything except Host room and Join room. Bot matches never touch the network. The page itself must be loaded once.
+MULTIPLAYER (1v1)
+  Player 1: Host room, then read out the 5-character code. Player 2: Join room, type the code. Player 1 presses Start match.
+  It needs internet access to a signaling server (default: the free public PeerJS server) and a network that lets two devices
+  connect directly (WebRTC). Many school networks block that. Then a TURN relay is needed. Serve the page over https.
+TEACHER SETTINGS
+  The NETWORK_CONFIG block just below: host, port, path, secure, iceServers, connectionTimeoutMs, silenceTimeoutMs, sendRateHz.
+DIAGNOSTICS
+  Settings, Diagnostics shows frame rate and draw calls. Settings, Run benchmark measures 60 seconds.   ?test=1 enables the test API.
+LIBRARIES (included below, unmodified apart from bundling)
+  Three.js r170, MIT license, threejs.org (only the parts used here)      PeerJS 1.5.5, MIT license, peerjs.com
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Overtide">
+<meta name="description" content="Overtide is a first-person arena game in a giant tidal lock. Three-minute matches against bots, offline, on iPad or computer, or 1v1 with a room code.">
+<meta name="theme-color" content="#0e2e3a">
+<title>Overtide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e2e3a'/%3E%3Cpath fill='none' stroke='%23f3f8f6' stroke-width='5' d='M7 18a9 9 0 0 1 18 0'/%3E%3Cpath fill='none' stroke='%23ffc53a' stroke-width='5' d='M10 20a9 9 0 0 0 18 0'/%3E%3C/svg%3E">
+<script>
+/*@NETWORK@*/
+</script>
+<style>
+:root { --deep:#0e2e3a; --slate:#27505c; --concrete:#d5dfdd; --foam:#f3f8f6; --buoy:#ffc53a; --sea:#1b7f9c; --crew:#6fd6f5; --rival:#ff8a5f;
+  --display:"DIN Condensed","Avenir Next Condensed","Bahnschrift SemiBold Condensed","Roboto Condensed","Arial Narrow","Liberation Sans Narrow",Impact,sans-serif;
+  --body:"DIN Alternate","Avenir Next",Bahnschrift,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --l:max(20px,env(safe-area-inset-left)); --r:max(18px,env(safe-area-inset-right)); --t:max(16px,env(safe-area-inset-top)); --b:max(20px,env(safe-area-inset-bottom)); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html,body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#a9ced6; color:var(--deep); font:500 17px/1.45 var(--body); -webkit-text-size-adjust:100%; }
+body { position:fixed; inset:0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+#stage { position:absolute; inset:0; touch-action:none; outline:none; } #view { position:absolute; inset:0; width:100%; height:100%; display:block; }
+button { font:inherit; color:inherit; border:0; margin:0; cursor:pointer; touch-action:manipulation; } button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:4px solid var(--sea); outline-offset:3px; }
+
+/* ---- heads-up display ---- */
+#hud { position:absolute; inset:0; pointer-events:none; visibility:hidden; color:var(--foam); } .playing #hud { visibility:visible; }
+.playing[data-screen="results"] #hud,.playing[data-screen="settings"] #hud,.playing[data-screen="guide"] #hud,.playing[data-screen="results"] .pad,.playing[data-screen="settings"] .pad,.playing[data-screen="guide"] .pad { visibility:hidden; }
+#tide { position:absolute; left:var(--l); top:var(--t); display:flex; gap:12px; padding:12px 16px 12px 12px; background:rgb(14 46 58 / .86); border-radius:4px 4px 22px 4px; }
+#level { --h:0%; position:relative; width:20px; background:repeating-linear-gradient(0deg,rgb(243 248 246 / .75) 0 2px,transparent 2px 12px) left/8px 100% no-repeat,#0a222c; border-radius:3px; overflow:hidden; }
+#level::after { content:""; position:absolute; inset:0; top:auto; height:var(--h); background:#38b4d8; border-top:4px solid var(--buoy); opacity:.9; }
+#clock { font:700 46px/.9 var(--display); font-variant-numeric:tabular-nums; min-width:2.1em; } #tide.late #clock { color:var(--buoy); }
+.score { display:flex; align-items:center; gap:8px; font-size:16px; line-height:1.2; margin-top:7px; } .score b { margin-left:auto; font:700 27px/1 var(--display); font-variant-numeric:tabular-nums; }
+.sig { display:inline-block; width:15px; height:15px; flex:none; } .sig.crew { border:4px solid var(--crew); border-radius:50%; } .sig.rival { background:var(--rival); clip-path:polygon(0 8%,100% 8%,50% 100%); }
+.crew { --c:var(--crew); } .rival { --c:var(--rival); }
+#net { position:absolute; left:var(--l); top:calc(var(--t) + 142px); font-size:14px; padding:3px 9px; background:rgb(14 46 58 / .72); border-radius:3px; }
+#pauseBtn { position:absolute; right:var(--r); top:var(--t); width:64px; height:64px; display:none; place-items:center; pointer-events:auto; background:rgb(14 46 58 / .86); border-radius:4px 4px 4px 20px; color:var(--foam); } .playing #pauseBtn { display:grid; }
+#pauseBtn i { width:22px; height:24px; border:solid currentColor; border-width:0 7px; }
+#feed { position:absolute; right:calc(var(--r) + 76px); top:var(--t); display:flex; flex-direction:column; align-items:flex-end; gap:5px; } #feed div { opacity:0; padding:4px 10px; font-size:15px; background:rgb(14 46 58 / .78); border-radius:3px; } #feed b { font-weight:500; white-space:pre; } #feed b[class] { font-weight:700; color:var(--c); } #feed .pop { animation:hold 4.5s both; }
+#vitals { position:absolute; left:50%; bottom:var(--b); width:316px; margin-left:-158px; display:grid; grid-template-columns:1fr 1fr; background:rgb(14 46 58 / .86); border-radius:4px 22px 4px 22px; }
+.stat { padding:8px 16px 11px; } .stat + .stat { border-left:2px solid rgb(243 248 246 / .16); } .stat span { display:block; font-size:15px; line-height:1.2; } .stat em { font-style:normal; font:700 40px/1 var(--display); font-variant-numeric:tabular-nums; } .stat small { font:600 20px/1 var(--display); opacity:.8; }
+.bar { --v:100%; height:7px; margin-top:4px; background:#0a222c; border-radius:2px; overflow:hidden; } .bar::after { content:""; display:block; height:100%; width:var(--v); background:var(--foam); } #ammoBar::after { background:var(--buoy); }
+#vitals.low #hpBar::after { background:var(--rival); } #vitals.low #hp { color:var(--rival); } #ammoBox.low #ammo { color:var(--buoy); }
+#cross { --g:8px; position:absolute; left:50%; top:50%; width:0; height:0; } #cross i { position:absolute; background:var(--foam); box-shadow:0 0 0 1.5px var(--deep); border-radius:1px; } #cross i:nth-child(1),#cross i:nth-child(2) { width:9px; height:3px; top:-1.5px; } #cross i:nth-child(3),#cross i:nth-child(4) { width:3px; height:9px; left:-1.5px; }
+#cross i:nth-child(1) { right:var(--g); } #cross i:nth-child(2) { left:var(--g); } #cross i:nth-child(3) { bottom:var(--g); } #cross i:nth-child(4) { top:var(--g); } #cross i:nth-child(5) { width:3px; height:3px; left:-1.5px; top:-1.5px; } #cross.fine i { box-shadow:0 0 0 2px var(--deep); } #cross.off { display:none; }
+#mark { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px; opacity:0; background:linear-gradient(45deg,var(--foam) 24%,transparent 24% 76%,var(--foam) 76%) center/3.5px 100% no-repeat; transform:rotate(45deg); background:none; }
+#mark::before,#mark::after { content:""; position:absolute; left:20px; top:0; width:4px; height:44px; background:linear-gradient(var(--foam) 0 30%,transparent 30% 70%,var(--foam) 70%); filter:drop-shadow(0 0 1px var(--deep)); } #mark::after { transform:rotate(90deg); } #mark.crit::before,#mark.crit::after { background:linear-gradient(var(--buoy) 0 38%,transparent 38% 62%,var(--buoy) 62%); width:6px; left:19px; } #mark.pop { animation:mark .22s ease-out; } #mark.shield { border:4px solid var(--foam); border-radius:50%; } #mark.shield::before,#mark.shield::after { display:none; }
+#dmg { position:absolute; left:calc(50% + 34px); top:calc(50% - 40px); font:700 28px/1 var(--display); opacity:0; text-shadow:0 0 3px var(--deep),0 0 3px var(--deep); } #dmg.on { opacity:1; } #dmg.crit { color:var(--buoy); }
+.hurt { --a:0deg; position:absolute; left:50%; top:50%; width:0; height:0; transform:rotate(var(--a)); opacity:0; } .hurt::before { content:""; position:absolute; left:-46px; top:-158px; width:92px; height:20px; background:var(--rival); clip-path:polygon(0 100%,14% 30%,50% 0,86% 30%,100% 100%,82% 62%,50% 42%,18% 62%); } .hurt.pop { animation:fade .9s both; }
+#scored { position:absolute; left:0; right:0; top:calc(50% + 74px); text-align:center; font:700 28px/1 var(--display); opacity:0; text-shadow:0 0 4px var(--deep),0 0 4px var(--deep),0 1px 2px var(--deep); } #scored.pop { animation:hold 1.7s both; }
+#safe,#hintline,#coach { position:absolute; left:50%; transform:translateX(-50%); background:rgb(14 46 58 / .88); border-radius:4px; } #safe { bottom:calc(var(--b) + 92px); padding:4px 12px; font-size:15px; display:none; } #safe.on { display:block; }
+#hintline { top:calc(50% + 120px); padding:7px 14px; font-size:16px; display:none; white-space:nowrap; } #hintline.on { display:block; }
+#coach { top:calc(var(--t) + 4px); display:flex; align-items:center; gap:14px; padding:6px 6px 6px 18px; max-width:min(440px,calc(100vw - 590px)); min-width:300px; pointer-events:auto; font-size:18px; line-height:1.25; color:var(--foam); z-index:2; } #coach p { margin:0; flex:1; } #coach button { min-width:64px; min-height:48px; border-radius:3px; background:var(--slate); } #coachDots { display:none; }
+#down { position:absolute; left:50%; top:31%; transform:translateX(-50%); text-align:center; padding:14px 28px; background:rgb(14 46 58 / .9); border-radius:4px 22px; display:none; } #down.on { display:block; } #downN { display:block; font:700 64px/1 var(--display); color:var(--buoy); }
+#board { position:absolute; left:50%; top:24%; transform:translateX(-50%); padding:16px 22px; background:rgb(14 46 58 / .94); border-radius:4px 22px; display:none; } #board.on { display:block; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; } th,td { padding:6px 12px; text-align:right; } th { font-weight:500; font-size:15px; opacity:.85; } th:first-child,td:first-child { text-align:left; } td .sig { margin-right:10px; vertical-align:-2px; } tr.me td { font-weight:700; }
+#diag { position:absolute; left:var(--l); top:calc(var(--t) + 180px); margin:0; padding:8px 12px; font:13px/1.45 ui-monospace,Menlo,monospace; background:rgb(14 46 58 / .88); color:var(--foam); border-radius:3px; pointer-events:none; }
+
+/* ---- touch controls ---- */
+.pad { display:none; } .touch.playing .pad { display:block; }
+.tb { position:absolute; width:72px; height:72px; padding:0; border-radius:50%; display:grid; place-items:center; color:var(--foam); background:rgb(14 46 58 / .8); border:2.5px solid rgb(243 248 246 / .82); font-size:14px; font-weight:700; line-height:1.1; touch-action:none; } .tb svg { width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; display:block; margin:0 auto 1px; } .tb.held { background:var(--buoy); color:var(--deep); border-color:var(--deep); }
+#bFire { width:116px; height:116px; right:calc(var(--r) + 96px); bottom:calc(var(--b) + 62px); border-color:var(--buoy); border-width:4px; font-size:17px; } #bFire svg { width:44px; height:44px; } #bFire.held { border-color:var(--deep); background:var(--buoy); }
+#bFire2 { width:84px; height:84px; left:var(--l); bottom:calc(var(--b) + 250px); border-color:var(--buoy); } #bAim { width:86px; height:86px; right:var(--r); bottom:calc(var(--b) + 128px); } #bJump { width:86px; height:86px; right:var(--r); bottom:calc(var(--b) + 2px); }
+#bSwap { right:calc(var(--r) + 104px); bottom:calc(var(--b) + 192px); } #bReload { right:calc(var(--r) + 224px); bottom:calc(var(--b) + 112px); } #bCrouch { right:calc(var(--r) + 206px); bottom:calc(var(--b) + 8px); }
+#stick { position:absolute; left:0; top:0; display:none; } .touch #stick.on { display:block; } #stick::before { content:""; position:absolute; width:132px; height:132px; left:-66px; top:-66px; border-radius:50%; border:3px solid rgb(243 248 246 / .8); background:rgb(14 46 58 / .32); } #knob { position:absolute; width:60px; height:60px; left:-30px; top:-30px; border-radius:50%; background:var(--foam); border:3px solid var(--deep); }
+#rest { position:absolute; left:calc(var(--l) + 92px); bottom:calc(var(--b) + 64px); width:112px; height:112px; border-radius:50%; border:3px dashed rgb(243 248 246 / .6); display:none; } .touch.playing #rest { display:block; } .touch #stick.on ~ #rest { display:none; }
+
+/* ---- screens ---- */
+.screen { position:absolute; inset:0; z-index:5; overflow:auto; -webkit-overflow-scrolling:touch; padding:calc(var(--t) + 20px) calc(var(--r) + 24px) calc(var(--b) + 12px) calc(var(--l) + 24px); } .screen.veil { background:rgb(14 46 58 / .62); display:grid; place-items:center; }
+.card { width:min(640px,100%); background:var(--concrete); border-radius:4px 34px 4px 34px; padding:28px 34px 30px; } .card h2 { margin:0 0 6px; font:700 44px/1 var(--display); text-wrap:balance; } .card p { margin:0 0 16px; max-width:60ch; }
+.btn { min-height:60px; padding:8px 24px; border-radius:4px 16px 4px 16px; background:var(--deep); color:var(--foam); font-size:19px; font-weight:700; text-align:left; } .btn.main { background:var(--buoy); color:var(--deep); } .btn.soft { background:var(--foam); color:var(--deep); } .btn:active:not(:disabled) { transform:translateY(2px); filter:brightness(.94); } .row { display:flex; flex-wrap:wrap; gap:12px; } .row > * { flex:1 1 auto; }
+#logo { display:block; width:min(620px,66vw); height:auto; overflow:visible; color:var(--deep); } #home h1 { margin:0; } .tag { margin:16px 0 0; font-size:23px; font-weight:600; }
+#home { display:flex; flex-direction:column; background:linear-gradient(rgb(226 238 234 / .94) 0 13%,rgb(226 238 234 / 0) 29%); } #menuCol { width:372px; margin-top:auto; display:grid; gap:12px; } #home .btn.main { min-height:84px; font:700 38px/1 var(--display); }
+.seg { display:flex; background:var(--foam); border-radius:4px 14px; padding:4px; } .seg button { flex:1; min-height:50px; padding:0 10px; background:none; border-radius:3px 11px; font-weight:600; } .seg [aria-pressed="true"] { background:var(--deep); color:var(--foam); }
+#levelNote { margin:0; padding:6px 12px; background:rgb(243 248 246 / .9); border-radius:4px; font-size:16px; }
+.set { display:grid; grid-template-columns:1fr minmax(220px,1.15fr); gap:4px 20px; align-items:center; } .set > label,.set > span { font-weight:600; } .set .tog { justify-self:start; min-width:92px; min-height:48px; border-radius:4px 12px; background:var(--foam); font-weight:700; } .set .tog[aria-pressed="true"] { background:var(--deep); color:var(--foam); } .set .seg button { min-height:44px; } .set small { display:block; font-weight:500; font-size:14px; line-height:1.25; } .rng { display:flex; align-items:center; gap:12px; } .rng output { min-width:3em; text-align:right; font-variant-numeric:tabular-nums; }
+input[type=range] { -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:48px; background:none; margin:0; } input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:4px; background:var(--slate); } input[type=range]::-moz-range-track { height:8px; border-radius:4px; background:var(--slate); } input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:34px; height:34px; margin-top:-13px; border-radius:50%; background:var(--buoy); border:4px solid var(--deep); } input[type=range]::-moz-range-thumb { width:28px; height:28px; border-radius:50%; background:var(--buoy); border:4px solid var(--deep); }
+#settings .card { width:min(760px,100%); padding:22px 30px; } #settings .row { margin-top:14px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:10px 34px; margin:10px 0 18px; } .cols h3 { margin:0 0 4px; font:700 26px/1.1 var(--display); } .cols ul { margin:0; padding:0; list-style:none; } .cols li { padding:4px 0; border-bottom:1px solid rgb(14 46 58 / .2); }
+#codeIn { width:100%; height:92px; border:3px solid var(--deep); border-radius:4px 18px; background:var(--foam); color:var(--deep); font:700 56px/1 var(--display); letter-spacing:.24em; text-align:center; text-transform:uppercase; margin-bottom:16px; -webkit-user-select:text; user-select:text; }
+#lobCode { font:700 104px/1 var(--display); letter-spacing:.14em; margin:4px 0 18px; } #lobCode:empty { display:none; }
+.big { display:flex; align-items:baseline; gap:18px; margin:6px 0 10px; font:700 84px/1 var(--display); } .big span { display:flex; align-items:center; gap:14px; } .big .sig { width:26px; height:26px; } .big .sig.crew { border-width:7px; border-color:var(--sea); } .big .sig.rival { background:#d9481f; } .card td .sig.crew { border-color:var(--sea); } .card td .sig.rival { background:#d9481f; }
+.facts { display:flex; gap:26px; margin:0 0 14px; } .facts div { font-size:15px; line-height:1.2; } .facts b { display:block; font:700 38px/1 var(--display); } #resTip { padding:10px 14px; background:var(--foam); border-radius:4px; } #results .card { padding:22px 32px 24px; } #resBoard { margin-bottom:16px; } #resBoard td,#resBoard th { padding:3px 10px; }
+#benchOut { white-space:pre-wrap; font:13px/1.5 ui-monospace,Menlo,monospace; background:var(--foam); padding:12px; border-radius:4px; -webkit-user-select:text; user-select:text; max-height:50vh; overflow:auto; }
+.note { position:absolute; inset:0; z-index:8; display:grid; place-items:center; background:rgb(14 46 58 / .9); color:var(--foam); text-align:center; padding:30px; font-size:20px; } .note h2 { font:700 44px/1 var(--display); margin:0 0 10px; } .note p { margin:0 auto; max-width:34ch; } #noGl { inset:auto 24px 24px auto; width:min(440px,46vw); z-index:9; padding:22px; border-radius:4px 22px; } #turn { display:none; } .upright #turn { display:grid; } #turn i { display:block; width:84px; height:60px; border:6px solid var(--buoy); border-radius:10px; margin:0 auto 22px; }
+@keyframes hold { 0% { opacity:0; transform:translateY(6px); } 8%,80% { opacity:1; transform:none; } 100% { opacity:0; } } @keyframes fade { 0% { opacity:.95; } 100% { opacity:0; } } @keyframes mark { 0% { opacity:1; scale:1.25; } 60% { opacity:1; scale:1; } 100% { opacity:0; } }
+.reduced * { animation-timing-function:step-end; } .reduced #mark.pop { animation:fade .25s both; }
+@media (max-height:720px) { .card { padding:18px 28px 20px; } .card h2 { font-size:36px; } .set .seg button,.set .tog { min-height:44px; } .set { gap:1px 20px; } .set input[type=range] { height:42px; } #home .btn.main { min-height:70px; } #menuCol { gap:9px; } #bFire2 { bottom:calc(var(--b) + 226px); } .big { font-size:62px; } .facts b { font-size:32px; } .screen { padding-top:calc(var(--t) + 6px); } }
+@media (max-height:520px) { #logo { width:44vw; } .tag { font-size:17px; margin-top:8px; } #home .btn,.btn { min-height:46px; font-size:16px; } #home .btn.main { min-height:52px; font-size:28px; } .seg button { min-height:44px; } #levelNote { display:none; } #tide { transform:scale(.8); transform-origin:0 0; } #net { top:calc(var(--t) + 112px); } #vitals { transform:scale(.72); transform-origin:50% 100%; } #bFire2 { bottom:calc(var(--b) + 160px); } #rest { display:none !important; } }
+@media (max-width:760px) { .cols,.set { grid-template-columns:1fr; } #menuCol { width:min(372px,100%); } #logo { width:86vw; } #coach { max-width:46vw; min-width:0; } }
+</style>
+</head>
+<body>
+<div id="stage" tabindex="-1"><canvas id="view" aria-label="Game view"></canvas>
+  <div class="pad" aria-hidden="true"><div id="stick"><div id="knob"></div></div><div id="rest"></div>
+    <button class="tb" id="bFire2" data-act="fire" tabindex="-1"><span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7"/></svg>Fire</span></button>
+    <button class="tb" id="bFire" data-act="fire" tabindex="-1"><span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7"/></svg>Fire</span></button>
+    <button class="tb" id="bAim" data-act="aimT" tabindex="-1"><span><svg viewBox="0 0 32 32"><path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/><circle cx="16" cy="16" r="2"/></svg>Aim</span></button>
+    <button class="tb" id="bJump" data-act="jump" tabindex="-1"><span><svg viewBox="0 0 32 32"><path d="M7 17l9-10 9 10M16 8v16M8 28h16"/></svg>Jump</span></button>
+    <button class="tb" id="bCrouch" data-act="crouchT" tabindex="-1"><span><svg viewBox="0 0 32 32"><path d="M7 11l9 9 9-9M8 27h16"/></svg>Crouch</span></button>
+    <button class="tb" id="bReload" data-act="reload" tabindex="-1"><span><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7M24 3v7h-7"/></svg>Reload</span></button>
+    <button class="tb" id="bSwap" data-act="swap" tabindex="-1"><span><svg viewBox="0 0 32 32"><path d="M5 11h20l-5-6M27 21H7l5 6"/></svg>Swap</span></button>
+  </div></div>
+
+<div id="hud">
+  <div id="tide"><div id="level"></div><div><div id="clock">3:00</div><div class="score"><i class="sig crew"></i>Crest<b id="sMine">0</b></div><div class="score"><i class="sig rival"></i>Surge<b id="sTheirs">0</b></div></div></div>
+  <div id="net"></div>
+  <div id="feed"><div id="feed0"></div><div id="feed1"></div><div id="feed2"></div><div id="feed3"></div></div>
+  <div id="hurt0" class="hurt"></div><div id="hurt1" class="hurt"></div><div id="hurt2" class="hurt"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><i></i></div><div id="mark"></div><div id="dmg"></div><div id="scored" role="status"></div>
+  <div id="safe">Shielded until you fire</div><div id="hintline"></div>
+  <div id="down">Out by <span id="downBy"></span><span id="downN">3</span>Back in the arena soon</div>
+  <div id="vitals"><div class="stat"><span>Health</span><em id="hp">100</em><div class="bar" id="hpBar"></div></div><div class="stat" id="ammoBox"><span id="gearName">Skimmer</span><em id="ammo">28</em> <small id="cap">/ 28</small><div class="bar" id="ammoBar"></div></div></div>
+  <div id="board"></div>
+  <div id="coach" data-ui hidden><p id="coachText" role="status"></p><i id="coachDots"></i><button data-go="skip">Skip</button></div>
+</div>
+<button id="pauseBtn" data-act="pause" data-ui aria-label="Pause"><i></i></button>
+<pre id="diag" hidden></pre>
+
+<section class="screen" id="home" hidden>
+  <h1 aria-label="Overtide"><svg id="logo" viewBox="0 0 606 104" aria-hidden="true"><defs>
+    <g id="word" fill="none" stroke="currentColor" stroke-width="21" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M10.500 27L27 10.500H45L61.500 27V73L45 89.500H27L10.500 73Z"/><path d="M85 0L112 82L139 0"/><path d="M215 10.500H172.500V89.500H215M172 50H209"/><path d="M240.500 100V10.500H274L289.500 26V43L274 58.500H240M268 58L290 100"/><path d="M306 10.500H376M341 10V100"/><path d="M401.500 0V100"/><path d="M440.500 10.500H470L490.500 31V69L470 89.500H440.500Z"/><path d="M570 10.500H523.500V89.500H570M523 50H562"/></g>
+    <clipPath id="up"><rect x="-10" y="-4" width="640" height="66"/></clipPath><clipPath id="lo"><rect x="-10" y="66" width="640" height="40"/></clipPath></defs>
+    <use href="#word" clip-path="url(#up)"/><g clip-path="url(#lo)" style="color:#1b7f9c"><use href="#word" x="9"/></g><path d="M-6 64H596" stroke="#ffc53a" stroke-width="4"/></svg></h1>
+  <p class="tag">Win before the water does</p>
+  <div id="menuCol">
+    <div class="seg" role="group" aria-label="Bot level"><button data-level="calm">Calm</button><button data-level="steady">Steady</button><button data-level="sharp">Sharp</button></div>
+    <p id="levelNote"></p>
+    <button class="btn main" data-go="play" data-first>Play against bots</button>
+    <div class="row"><button class="btn" data-go="host">Host room</button><button class="btn" data-go="joinForm">Join room</button></div>
+    <div class="row"><button class="btn soft" data-go="settings">Settings</button><button class="btn soft" data-go="guide">Controls guide</button></div>
+  </div>
+</section>
+
+<section class="screen veil" id="paused" hidden><div class="card" style="width:min(460px,100%)"><h2 id="pauseTitle">Paused</h2><p id="pauseNote"></p><div style="display:grid;gap:12px"><button class="btn main" data-go="resume" data-first>Resume</button><div class="row"><button class="btn soft" data-go="settings">Settings</button><button class="btn soft" data-go="guide">Controls guide</button></div><button class="btn" data-go="quit">Leave match</button></div></div></section>
+
+<section class="screen veil" id="settings" hidden><div class="card"><h2>Settings</h2><div class="set">
+  <label for="sens">Look speed</label><div class="rng"><input type="range" id="sens" min="0.3" max="2.5" step="0.1"><output id="sensV"></output></div>
+  <label for="volume">Volume</label><div class="rng"><input type="range" id="volume" min="0" max="1" step="0.05"><output id="volumeV"></output></div>
+  <span>Mute all sound</span><button class="tog" data-set="muted:flip"></button>
+  <span>Crew colors</span><div class="seg"><button data-set="palette:standard">Blue, orange</button><button data-set="palette:safe">Blue, yellow</button></div>
+  <span>Reduced motion</span><button class="tog" data-set="reduced:flip"></button>
+  <span>Aim slowdown<small>Touch: turning eases off over a rival</small></span><button class="tog" data-set="assist:flip"></button>
+  <span>Auto fire<small>Touch: fires while a rival is in the crosshair</small></span><button class="tog" data-set="autofire:flip"></button>
+  <span>Graphics</span><div class="seg"><button data-set="quality:auto">Auto</button><button data-set="quality:low">Low</button><button data-set="quality:high">High</button></div>
+  <span>Diagnostics</span><div class="row"><button class="tog" style="flex:none" data-set="diag:flip"></button><button class="tog" style="padding:0 16px" data-go="bench">Run benchmark</button></div>
+  </div><div class="row"><button class="btn main" data-go="back" data-first>Done</button></div></div></section>
+
+<section class="screen veil" id="guide" hidden><div class="card" style="width:min(800px,100%)"><h2>Controls guide</h2><p>Knock out the rival crew more often than they knock out you. A match lasts three minutes, until the tide is in.</p><div class="cols">
+  <div><h3>Touch</h3><ul><li>Left thumb: slide to move</li><li>Right side: drag to look</li><li>Fire: hold. There is one on each side</li><li>Aim, Crouch: tap on, tap off</li><li>Jump, Reload, Swap: tap</li></ul></div>
+  <div><h3>Keyboard and mouse</h3><ul><li>W A S D: move. Mouse: look</li><li>Left button: fire. Right button: aim</li><li>R: reload. 1 and 2: equipment</li><li>Space: jump. C or Ctrl: crouch</li><li>Esc: pause. Tab: scores. F: fire without mouse lock</li></ul></div>
+  <div><h3>Skimmer</h3>Fast pulses, 28 per charge. Best up close and on the move.</div><div><h3>Longcast</h3>One strong beam, 5 per charge. Aim first. A hit on the helmet ends it.</div>
+  </div><p>Health comes back after 5 seconds without a hit. <i class="sig crew" style="border-color:var(--sea);vertical-align:-2px"></i> is your crew, <i class="sig rival" style="background:#d9481f;vertical-align:-2px"></i> is a rival.</p><button class="btn main" data-go="back" data-first>Done</button></div></section>
+
+<section class="screen veil" id="join" hidden><div class="card" style="width:min(520px,100%)"><h2>Join room</h2><p>Type the code from the other player’s screen.</p><input id="codeIn" type="text" maxlength="7" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><div class="row"><button class="btn soft" data-go="menu">Back</button><button class="btn main" id="joinGo" data-go="join">Join</button></div></div></section>
+
+<section class="screen veil" id="lobby" hidden><div class="card" style="width:min(580px,100%)"><h2 id="lobTitle" role="status"></h2><p id="lobText"></p><div id="lobCode"></div><div class="row"><button class="btn main" id="lobStart" data-go="begin">Start match</button><button class="btn main" id="lobBots" data-go="play">Play against bots</button><button class="btn soft" id="lobRetry" data-go="retry">Try again</button><button class="btn soft" id="lobCancel" data-go="cancel">Cancel</button></div></div></section>
+
+<section class="screen veil" id="results" hidden><div class="card"><h2 id="resTitle"></h2><div class="big"><span><i class="sig crew"></i><b id="resMine"></b></span><span><i class="sig rival"></i><b id="resTheirs"></b></span></div><div class="facts"><div><b id="resElims"></b>Eliminations</div><div><b id="resOuts"></b>Times out</div><div><b id="resAcc"></b>Accuracy</div><div><b id="resCrits"></b>Clean hits</div></div><p id="resTip"></p><div id="resBoard"></div><div class="row"><button class="btn main" id="resAgain" data-go="again" data-first>Play again</button><button class="btn soft" data-go="quit">Main menu</button></div></div></section>
+
+<section class="screen veil" id="benchRes" hidden><div class="card"><h2>Benchmark result</h2><pre id="benchOut"></pre><button class="btn main" data-go="menu" data-first>Main menu</button></div></section>
+
+<div class="note" id="turn"><div><i></i><h2>Turn your screen sideways</h2><p>Overtide needs the wide view. Your match is paused until you do.</p></div></div>
+<div class="note" id="glLost" hidden><div><h2>Graphics paused</h2><p>The browser took the graphics memory back. The game returns by itself in a moment. If it doesn’t, reload the page.</p></div></div>
+<div class="note" id="noGl" hidden><div><h2>3D graphics are not available</h2><p>This browser or device can’t start WebGL 2. Update it, or try another browser. Settings and the guide still work.</p></div></div>
+
+<script>
+/*@THREE@*/
+</script>
+<script>
+/*@PEER@*/
+</script>
+<script>
+(() => {
+'use strict';
+/*@GAME@*/
+})();
+</script>
+</body>
+</html>

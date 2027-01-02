@@ -23,7 +23,7 @@ Everything is in `games.js`, and the comment at the top explains each field.
 
 - **Make a listed game playable.** Replace `embedUrl: 'PLACEHOLDER/slope'` with a folder (`'slope/'`) or an `https://` address. "Coming soon" turns into "Play" by itself.
 - **Add an icon.** Put a square picture in `images/`, named after the game's slug: `images/slope.png` for Slope. It shows up after the next deploy. Until then the tile is blank. See [images/README.md](images/README.md). Use pictures you made or have permission to use.
-- **Change the pictures of Bombora, Offday, Rookify Chess or Port Valor.** Replace the `cover.jpg` each game already has: `bombora/cover.jpg`, `offday/cover.jpg`, `apps/rookify/public/cover.jpg`, and `cover.jpg` in the port-valor repository. For the big tiles, `focus` says which part of the picture to keep in view.
+- **Change the pictures of Bombora, Offday, Overtide, Rookify Chess or Port Valor.** Replace the `cover.jpg` each game already has: `bombora/cover.jpg`, `offday/cover.jpg`, `overtide/cover.jpg`, `apps/rookify/public/cover.jpg`, and `cover.jpg` in the port-valor repository. For the big tiles, `focus` says which part of the picture to keep in view.
 - **Promote or demote a game.** Set `featured` to `true` or `false`. Three featured games look best, and one to four work.
 - **Change the order.** `rank` sets the place in "Popular" and in "Trending now", after the featured games and with playable games before "Coming soon". It is your choice, not a measurement: the site counts nothing.
 - **Hide games that aren't playable yet.** Set `showComingSoon: false` in `SITE`.
@@ -63,6 +63,7 @@ Rookify and Port Valor don't open in that preview, because Rookify is built duri
 
 - `bombora/` is the built copy of BOMBORA and its documents, not its source. The source is on the branch [bombora-v1](https://github.com/Zenif74/zenif74.github.io/tree/bombora-v1), and every push there writes this folder. Do not edit it here. Only `cover.jpg` belongs to this branch.
 - `offday/` is the built copy of OFFDAY. Its source is not in this repository. Do not edit it here: replace the whole folder with a new build. `VERSION` names the source commit.
+- `overtide/` is Overtide with its source, tests and documents. Players only load `overtide/index.html`. Edit `overtide/src/`, then run `node overtide/tools/build.mjs`. See [its README](overtide/README.md).
 - `apps/rookify/` is the source of Rookify, served at `/rookify/`. `pages.yml` builds it on each push, so there is no `rookify/` folder here. See [its README](https://github.com/Zenif74/zenif74.github.io/tree/master/apps/rookify).
 - Port Valor is the [port-valor repository](https://github.com/Zenif74/port-valor), served at `/port-valor/`. Do not add a folder with that name here.
 - Do not add folders named `games`, `category` or `search`. The deploy writes those.

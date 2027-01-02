@@ -82,6 +82,15 @@ const GAMES = [
 
   // Action and shooters
   {
+    id: 'overtide', title: 'Overtide', slug: 'overtide',
+    thumbnail: 'overtide/cover.jpg', embedUrl: 'overtide/',
+    category: 'action', tags: ['shooter', '3d', 'multiplayer', 'offline'],
+    tagline: 'Win before the water does.',
+    description: 'A first-person arena match in a giant tidal lock. Three minutes against bots, or 1v1 with a room code. Touch or keyboard and mouse.',
+    featured: false, accentColor: '#35B8E0', rank: 1, focus: '79% 50%', added: '2027-01-02', author: 'Zenif74',
+    controls: [['W A S D', 'Move'], ['Mouse', 'Look'], ['Left click', 'Fire'], ['Right click', 'Aim'], ['R', 'Reload'], ['1 and 2', 'Choose gear'], ['Space', 'Jump'], ['C or Ctrl', 'Crouch'], ['Esc', 'Pause'], ['Touch', 'Stick on the left, drag to look on the right, and buttons']],
+  },
+  {
     id: 'port-valor', title: 'Port Valor', slug: 'port-valor',
     thumbnail: 'port-valor/cover.jpg', embedUrl: 'port-valor/',
     category: 'action', alsoIn: ['racing'], tags: ['open-world', 'driving', 'story'],
